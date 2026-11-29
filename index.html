@@ -13530,7 +13530,7 @@ async function go(){
   if(!pass){ msg("Please enter your password.","err"); return; }
   if(mode==="up"&&pass.length<8){ msg("Password must be at least 8 characters long.","err"); return; }
   busy=true; $("agGo").disabled=true;
-  msg(mode==="up"?"Creating account…":"Login hocche…");
+  msg(mode==="up"?"Creating account…":"Logging in…");
   try{
     if(mode==="in"){
       var r=await c.auth.signInWithPassword({email:email,password:pass});
