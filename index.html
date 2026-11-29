@@ -4643,6 +4643,24 @@ html:root:root #pomodoroOverlay .pomo-card:first-child .pomo-pickers{grid-column
 #pomodoroOverlay .pomo-pickers .select{width:100%;min-width:0;text-overflow:ellipsis;padding:7px 8px;border-radius:10px;font-size:12px}
 @media (max-width:960px){html:root:root #pomodoroOverlay .pomo-grid>.pomo-card:first-child{gap:7px;padding:12px}}
 @media (max-width:380px){html:root:root #pomodoroOverlay .pomo-card:first-child .pomo-setting-row input.input{font-size:18px}}
+
+/* ===================== POLISH LAYER (additive, non-breaking) =====================
+   Only adds rendering/accessibility/mobile safeguards. Uses existing theme variables
+   (--primary, --muted, --border) so every theme (light/dark/midnight/amoled/graphite) stays consistent. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:72px}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+img,svg,canvas,video{max-width:100%}
+::selection{background:color-mix(in srgb,var(--primary,#6366f1) 30%,transparent)}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted,#888) 45%,transparent) transparent}
+@media (pointer:coarse){
+  .btn,button.btn,.tab,.filter{min-height:40px}
+  input,select,textarea{font-size:max(16px,1em)} /* prevents iOS/Android zoom-on-focus */
+}
+@media (max-width:480px){
+  table{display:block;max-width:100%;overflow-x:auto}
+  pre,code{white-space:pre-wrap;word-break:break-word}
+}
+/* ===================== END POLISH LAYER ===================== */
 </style>
 </head>
 
@@ -6227,7 +6245,7 @@ function getAudioContext(fromGesture){
 
 let swReg=null;
 // App version — bump this string on every deploy so clients can detect updates.
-const APP_BUILD = "2026-11-30-no-app-gate";
+const APP_BUILD = "2026-11-30-reminders-1";
 if("serviceWorker" in navigator){
     // Network-first SW + auto-activate so mobile normal refresh gets the latest HTML.
     navigator.serviceWorker.register("./sw.js?v="+APP_BUILD, {scope:"./", updateViaCache:"none"})
@@ -13416,5 +13434,144 @@ window.downloadMonthlyReportPdf=downloadPdf;
 })();
 </script>
 <!-- ===================== END REPORTS GRAPH PATCH ===================== -->
+<!-- ===================== STUDY REMINDERS MODULE (new) ===================== -->
+<style id="remindersStyle">
+#rmDlg{position:fixed;inset:0;z-index:4500;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(5,6,16,.6)}
+#rmDlg.show{display:flex}
+#rmDlg .rm-box{width:100%;max-width:520px;max-height:90vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:18px}
+#rmDlg h2{margin:0 0 4px;font-size:18px}#rmDlg .rm-sub{margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.55}
+#rmDlg .rm-perm{padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--soft);font-size:12.5px;line-height:1.55;margin-bottom:12px}
+#rmDlg .rm-item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border)}
+#rmDlg .rm-item.off{opacity:.55}#rmDlg .rm-t{font-weight:700;font-size:14px}#rmDlg .rm-m{font-size:12px;color:var(--muted)}
+#rmDlg .rm-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#rmDlg label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin:10px 0 4px}
+#rmDlg input[type=text],#rmDlg input[type=time]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--soft);color:var(--text);font:inherit}
+#rmDlg .rm-days{display:flex;gap:6px;flex-wrap:wrap}
+#rmDlg .rm-days label{display:inline-flex;align-items:center;gap:4px;margin:0;padding:7px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;color:var(--text);cursor:pointer}
+#rmDlg .rm-err{color:#f43f5e;font-size:12px;margin-top:8px;min-height:16px}
+#rmDlg .rm-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+</style>
+<div id="rmDlg" role="dialog" aria-modal="true" aria-labelledby="rmTitle"><div class="rm-box" id="rmBox"></div></div>
+<script id="remindersJS">
+(function(){
+"use strict";
+var KEY="syllabusReminders";            /* new key; does not collide with existing keys */
+var DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var list=[], editing=null, tickTimer=null;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m];});}
+function notify(t){try{if(typeof window.toast==="function")window.toast(t);}catch(e){}}
+function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function load(){
+  try{var raw=localStorage.getItem(KEY); var v=raw?JSON.parse(raw):[]; list=Array.isArray(v)?v.filter(function(r){return r&&typeof r==="object"&&/^\d{2}:\d{2}$/.test(r.time||"");}):[];}
+  catch(e){list=[];}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(list));return true;}catch(e){notify("Reminder save করা যায়নি (storage full/blocked)।");return false;}}
+function uid(){return "r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function permState(){return ("Notification" in window)?Notification.permission:"unsupported";}
+function permHtml(){
+  var p=permState();
+  if(p==="unsupported")return '<div class="rm-perm">এই browser Notification support করে না। Reminder সময়ে app খোলা থাকলে শুধু app-এর ভেতরে alert দেখাবে।</div>';
+  if(p==="granted")return '<div class="rm-perm">✅ Notification চালু আছে। মনে রাখো: app/browser সম্পূর্ণ বন্ধ থাকলে browser reminder দেখাতে পারে না — tab বা installed app খোলা (background-এও চলবে) থাকতে হবে।</div>';
+  if(p==="denied")return '<div class="rm-perm">⛔ Notification block করা আছে। Browser-এর site settings থেকে এই site-এর Notification "Allow" করো। ততক্ষণ app খোলা থাকলে app-এর ভেতরে alert দেখাবে।</div>';
+  return '<div class="rm-perm">Notification এখনো allow করা হয়নি। <button type="button" class="btn" id="rmAsk">Notification allow করো</button></div>';
+}
+function daysText(r){return (!r.days||!r.days.length||r.days.length===7)?"প্রতিদিন":r.days.map(function(i){return DAYS[i];}).join(", ");}
+function sorted(){return list.slice().sort(function(a,b){return a.time<b.time?-1:a.time>b.time?1:0;});}
+function renderList(){
+  var box=$("rmBox"); if(!box)return;
+  var items=sorted().map(function(r){
+    return '<div class="rm-item'+(r.enabled?'':' off')+'"><div><div class="rm-t">⏰ '+esc(r.time)+' · '+esc(r.title)+'</div><div class="rm-m">'+esc(daysText(r))+(r.message?' · '+esc(r.message):'')+'</div></div>'
+    +'<div class="rm-acts"><button type="button" class="btn" data-rm="toggle" data-id="'+esc(r.id)+'" aria-pressed="'+(r.enabled?'true':'false')+'">'+(r.enabled?'চালু':'বন্ধ')+'</button>'
+    +'<button type="button" class="btn" data-rm="edit" data-id="'+esc(r.id)+'">Edit</button>'
+    +'<button type="button" class="btn danger" data-rm="del" data-id="'+esc(r.id)+'">Delete</button></div></div>';
+  }).join("");
+  box.innerHTML='<h2 id="rmTitle">⏰ Study Reminders</h2><p class="rm-sub">একাধিক reminder সেট করো। সময় হলে notification আসবে।</p>'+permHtml()
+    +(items||'<div class="rm-sub" style="padding:14px 0">এখনো কোনো reminder নেই।</div>')
+    +'<div class="rm-foot"><button type="button" class="btn" data-rm="test">Test notification</button><button type="button" class="btn" data-rm="close">বন্ধ করো</button><button type="button" class="btn primary" data-rm="new">+ নতুন Reminder</button></div>';
+}
+function renderForm(r){
+  editing=r?r.id:null; r=r||{title:"",message:"",time:"18:00",days:[],enabled:true};
+  var every=!r.days||!r.days.length||r.days.length===7;
+  var chips=DAYS.map(function(d,i){return '<label><input type="checkbox" class="rm-d" value="'+i+'"'+((!every&&r.days.indexOf(i)>-1)?' checked':'')+'> '+d+'</label>';}).join("");
+  $("rmBox").innerHTML='<h2 id="rmTitle">'+(editing?'Reminder edit':'নতুন Reminder')+'</h2>'
+    +'<label for="rmT">Title</label><input type="text" id="rmT" maxlength="60" value="'+esc(r.title)+'" placeholder="যেমন: Physics পড়ার সময়">'
+    +'<label for="rmM">Message (optional)</label><input type="text" id="rmM" maxlength="140" value="'+esc(r.message)+'">'
+    +'<label for="rmTime">সময়</label><input type="time" id="rmTime" value="'+esc(r.time)+'">'
+    +'<label>দিন</label><div class="rm-days"><label><input type="checkbox" id="rmEvery"'+(every?' checked':'')+'> প্রতিদিন</label>'+chips+'</div>'
+    +'<div class="rm-err" id="rmErr" role="alert"></div>'
+    +'<div class="rm-foot"><button type="button" class="btn" data-rm="cancel">Cancel</button><button type="button" class="btn primary" data-rm="save">Save</button></div>';
+  var t=$("rmT"); if(t)t.focus();
+}
+function saveForm(){
+  var title=($("rmT").value||"").trim(), msg=($("rmM").value||"").trim(), time=$("rmTime").value, err=$("rmErr");
+  var every=$("rmEvery").checked, days=[].slice.call(document.querySelectorAll("#rmBox .rm-d:checked")).map(function(c){return +c.value;});
+  if(!title){err.textContent="Title লিখো।";return;}
+  if(!/^\d{2}:\d{2}$/.test(time||"")){err.textContent="সঠিক সময় দাও।";return;}
+  if(!every&&!days.length){err.textContent="অন্তত একটি দিন বাছো, অথবা \"প্রতিদিন\" দাও।";return;}
+  if(every)days=[];
+  if(editing){list.forEach(function(r){if(r.id===editing){r.title=title;r.message=msg;r.time=time;r.days=days;r.lastFired="";}});}
+  else list.push({id:uid(),title:title,message:msg,time:time,days:days,enabled:true,lastFired:""});
+  if(save()){notify("Reminder save হয়েছে।");renderList();}
+}
+function fire(r){
+  var title="⏰ "+r.title, body=r.message||"পড়ার সময় হয়েছে!";
+  notify(title+" — "+body);
+  if(permState()!=="granted")return;
+  try{
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+      navigator.serviceWorker.ready.then(function(reg){return reg.showNotification(title,{body:body,tag:"rm-"+r.id,icon:"./icon-192.png?v=2"});}).catch(function(){try{new Notification(title,{body:body});}catch(e){}});
+    }else{new Notification(title,{body:body});}
+  }catch(e){}
+}
+function check(){
+  var now=new Date(), nowMin=now.getHours()*60+now.getMinutes(), today=dayKey(now), changed=false;
+  list.forEach(function(r){
+    if(!r.enabled||r.lastFired===today)return;
+    if(r.days&&r.days.length&&r.days.indexOf(now.getDay())<0)return;
+    var p=r.time.split(":"), t=(+p[0])*60+(+p[1]), late=nowMin-t;
+    /* fire within 10 minutes after the time: covers browser timer throttling, never fires old missed ones */
+    if(late>=0&&late<=10){r.lastFired=today;changed=true;fire(r);}
+  });
+  if(changed)save();
+}
+function open(){load();renderList();$("rmDlg").classList.add("show");}
+function close(){$("rmDlg").classList.remove("show");editing=null;}
+function onClick(e){
+  var el=e.target.closest?e.target.closest("[data-rm],#rmAsk"):null; if(!el)return;
+  if(el.id==="rmAsk"){
+    try{Notification.requestPermission().then(function(){renderList();}).catch(function(){renderList();});}catch(err){renderList();}
+    return;
+  }
+  var a=el.getAttribute("data-rm"), id=el.getAttribute("data-id");
+  if(a==="close")close();
+  else if(a==="new")renderForm(null);
+  else if(a==="cancel")renderList();
+  else if(a==="save")saveForm();
+  else if(a==="edit"){var r=list.filter(function(x){return x.id===id;})[0]; if(r)renderForm(r);}
+  else if(a==="toggle"){list.forEach(function(x){if(x.id===id){x.enabled=!x.enabled;x.lastFired="";}}); if(save())renderList();}
+  else if(a==="del"){if(confirm("এই reminder মুছে ফেলবে?")){list=list.filter(function(x){return x.id!==id;}); if(save())renderList();}}
+  else if(a==="test"){fire({id:"test",title:"Test reminder",message:"Notification ঠিকমতো কাজ করছে।"});}
+}
+function init(){
+  load();
+  var dlg=$("rmDlg"); if(!dlg)return;
+  dlg.addEventListener("click",function(e){if(e.target===dlg)close();onClick(e);});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&dlg.classList.contains("show"))close();});
+  var actions=document.querySelector(".header-actions");
+  if(actions&&!$("rmHeaderBtn")){
+    var b=document.createElement("button");b.type="button";b.id="rmHeaderBtn";b.className="btn";b.title="Study Reminders";b.setAttribute("aria-label","Study Reminders");
+    b.innerHTML='<span class="hdr-ico" aria-hidden="true">⏰</span><span class="hdr-lbl">Reminders</span>';
+    b.addEventListener("click",open); actions.insertBefore(b,actions.firstChild);
+  }
+  if(!tickTimer){tickTimer=setInterval(check,20000);}
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)check();});
+  check();
+}
+window.openStudyReminders=open;
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+<!-- ===================== END STUDY REMINDERS MODULE ===================== -->
 </body>
 </html>
