@@ -4648,56 +4648,6 @@ html:root:root #pomodoroOverlay .pomo-card:first-child .pomo-pickers{grid-column
 
 
 <body>
-<style id="authGateStyle">
-#authGate{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg,#0a0b14);overflow:auto;-webkit-overflow-scrolling:touch}
-#authGate.hide{display:none}
-#authGate .ag-card{width:100%;max-width:420px;padding:26px 22px;border-radius:24px;background:var(--card,#12141f);border:1px solid var(--border,#252838);box-shadow:0 30px 70px -20px rgba(8,6,30,.6);color:var(--text,#f1f5f9);position:relative;overflow:hidden}
-#authGate .ag-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(135deg,var(--primary,#818cf8),var(--purple,#a78bfa))}
-#authGate .ag-logo{width:56px;height:56px;border-radius:16px;display:block;margin:0 auto 12px;object-fit:contain}
-#authGate h2{font-size:20px;font-weight:800;text-align:center;margin:0 0 6px}
-#authGate p.ag-sub{font-size:12.5px;line-height:1.6;color:var(--muted,#94a3b8);text-align:center;margin:0 0 16px}
-#authGate .ag-tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--soft,#1a1d2e);margin-bottom:14px}
-#authGate .ag-tabs button{flex:1;padding:9px 6px;border:0;border-radius:11px;background:transparent;color:var(--muted,#94a3b8);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-#authGate .ag-tabs button.on{background:linear-gradient(135deg,var(--primary,#818cf8),var(--purple,#a78bfa));color:#fff}
-#authGate label{display:block;font-size:11px;font-weight:700;color:var(--muted,#94a3b8);margin:10px 0 4px}
-#authGate input{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--border,#252838);background:var(--soft,#1a1d2e);color:var(--text,#f1f5f9);font:inherit;font-size:16px;outline:0}
-#authGate input:focus{border-color:var(--primary,#818cf8)}
-#authGate .ag-go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:13px;background:linear-gradient(135deg,var(--primary,#818cf8),var(--purple,#a78bfa));color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
-#authGate .ag-go:disabled{opacity:.6;cursor:wait}
-#authGate .ag-link{display:block;margin:12px auto 0;background:none;border:0;color:var(--primary,#818cf8);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-#authGate .ag-msg{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.55;display:none;border:1px solid var(--border,#252838);background:var(--soft,#1a1d2e)}
-#authGate .ag-msg.err{display:block;border-color:#f43f5e;color:#f43f5e}
-#authGate .ag-msg.ok{display:block;border-color:#10b981;color:#10b981}
-#authGate .ag-check{text-align:center;padding:30px 0}
-#authGate .ag-spin{width:34px;height:34px;margin:0 auto 14px;border-radius:50%;border:4px solid rgba(129,140,248,.25);border-top-color:var(--primary,#818cf8);animation:agSpin .8s linear infinite}
-@keyframes agSpin{to{transform:rotate(360deg)}}
-</style>
- 
-<div id="authGate" role="dialog" aria-modal="true" aria-label="Login">
-  <div class="ag-card">
-    <img class="ag-logo" src="./icon-192.png?v=2" alt="">
-    <div id="agChecking" class="ag-check"><div class="ag-spin"></div><p class="ag-sub" style="margin:0">Loading your account…</p></div>
-    <div id="agForm" style="display:none">
-      <h2>Syllabus Tracker</h2>
-      <p class="ag-sub">An account is required to use the app. Log in or create a new account to sync your data across all your devices.</p>
-      <div class="ag-tabs">
-        <button type="button" id="agTabIn" class="on">Login</button>
-        <button type="button" id="agTabUp">Create account</button>
-      </div>
-      <div id="agNameWrap" style="display:none">
-        <label for="agName">Display name</label>
-        <input id="agName" maxlength="40" placeholder="Your name" autocomplete="name">
-      </div>
-      <label for="agEmail">Email</label>
-      <input id="agEmail" type="email" autocomplete="email" placeholder="you@example.com">
-      <label for="agPass">Password</label>
-      <input id="agPass" type="password" autocomplete="current-password" placeholder="At least 8 characters">
-      <button type="button" class="ag-go" id="agGo">Login</button>
-      <button type="button" class="ag-link" id="agForgot">Forgot password?</button>
-      <div id="agMsg" class="ag-msg"></div>
-    </div>
-  </div>
-</div>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand" onclick="switchTab('syllabus')">
@@ -6277,7 +6227,7 @@ function getAudioContext(fromGesture){
 
 let swReg=null;
 // App version — bump this string on every deploy so clients can detect updates.
-const APP_BUILD = "2026-11-28-report-graph";
+const APP_BUILD = "2026-11-30-no-app-gate";
 if("serviceWorker" in navigator){
     // Network-first SW + auto-activate so mobile normal refresh gets the latest HTML.
     navigator.serviceWorker.register("./sw.js?v="+APP_BUILD, {scope:"./", updateViaCache:"none"})
@@ -13466,140 +13416,5 @@ window.downloadMonthlyReportPdf=downloadPdf;
 })();
 </script>
 <!-- ===================== END REPORTS GRAPH PATCH ===================== -->
-<script id="authGateJS">
-(function(){
-"use strict";
-var $=function(id){return document.getElementById(id);};
-var gate=$("authGate"),chk=$("agChecking"),form=$("agForm");
-if(!gate)return;
-var mode="in",busy=false,t0=Date.now(),unlocked=false,formShown=false;
-var cbAtStart=false;
-try{ cbAtStart=(typeof communityHasAuthCallbackInUrl==="function")&&communityHasAuthCallbackInUrl(); }catch(e){}
- 
-function hasToken(){
-  try{
-    for(var i=0;i<localStorage.length;i++){
-      var k=localStorage.key(i);
-      if(k&&k.indexOf("sb-")===0&&k.slice(-11)==="-auth-token")return true;
-    }
-  }catch(e){}
-  return false;
-}
-var tokenAtStart=hasToken();
-try{document.body.style.overflow="hidden";}catch(e){}
- 
-function unlock(){
-  if(unlocked)return; unlocked=true;
-  gate.classList.add("hide");
-  try{document.body.style.overflow="";}catch(e){}
-}
-function relock(){
-  unlocked=false; formShown=false; t0=Date.now(); tokenAtStart=false; cbAtStart=false;
-  gate.classList.remove("hide");
-  try{document.body.style.overflow="hidden";}catch(e){}
-  chk.style.display="block"; form.style.display="none";
-}
-function showForm(){
-  if(formShown)return; formShown=true;
-  chk.style.display="none"; form.style.display="block";
-  setTimeout(function(){var e=$("agEmail"); if(e&&!e.value)e.focus();},50);
-}
-function msg(text,type){
-  var m=$("agMsg"); m.textContent=text||""; m.className="ag-msg"+(type?" "+type:"");
-}
-function setMode(m){
-  mode=m;
-  $("agTabIn").classList.toggle("on",m==="in");
-  $("agTabUp").classList.toggle("on",m==="up");
-  $("agNameWrap").style.display=m==="up"?"block":"none";
-  $("agGo").textContent=m==="up"?"Create account":"Login";
-  $("agPass").autocomplete=m==="up"?"new-password":"current-password";
-  $("agForgot").style.display=m==="up"?"none":"block";
-  msg("");
-}
-function err(e){try{return communityErrText(e);}catch(_e){return (e&&e.message)||String(e);}}
-function okEmail(s){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);}
-function client(){try{return (typeof communityClient!=="undefined"&&communityClient)||null;}catch(e){return null;}}
- 
-async function go(){
-  if(busy)return;
-  var c=client();
-  if(!c){ msg("Unable to connect to the server. Please check your internet connection and reload the page.","err"); return; }
-  var email=$("agEmail").value.trim(), pass=$("agPass").value, name=$("agName").value.trim();
-  if(!okEmail(email)){ msg("Please enter a valid email address.","err"); return; }
-  if(!pass){ msg("Please enter your password.","err"); return; }
-  if(mode==="up"&&pass.length<8){ msg("Password must be at least 8 characters long.","err"); return; }
-  busy=true; $("agGo").disabled=true;
-  msg(mode==="up"?"Creating account…":"Logging in…");
-  try{
-    if(mode==="in"){
-      var r=await c.auth.signInWithPassword({email:email,password:pass});
-      if(r.error){
-        var low=(r.error.message||"").toLowerCase();
-        if(/not confirmed/.test(low)) msg("Your email has not been confirmed yet. Please click the confirmation link in your Inbox or Spam folder. The app will open automatically afterward.","err");
-        else msg(err(r.error),"err");
-      } else if(r.data&&r.data.session){
-        try{communityApplySession(r.data.session);}catch(e){}
-      }
-    } else {
-      var redirect; try{redirect=communityAuthRedirectUrl();}catch(e){redirect=location.origin+location.pathname;}
-      var s=await c.auth.signUp({email:email,password:pass,options:{emailRedirectTo:redirect,data:{display_name:name||email.split("@")[0]}}});
-      if(s.error){ msg(err(s.error),"err"); }
-      else if(s.data&&s.data.session){ try{communityApplySession(s.data.session);}catch(e){} }
-      else if(s.data&&s.data.user&&Array.isArray(s.data.user.identities)&&s.data.user.identities.length===0){
-        msg("An account with this email already exists. Please log in.","err"); setMode("in");
-      } else {
-        msg("Your account has been created. Please click the confirmation link in your Inbox or Spam folder. The app will open automatically once you click the link.","ok");
-      }
-    }
-  }catch(e){ msg(err(e),"err"); }
-  finally{ busy=false; $("agGo").disabled=false; }
-}
-async function forgot(){
-  if(busy)return;
-  var c=client(), email=$("agEmail").value.trim();
-  if(!c)return msg("Unable to connect to the server.","err");
-  if(!okEmail(email))return msg("Please enter your email address above first.","err");
-  busy=true;
-  try{
-    var redirect; try{redirect=communityAuthRedirectUrl();}catch(e){redirect=location.origin+location.pathname;}
-    var r=await c.auth.resetPasswordForEmail(email,{redirectTo:redirect});
-    if(r.error)msg(err(r.error),"err");
-    else msg("A password reset link has been sent. Please check your Inbox or Spam folder.","ok");
-  }catch(e){msg(err(e),"err");}
-  finally{busy=false;}
-}
- 
-$("agTabIn").addEventListener("click",function(){setMode("in");});
-$("agTabUp").addEventListener("click",function(){setMode("up");});
-$("agGo").addEventListener("click",go);
-$("agForgot").addEventListener("click",forgot);
-["agEmail","agPass","agName"].forEach(function(id){
-  $(id).addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();go();}});
-});
-setMode("in");
- 
-/* watch login state */
-setInterval(function(){
-  var user=null;
-  try{ user=(typeof communityUser!=="undefined")?communityUser:null; }catch(e){}
-  if(user){ unlock(); return; }
-  if(unlocked){ relock(); }              /* logged out -> gate again */
-  if(formShown)return;
-  var waited=Date.now()-t0, resolved=false;
-  try{ resolved=(typeof communityLastUserId!=="undefined"&&communityLastUserId===null); }catch(e){}
-  if(!navigator.onLine&&tokenAtStart&&waited>1500){ unlock(); return; }  /* offline + was logged in before */
-  if(resolved&&waited>(cbAtStart?6000:300)){ showForm(); return; }
-  if(!tokenAtStart&&!cbAtStart&&waited>1200){ showForm(); return; }       /* fresh device */
-  if(waited>9000){ showForm(); }                                           /* safety timeout */
-},300);
- 
-/* make sure Community module starts even if user never opens the Community tab */
-document.addEventListener("DOMContentLoaded",function(){
-  try{ if(typeof communityInit==="function"&&!communityClient)communityInit(); }catch(e){}
-});
-try{ if(document.readyState!=="loading"&&typeof communityInit==="function"&&!communityClient)communityInit(); }catch(e){}
-})();
-</script>  
 </body>
 </html>
