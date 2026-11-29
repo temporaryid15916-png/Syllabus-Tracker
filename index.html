@@ -13466,6 +13466,140 @@ window.downloadMonthlyReportPdf=downloadPdf;
 })();
 </script>
 <!-- ===================== END REPORTS GRAPH PATCH ===================== -->
-  
+<script id="authGateJS">
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var gate=$("authGate"),chk=$("agChecking"),form=$("agForm");
+if(!gate)return;
+var mode="in",busy=false,t0=Date.now(),unlocked=false,formShown=false;
+var cbAtStart=false;
+try{ cbAtStart=(typeof communityHasAuthCallbackInUrl==="function")&&communityHasAuthCallbackInUrl(); }catch(e){}
+ 
+function hasToken(){
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k&&k.indexOf("sb-")===0&&k.slice(-11)==="-auth-token")return true;
+    }
+  }catch(e){}
+  return false;
+}
+var tokenAtStart=hasToken();
+try{document.body.style.overflow="hidden";}catch(e){}
+ 
+function unlock(){
+  if(unlocked)return; unlocked=true;
+  gate.classList.add("hide");
+  try{document.body.style.overflow="";}catch(e){}
+}
+function relock(){
+  unlocked=false; formShown=false; t0=Date.now(); tokenAtStart=false; cbAtStart=false;
+  gate.classList.remove("hide");
+  try{document.body.style.overflow="hidden";}catch(e){}
+  chk.style.display="block"; form.style.display="none";
+}
+function showForm(){
+  if(formShown)return; formShown=true;
+  chk.style.display="none"; form.style.display="block";
+  setTimeout(function(){var e=$("agEmail"); if(e&&!e.value)e.focus();},50);
+}
+function msg(text,type){
+  var m=$("agMsg"); m.textContent=text||""; m.className="ag-msg"+(type?" "+type:"");
+}
+function setMode(m){
+  mode=m;
+  $("agTabIn").classList.toggle("on",m==="in");
+  $("agTabUp").classList.toggle("on",m==="up");
+  $("agNameWrap").style.display=m==="up"?"block":"none";
+  $("agGo").textContent=m==="up"?"Create account":"Login";
+  $("agPass").autocomplete=m==="up"?"new-password":"current-password";
+  $("agForgot").style.display=m==="up"?"none":"block";
+  msg("");
+}
+function err(e){try{return communityErrText(e);}catch(_e){return (e&&e.message)||String(e);}}
+function okEmail(s){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);}
+function client(){try{return (typeof communityClient!=="undefined"&&communityClient)||null;}catch(e){return null;}}
+ 
+async function go(){
+  if(busy)return;
+  var c=client();
+  if(!c){ msg("Server er sathe connect hocche na. Internet check kore page reload koro.","err"); return; }
+  var email=$("agEmail").value.trim(), pass=$("agPass").value, name=$("agName").value.trim();
+  if(!okEmail(email)){ msg("Shothik email likho.","err"); return; }
+  if(!pass){ msg("Password likho.","err"); return; }
+  if(mode==="up"&&pass.length<8){ msg("Password kompokkhe 8 okkhor hote hobe.","err"); return; }
+  busy=true; $("agGo").disabled=true;
+  msg(mode==="up"?"Account toiri hocche…":"Login hocche…");
+  try{
+    if(mode==="in"){
+      var r=await c.auth.signInWithPassword({email:email,password:pass});
+      if(r.error){
+        var low=(r.error.message||"").toLowerCase();
+        if(/not confirmed/.test(low)) msg("Email ekhono confirm hoyni. Inbox/Spam e confirmation link e click koro, tarpor app nijei khule jabe.","err");
+        else msg(err(r.error),"err");
+      } else if(r.data&&r.data.session){
+        try{communityApplySession(r.data.session);}catch(e){}
+      }
+    } else {
+      var redirect; try{redirect=communityAuthRedirectUrl();}catch(e){redirect=location.origin+location.pathname;}
+      var s=await c.auth.signUp({email:email,password:pass,options:{emailRedirectTo:redirect,data:{display_name:name||email.split("@")[0]}}});
+      if(s.error){ msg(err(s.error),"err"); }
+      else if(s.data&&s.data.session){ try{communityApplySession(s.data.session);}catch(e){} }
+      else if(s.data&&s.data.user&&Array.isArray(s.data.user.identities)&&s.data.user.identities.length===0){
+        msg("Ei email diye age thekei account ache. Login koro.","err"); setMode("in");
+      } else {
+        msg("Account toiri hoyeche. Inbox (Spam o) e confirmation link e click koro. Click korlei app automatically khule jabe.","ok");
+      }
+    }
+  }catch(e){ msg(err(e),"err"); }
+  finally{ busy=false; $("agGo").disabled=false; }
+}
+async function forgot(){
+  if(busy)return;
+  var c=client(), email=$("agEmail").value.trim();
+  if(!c)return msg("Server connect hocche na.","err");
+  if(!okEmail(email))return msg("Age upore tomar email likho.","err");
+  busy=true;
+  try{
+    var redirect; try{redirect=communityAuthRedirectUrl();}catch(e){redirect=location.origin+location.pathname;}
+    var r=await c.auth.resetPasswordForEmail(email,{redirectTo:redirect});
+    if(r.error)msg(err(r.error),"err");
+    else msg("Password reset er link pathano hoyeche. Inbox/Spam check koro.","ok");
+  }catch(e){msg(err(e),"err");}
+  finally{busy=false;}
+}
+ 
+$("agTabIn").addEventListener("click",function(){setMode("in");});
+$("agTabUp").addEventListener("click",function(){setMode("up");});
+$("agGo").addEventListener("click",go);
+$("agForgot").addEventListener("click",forgot);
+["agEmail","agPass","agName"].forEach(function(id){
+  $(id).addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();go();}});
+});
+setMode("in");
+ 
+/* watch login state */
+setInterval(function(){
+  var user=null;
+  try{ user=(typeof communityUser!=="undefined")?communityUser:null; }catch(e){}
+  if(user){ unlock(); return; }
+  if(unlocked){ relock(); }              /* logged out -> gate again */
+  if(formShown)return;
+  var waited=Date.now()-t0, resolved=false;
+  try{ resolved=(typeof communityLastUserId!=="undefined"&&communityLastUserId===null); }catch(e){}
+  if(!navigator.onLine&&tokenAtStart&&waited>1500){ unlock(); return; }  /* offline + was logged in before */
+  if(resolved&&waited>(cbAtStart?6000:300)){ showForm(); return; }
+  if(!tokenAtStart&&!cbAtStart&&waited>1200){ showForm(); return; }       /* fresh device */
+  if(waited>9000){ showForm(); }                                           /* safety timeout */
+},300);
+ 
+/* make sure Community module starts even if user never opens the Community tab */
+document.addEventListener("DOMContentLoaded",function(){
+  try{ if(typeof communityInit==="function"&&!communityClient)communityInit(); }catch(e){}
+});
+try{ if(document.readyState!=="loading"&&typeof communityInit==="function"&&!communityClient)communityInit(); }catch(e){}
+})();
+</script>  
 </body>
 </html>
