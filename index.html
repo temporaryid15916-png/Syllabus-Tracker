@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
-<script>try{var __l=JSON.parse(localStorage.getItem("syllabusAppLock")||"null");if(__l&&__l.pin)document.documentElement.classList.add("app-locked")}catch(e){}</script>
+<script>try{var __l=JSON.parse(localStorage.getItem("syllabusAppLock")||"null");if(__l&&__l.pin)document.documentElement.classList.add("app-locked")}catch(e){}try{var __h=0;for(var __i=0;__i<localStorage.length;__i++){if(/^sb-.*-auth-token$/.test(localStorage.key(__i)))__h=1}if(!__h)document.documentElement.classList.add("auth-gate")}catch(e){document.documentElement.classList.add("auth-gate")}</script>
 <title>Syllabus Tracker</title>
 <script>
 try{
@@ -4700,6 +4700,35 @@ html.app-locked{overflow:hidden}
 .al-box .al-i{font-size:46px}.al-box h3{font-size:20px}.al-box p{font-size:13px;color:var(--muted);min-height:18px}
 .al-box input{text-align:center;font-size:22px;letter-spacing:.3em}
 </style>
+<style id="settingsStyle2">
+html.auth-gate body>*:not(#authGate):not(#appLockOverlay){visibility:hidden!important}
+html.auth-gate{overflow:hidden}
+#authGate{display:none;position:fixed;inset:0;z-index:2147482000;background:var(--bg,#0a0b14);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+html.auth-gate #authGate{display:flex}
+.ag-box{margin:auto;width:100%;max-width:440px;display:grid;gap:14px;color:var(--text)}
+.ag-brand{text-align:center;display:grid;gap:6px;justify-items:center}.ag-brand img{border-radius:16px}.ag-brand h2{font-size:22px;font-weight:800}.ag-brand p{font-size:13px;color:var(--muted)}
+#authGate .st-card label{display:block;margin-top:2px}
+#settingsPanel .st-wrap{max-width:720px;width:100%}
+#settingsPanel #stSub{max-width:600px;margin:0 auto}
+#settingsPanel .input,#settingsPanel .select,#authGate .input{width:100%;min-height:44px;font-size:16px;box-sizing:border-box}
+#settingsPanel .btn,#authGate .btn{min-height:42px}
+.st-top h2{min-width:0;overflow-wrap:anywhere}
+.st-t small{display:block;overflow-wrap:anywhere}
+@media (min-width:900px){
+ #settingsPanel #stGroups{grid-template-columns:1fr 1fr;align-items:start;gap:16px}
+ #settingsPanel .st-wrap{max-width:980px}
+}
+@media (max-width:480px){
+ .st-row{padding:10px 12px;gap:10px}.st-gh{padding:12px}.st-pad{padding:14px 12px}
+ .st-profile{padding:14px 12px}.st-profile .btn{width:100%}
+ .st-badge{font-size:10px;padding:2px 7px}
+ .st-themes{grid-template-columns:repeat(2,1fr)}
+ #settingsPanel .st-pad .btn{width:100%}
+}
+@media (max-width:340px){.st-ico{width:24px;font-size:17px}.st-t b{font-size:12.5px}.st-t small{font-size:10.5px}.st-badge{display:none}}
+@media (max-height:520px){.al-box{gap:8px}.al-box .al-i{font-size:30px}}
+#appLockOverlay{overflow-y:auto}
+</style>
 </head>
 
 
@@ -5131,14 +5160,6 @@ html.app-locked{overflow:hidden}
   <div class="st-wrap">
     <div id="stHome" class="st-wrap" style="max-width:none">
       <div class="st-top"><h2>⚙️ Settings</h2></div>
-      <div id="stGuest" class="st-card"><div class="st-pad">
-        <b style="font-size:16px">👤 Login / Create account</b>
-        <p>Community, cloud sync ও account features ব্যবহার করতে Login করো। প্রথমবার হলে Create account চাপো।</p>
-        <label for="communityEmail">Email address</label><input id="communityEmail" class="input" type="email" autocomplete="email" placeholder="you@example.com">
-        <label for="communityPassword">Password</label><input id="communityPassword" class="input" type="password" autocomplete="current-password" placeholder="At least 8 characters">
-        <label for="communityDisplayName">Display name (registration only)</label><input id="communityDisplayName" class="input" maxlength="40" placeholder="তোমার নাম">
-        <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn primary" onclick="communitySignIn()">Login</button><button class="btn" onclick="communitySignUp()">Create account</button><button class="btn" onclick="communityResetPassword()">Forgot password?</button><button class="btn" onclick="communityResendConfirmation()">Resend confirmation</button></div>
-      </div></div>
       <div id="stProfile" class="st-card" hidden><div class="st-profile"><div id="stAv" class="st-av">?</div><div class="st-pi"><b id="stName"></b><small id="stEmail"></small></div><button class="btn primary" data-open="name">✏️ Edit Profile</button></div></div>
       <div id="stGroups" class="st-wrap" style="max-width:none"></div>
     </div>
@@ -13643,6 +13664,18 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 <!-- ===================== END STUDY REMINDERS MODULE ===================== -->
+<div id="authGate" role="dialog" aria-modal="true" aria-label="Login required"><div class="ag-box">
+  <div class="ag-brand"><img src="./icon-192.png?v=2" alt="" width="56" height="56"><h2>Syllabus Tracker</h2><p>অ্যাপ ব্যবহার করতে আগে Login করো। নতুন হলে Create account চাপো।</p></div>
+  <div id="gStatus" class="community-status" style="display:none"></div>
+      <div id="stGuest" class="st-card" style="width:100%"><div class="st-pad">
+        <b style="font-size:16px">👤 Login / Create account</b>
+        <p>Community, cloud sync ও account features ব্যবহার করতে Login করো। প্রথমবার হলে Create account চাপো।</p>
+        <label for="communityEmail">Email address</label><input id="communityEmail" class="input" type="email" autocomplete="email" placeholder="you@example.com">
+        <label for="communityPassword">Password</label><input id="communityPassword" class="input" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+        <label for="communityDisplayName">Display name (registration only)</label><input id="communityDisplayName" class="input" maxlength="40" placeholder="তোমার নাম">
+        <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn primary" onclick="communitySignIn()">Login</button><button class="btn" onclick="communitySignUp()">Create account</button><button class="btn" onclick="communityResetPassword()">Forgot password?</button><button class="btn" onclick="communityResendConfirmation()">Resend confirmation</button></div>
+      </div></div>
+</div></div>
 <div id="appLockOverlay" role="dialog" aria-modal="true" aria-label="App locked"><div class="al-box">
   <div class="al-i">🔒</div><h3>App Locked</h3><p id="alMsg">Enter your PIN to continue</p>
   <input id="alPin" class="input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">
@@ -13661,8 +13694,9 @@ function T(m){try{toast(m)}catch(e){}}
 function val(i){var e=$(i);return e?e.value:""}
 function errT(e){try{return communityErrText(e)}catch(x){return (e&&e.message)||String(e)}}
 function nm(){var u=U();return String(u&&u.user_metadata&&u.user_metadata.display_name||"").trim()||(u&&u.email?u.email.split("@")[0]:"")}
-function say(m,t){var e=$("stStatus");if(!e)return;e.textContent=m;e.className="community-status"+(t?" "+t:"");e.style.display="block";try{e.scrollIntoView({block:"nearest"})}catch(x){}}
-function unsay(){var e=$("stStatus");if(e)e.style.display="none"}
+function gated(){return root.classList.contains("auth-gate")}
+function say(m,t){var e=$(gated()?"gStatus":"stStatus");if(!e)return;e.textContent=m;e.className="community-status"+(t?" "+t:"");e.style.display="block";try{e.scrollIntoView({block:"nearest"})}catch(x){}}
+function unsay(){["stStatus","gStatus"].forEach(function(i){var e=$(i);if(e)e.style.display="none"})}
 function run(k,fn){if(B[k])return;B[k]=1;Promise.resolve().then(fn).catch(function(e){say(errT(e),"error")}).then(function(){B[k]=0})}
 function needAuth(){var u=U(),c=C();if(!u||!c){say("Please login first.","error");return null}return{u:u,c:c}}
 /* ---------- PIN / App Lock ---------- */
@@ -13672,7 +13706,7 @@ function noLock(){try{localStorage.removeItem(LK)}catch(e){}clearTimeout(timer)}
 async function hash(p,salt,alg){
   if(alg!=="f"&&window.crypto&&crypto.subtle){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+p));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
   var h=5381,t=salt+":"+p;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return"f"+h}
-var mode="pin",fails=0,until=0,timer=null,hiddenAt=0,last=0;
+var gateReady=false,mode="pin",fails=0,until=0,timer=null,hiddenAt=0,last=0;
 function alUI(){var p=mode==="pin",i=$("alPin");i.type="password";i.inputMode=p?"numeric":"text";i.maxLength=p?6:128;i.placeholder=p?"••••":"Account password";i.value="";$("alMsg").textContent=p?"Enter your PIN to continue":"Enter your account password to remove the PIN";$("alForgot").textContent=p?"Forgot PIN?":"← Back to PIN"}
 function lockNow(){if(!cfg().pin)return;root.classList.add("app-locked");mode="pin";alUI();setTimeout(function(){try{$("alPin").focus()}catch(e){}},60)}
 function unlock(){root.classList.remove("app-locked");fails=0;arm()}
@@ -13693,7 +13727,7 @@ var G=[
  ["Account Management","👥",[["🖥️","Active Sessions","Manage devices","sessions",0,1],["🚪","Log Out","Sign out from this device","logout",0,1],["🗑️","Delete Account","Permanently delete your account","delete",0,1]]]];
 function render(){
   var h=$("stGroups");if(!h)return;var u=U(),c=cfg();
-  $("stGuest").hidden=!!u;$("stProfile").hidden=!u;
+  $("stProfile").hidden=!u;if(u)root.classList.remove("auth-gate");else if(gateReady)root.classList.add("auth-gate");
   if(u){var n=nm();$("stAv").textContent=(n.charAt(0)||"?").toUpperCase();$("stName").textContent=n;$("stEmail").textContent=u.email||""}
   h.innerHTML=G.map(function(g){
     var rows=g[2].filter(function(r){return !r[5]||u});if(!rows.length)return"";
@@ -13788,9 +13822,9 @@ document.addEventListener("visibilitychange",function(){var c=cfg();
   if(c.pin&&c.auto!==false&&hiddenAt&&Date.now()-hiddenAt>=mins()*60000)lockNow();else arm();hiddenAt=0});
 /* ---------- hook existing app functions ---------- */
 var oSw=window.switchTab;window.switchTab=function(t){var r=oSw.apply(this,arguments);if(t==="settings"){view=null;try{back()}catch(e){}render()}return r};
-var oAS=window.communityApplySession;window.communityApplySession=function(){var r=oAS.apply(this,arguments);try{render()}catch(e){}return r};
-var oCS=window.communityStatus;window.communityStatus=function(m,t){oCS.apply(this,arguments);if($("settingsPanel").classList.contains("active"))say(m,t)};
-var oCH=window.communityHideStatus;window.communityHideStatus=function(){oCH.apply(this,arguments);if($("settingsPanel").classList.contains("active"))unsay()};
+var oAS=window.communityApplySession;window.communityApplySession=function(){var r=oAS.apply(this,arguments);gateReady=true;try{render()}catch(e){}if(!U()){try{goToSection("syllabus")}catch(e){}}return r};
+var oCS=window.communityStatus;window.communityStatus=function(m,t){oCS.apply(this,arguments);if(gated()||$("settingsPanel").classList.contains("active"))say(m,t)};
+var oCH=window.communityHideStatus;window.communityHideStatus=function(){oCH.apply(this,arguments);if(gated()||$("settingsPanel").classList.contains("active"))unsay()};
 if(root.classList.contains("app-locked")){mode="pin";alUI();setTimeout(function(){try{$("alPin").focus()}catch(e){}},80)}
 render();arm();
 })();
