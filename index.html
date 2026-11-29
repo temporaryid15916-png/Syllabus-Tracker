@@ -4686,14 +4686,14 @@ html:root:root #pomodoroOverlay .pomo-card:first-child .pomo-pickers{grid-column
       </div>
       <div id="agNameWrap" style="display:none">
         <label for="agName">Display name</label>
-        <input id="agName" maxlength="40" placeholder="Tomar naam" autocomplete="name">
+        <input id="agName" maxlength="40" placeholder="Your name" autocomplete="name">
       </div>
       <label for="agEmail">Email</label>
       <input id="agEmail" type="email" autocomplete="email" placeholder="you@example.com">
       <label for="agPass">Password</label>
       <input id="agPass" type="password" autocomplete="current-password" placeholder="At least 8 characters">
       <button type="button" class="ag-go" id="agGo">Login</button>
-      <button type="button" class="ag-link" id="agForgot">Password bhule gecho?</button>
+      <button type="button" class="ag-link" id="agForgot">Forgot password?</button>
       <div id="agMsg" class="ag-msg"></div>
     </div>
   </div>
@@ -7817,7 +7817,7 @@ function renderInsights() {
         });
 
         if(!queue.length){
-            queueBox.innerHTML = `<div class="community-empty" style="grid-column:1/-1">Sob chapter sompurno hoye geche! Darun kaj 🎉</div>`;
+            queueBox.innerHTML = `<div class="community-empty" style="grid-column:1/-1">All chapters have been completed! Great job 🎉</div>`;
         } else {
             queueBox.innerHTML = queue.slice(0, 6).map(q => `
                 <div class="queue" onclick='openPomodoroFor(${JSON.stringify(q.book)},${q.chapter})' style="cursor:pointer">
@@ -13524,19 +13524,19 @@ function client(){try{return (typeof communityClient!=="undefined"&&communityCli
 async function go(){
   if(busy)return;
   var c=client();
-  if(!c){ msg("Server er sathe connect hocche na. Internet check kore page reload koro.","err"); return; }
+  if(!c){ msg("Unable to connect to the server. Please check your internet connection and reload the page.","err"); return; }
   var email=$("agEmail").value.trim(), pass=$("agPass").value, name=$("agName").value.trim();
-  if(!okEmail(email)){ msg("Shothik email likho.","err"); return; }
-  if(!pass){ msg("Password likho.","err"); return; }
-  if(mode==="up"&&pass.length<8){ msg("Password kompokkhe 8 okkhor hote hobe.","err"); return; }
+  if(!okEmail(email)){ msg("Please enter a valid email address.","err"); return; }
+  if(!pass){ msg("Please enter your password.","err"); return; }
+  if(mode==="up"&&pass.length<8){ msg("Password must be at least 8 characters long.","err"); return; }
   busy=true; $("agGo").disabled=true;
-  msg(mode==="up"?"Account toiri hocche…":"Login hocche…");
+  msg(mode==="up"?"Creating account…":"Login hocche…");
   try{
     if(mode==="in"){
       var r=await c.auth.signInWithPassword({email:email,password:pass});
       if(r.error){
         var low=(r.error.message||"").toLowerCase();
-        if(/not confirmed/.test(low)) msg("Email ekhono confirm hoyni. Inbox/Spam e confirmation link e click koro, tarpor app nijei khule jabe.","err");
+        if(/not confirmed/.test(low)) msg("Your email has not been confirmed yet. Please click the confirmation link in your Inbox or Spam folder. The app will open automatically afterward.","err");
         else msg(err(r.error),"err");
       } else if(r.data&&r.data.session){
         try{communityApplySession(r.data.session);}catch(e){}
@@ -13547,9 +13547,9 @@ async function go(){
       if(s.error){ msg(err(s.error),"err"); }
       else if(s.data&&s.data.session){ try{communityApplySession(s.data.session);}catch(e){} }
       else if(s.data&&s.data.user&&Array.isArray(s.data.user.identities)&&s.data.user.identities.length===0){
-        msg("Ei email diye age thekei account ache. Login koro.","err"); setMode("in");
+        msg("An account with this email already exists. Please log in.","err"); setMode("in");
       } else {
-        msg("Account toiri hoyeche. Inbox (Spam o) e confirmation link e click koro. Click korlei app automatically khule jabe.","ok");
+        msg("Your account has been created. Please click the confirmation link in your Inbox or Spam folder. The app will open automatically once you click the link.","ok");
       }
     }
   }catch(e){ msg(err(e),"err"); }
@@ -13558,14 +13558,14 @@ async function go(){
 async function forgot(){
   if(busy)return;
   var c=client(), email=$("agEmail").value.trim();
-  if(!c)return msg("Server connect hocche na.","err");
-  if(!okEmail(email))return msg("Age upore tomar email likho.","err");
+  if(!c)return msg("Unable to connect to the server.","err");
+  if(!okEmail(email))return msg("Please enter your email address above first.","err");
   busy=true;
   try{
     var redirect; try{redirect=communityAuthRedirectUrl();}catch(e){redirect=location.origin+location.pathname;}
     var r=await c.auth.resetPasswordForEmail(email,{redirectTo:redirect});
     if(r.error)msg(err(r.error),"err");
-    else msg("Password reset er link pathano hoyeche. Inbox/Spam check koro.","ok");
+    else msg("A password reset link has been sent. Please check your Inbox or Spam folder.","ok");
   }catch(e){msg(err(e),"err");}
   finally{busy=false;}
 }
