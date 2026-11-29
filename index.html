@@ -11,6 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
+<script>try{var __l=JSON.parse(localStorage.getItem("syllabusAppLock")||"null");if(__l&&__l.pin)document.documentElement.classList.add("app-locked")}catch(e){}</script>
 <title>Syllabus Tracker</title>
 <script>
 try{
@@ -4662,6 +4663,43 @@ img,svg,canvas,video{max-width:100%}
 }
 /* ===================== END POLISH LAYER ===================== */
 </style>
+<style id="settingsStyle">
+#settingsPanel [hidden]{display:none!important}
+#settingsPanel .st-wrap{max-width:580px;margin:0 auto;display:grid;gap:14px}
+.st-top{display:flex;align-items:center;gap:10px}.st-top h2{font-size:20px;font-weight:800}
+.st-card{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.st-pad{padding:16px;display:grid;gap:10px}
+.st-gh{display:flex;align-items:center;gap:9px;padding:13px 16px;font-weight:800;font-size:14px;border-bottom:1px solid var(--border)}
+.st-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 16px;background:none;border:0;border-bottom:1px solid var(--border);color:var(--text);font:inherit;text-align:left;cursor:pointer;min-height:56px}
+.st-row:last-child{border-bottom:0}button.st-row:hover{background:var(--soft)}
+.st-ico{flex:none;width:30px;text-align:center;font-size:19px}
+.st-t{flex:1;min-width:0}.st-t b{display:block;font-size:13.5px}.st-t small{color:var(--muted);font-size:11.5px}
+.st-chev{color:var(--muted);font-size:20px;line-height:1}
+.st-badge{background:var(--success-soft);color:var(--success);border:1px solid var(--success);font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.st-row.danger b{color:var(--danger)}
+.st-sw{position:relative;width:46px;height:26px;flex:none}.st-sw input{opacity:0;position:absolute;inset:0;margin:0;width:100%;height:100%;cursor:pointer;z-index:1}
+.st-sw i{position:absolute;inset:0;background:var(--border);border-radius:99px;transition:.2s}
+.st-sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.st-sw input:checked+i{background:var(--primary)}.st-sw input:checked+i::after{transform:translateX(20px)}
+.st-profile{display:flex;align-items:center;gap:14px;padding:16px;flex-wrap:wrap}
+.st-av{width:62px;height:62px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-size:25px;font-weight:800;flex:none}
+.st-pi{flex:1;min-width:140px}.st-pi b{display:block;font-size:17px}.st-pi small{color:var(--muted);word-break:break-all}
+.st-card label{font-size:12px;font-weight:700;color:var(--muted)}
+.st-card p,.st-note p{font-size:12.5px;color:var(--muted);line-height:1.55}
+.st-note{padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--soft);display:grid;gap:8px}
+.st-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.st-th{display:grid;gap:6px;padding:8px;border:2px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:left}
+.st-th i{height:26px;border-radius:8px;background:linear-gradient(135deg,var(--tb) 0 40%,var(--ta) 40% 70%,var(--tc) 70%)}
+.st-th.on{border-color:var(--primary)}
+.btn.st-danger{background:var(--danger);color:#fff;border-color:transparent}
+#appLockOverlay{display:none;position:fixed;inset:0;z-index:2147483000;background:var(--bg,#0a0b14);align-items:center;justify-content:center;padding:20px}
+html.app-locked #appLockOverlay{display:flex}
+html.app-locked body>*:not(#appLockOverlay){visibility:hidden!important}
+html.app-locked{overflow:hidden}
+.al-box{width:100%;max-width:310px;text-align:center;display:grid;gap:12px;color:var(--text)}
+.al-box .al-i{font-size:46px}.al-box h3{font-size:20px}.al-box p{font-size:13px;color:var(--muted);min-height:18px}
+.al-box input{text-align:center;font-size:22px;letter-spacing:.3em}
+</style>
 </head>
 
 
@@ -4680,6 +4718,7 @@ img,svg,canvas,video{max-width:100%}
       <button id="animBtn" class="btn theme-toggle" onclick="toggleAnimMenu()" title="Progress animation" aria-haspopup="true"><span class="hdr-ico" aria-hidden="true">✨</span></button>
       <button id="themeBtn" class="btn theme-toggle" onclick="toggleThemeMenu()" title="Themes" aria-haspopup="true"><span class="hdr-ico" aria-hidden="true">🎨</span></button>
       <button class="btn icon-btn" onclick="goToSection('community')" title="Community"><span class="hdr-ico" aria-hidden="true">👥</span></button>
+      <button class="btn icon-btn" onclick="goToSection('settings')" title="Settings"><span class="hdr-ico" aria-hidden="true">⚙️</span></button>
     </div>
   </div>
   <nav class="tabs top-nav" role="tablist" aria-label="Main sections">
@@ -4692,6 +4731,7 @@ img,svg,canvas,video{max-width:100%}
     <button class="tab" data-tab="revision" onclick="goToSection('revision')" role="tab"><span class="tab-ico" aria-hidden="true">🔄</span><span class="tab-lbl">Revision</span></button>
     <button class="tab" data-tab="reports" onclick="goToSection('reports')" role="tab"><span class="tab-ico" aria-hidden="true">📈</span><span class="tab-lbl">Reports</span></button>
     <button class="tab" data-tab="community" onclick="goToSection('community')" role="tab"><span class="tab-ico" aria-hidden="true">👥</span><span class="tab-lbl">Community</span></button>
+    <button class="tab" data-tab="settings" onclick="goToSection('settings')" role="tab"><span class="tab-ico" aria-hidden="true">⚙️</span><span class="tab-lbl">Settings</span></button>
   </nav>
 </header>
 
@@ -5019,18 +5059,12 @@ img,svg,canvas,video{max-width:100%}
   <div id="communityAuthView" class="community-wrap" style="grid-template-columns:minmax(0,520px);justify-content:center">
     <div class="card community-card">
       <div style="font-size:27px">👥</div><h2 style="margin-top:5px">Syllabus Tracker Community</h2>
-      <p>বন্ধুদের সঙ্গে পড়াশোনার অগ্রগতি ভাগ করো, একসঙ্গে লক্ষ্য পূরণ করো এবং group chat-এ কথা বলো। Progress কেবল একই Community-র সদস্যদের জন্য।</p>
-      <div class="community-form">
-        <label for="communityEmail">Email address</label><input id="communityEmail" class="input" type="email" autocomplete="email" placeholder="you@example.com">
-        <label for="communityPassword">Password</label><input id="communityPassword" class="input" type="password" autocomplete="current-password" placeholder="At least 8 characters">
-        <label for="communityDisplayName">Display name (registration only)</label><input id="communityDisplayName" class="input" maxlength="40" placeholder="তোমার নাম">
-        <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn primary" onclick="communitySignIn()">Login</button><button class="btn" onclick="communitySignUp()">Create account</button><button class="btn" onclick="communityResetPassword()">Forgot password?</button><button class="btn" onclick="communityResendConfirmation()">Resend confirmation</button></div>
-      </div>
-      <p style="margin-top:10px">প্রথমবার Email ও Password দিয়ে Account তৈরি করলেই Registration সম্পন্ন হবে।  Account তৈরি করার পর সরাসরি Email ও Password দিয়ে Login করলেই Community ব্যবহার করা যাবে। </p>
+      <p>Community ব্যবহার করতে আগে Login করতে হবে। Login, Create account ও Logout এখন <b>Settings</b> ট্যাবে।</p>
+      <div style="margin-top:12px"><button class="btn primary" onclick="goToSection('settings')">⚙️ Settings এ গিয়ে Login করো</button></div>
     </div>
   </div>
   <div id="communityAppView" style="display:none">
-    <div class="card community-card" style="margin-bottom:12px"><div class="row" style="flex-wrap:wrap"><div><h2 id="communityWelcome">Community</h2><p id="communitySignedEmail"></p></div><button class="btn" onclick="communitySignOut()">Logout</button></div></div>
+    <div class="card community-card" style="margin-bottom:12px"><div class="row" style="flex-wrap:wrap"><div><h2 id="communityWelcome">Community</h2><p id="communitySignedEmail"></p></div></div></div>
     <div class="community-v2" id="communityV2Root">
       <aside class="community-v2-side" aria-label="Communities">
         <button type="button" class="btn community-v2-side-toggle" data-cv2-action="toggle-side" aria-expanded="true"><span>☰ Communities &amp; progress sharing</span><span aria-hidden="true">▾</span></button>
@@ -5088,6 +5122,29 @@ img,svg,canvas,video{max-width:100%}
         <div class="community-v2-pane" id="communityV2Pane-groups" role="tabpanel" aria-labelledby="communityV2Tab-groups" hidden><div id="communityV2Pane-groups-body"></div></div>
         <div class="community-v2-pane" id="communityV2Pane-notifications" role="tabpanel" aria-labelledby="communityV2Tab-notifications" hidden><div id="communityV2Pane-notifications-body"></div></div>
       </section>
+    </div>
+  </div>
+</section>
+
+<section id="settingsPanel" class="panel">
+  <div id="stStatus" class="community-status" style="display:none"></div>
+  <div class="st-wrap">
+    <div id="stHome" class="st-wrap" style="max-width:none">
+      <div class="st-top"><h2>⚙️ Settings</h2></div>
+      <div id="stGuest" class="st-card"><div class="st-pad">
+        <b style="font-size:16px">👤 Login / Create account</b>
+        <p>Community, cloud sync ও account features ব্যবহার করতে Login করো। প্রথমবার হলে Create account চাপো।</p>
+        <label for="communityEmail">Email address</label><input id="communityEmail" class="input" type="email" autocomplete="email" placeholder="you@example.com">
+        <label for="communityPassword">Password</label><input id="communityPassword" class="input" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+        <label for="communityDisplayName">Display name (registration only)</label><input id="communityDisplayName" class="input" maxlength="40" placeholder="তোমার নাম">
+        <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn primary" onclick="communitySignIn()">Login</button><button class="btn" onclick="communitySignUp()">Create account</button><button class="btn" onclick="communityResetPassword()">Forgot password?</button><button class="btn" onclick="communityResendConfirmation()">Resend confirmation</button></div>
+      </div></div>
+      <div id="stProfile" class="st-card" hidden><div class="st-profile"><div id="stAv" class="st-av">?</div><div class="st-pi"><b id="stName"></b><small id="stEmail"></small></div><button class="btn primary" data-open="name">✏️ Edit Profile</button></div></div>
+      <div id="stGroups" class="st-wrap" style="max-width:none"></div>
+    </div>
+    <div id="stSub" class="st-wrap" style="max-width:none" hidden>
+      <div class="st-top"><button class="btn" data-act="back">← Back</button><h2 id="stSubTitle"></h2></div>
+      <div id="stSubBody" class="st-card"><div class="st-pad"></div></div>
     </div>
   </div>
 </section>
@@ -13586,5 +13643,157 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 <!-- ===================== END STUDY REMINDERS MODULE ===================== -->
+<div id="appLockOverlay" role="dialog" aria-modal="true" aria-label="App locked"><div class="al-box">
+  <div class="al-i">🔒</div><h3>App Locked</h3><p id="alMsg">Enter your PIN to continue</p>
+  <input id="alPin" class="input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">
+  <button id="alGo" class="btn primary" type="button">Unlock</button>
+  <button id="alForgot" class="mini" type="button">Forgot PIN?</button>
+</div></div>
+<script id="settingsScript">
+(function(){
+"use strict";
+var LK="syllabusAppLock",root=document.documentElement,view=null,B={};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+function U(){try{return communityUser||null}catch(e){return null}}
+function C(){try{return communityClient||null}catch(e){return null}}
+function T(m){try{toast(m)}catch(e){}}
+function val(i){var e=$(i);return e?e.value:""}
+function errT(e){try{return communityErrText(e)}catch(x){return (e&&e.message)||String(e)}}
+function nm(){var u=U();return String(u&&u.user_metadata&&u.user_metadata.display_name||"").trim()||(u&&u.email?u.email.split("@")[0]:"")}
+function say(m,t){var e=$("stStatus");if(!e)return;e.textContent=m;e.className="community-status"+(t?" "+t:"");e.style.display="block";try{e.scrollIntoView({block:"nearest"})}catch(x){}}
+function unsay(){var e=$("stStatus");if(e)e.style.display="none"}
+function run(k,fn){if(B[k])return;B[k]=1;Promise.resolve().then(fn).catch(function(e){say(errT(e),"error")}).then(function(){B[k]=0})}
+function needAuth(){var u=U(),c=C();if(!u||!c){say("Please login first.","error");return null}return{u:u,c:c}}
+/* ---------- PIN / App Lock ---------- */
+function cfg(){try{return JSON.parse(localStorage.getItem(LK)||"null")||{}}catch(e){return{}}}
+function save(c){try{localStorage.setItem(LK,JSON.stringify(c))}catch(e){}}
+function noLock(){try{localStorage.removeItem(LK)}catch(e){}clearTimeout(timer)}
+async function hash(p,salt,alg){
+  if(alg!=="f"&&window.crypto&&crypto.subtle){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+p));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+  var h=5381,t=salt+":"+p;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return"f"+h}
+var mode="pin",fails=0,until=0,timer=null,hiddenAt=0,last=0;
+function alUI(){var p=mode==="pin",i=$("alPin");i.type="password";i.inputMode=p?"numeric":"text";i.maxLength=p?6:128;i.placeholder=p?"••••":"Account password";i.value="";$("alMsg").textContent=p?"Enter your PIN to continue":"Enter your account password to remove the PIN";$("alForgot").textContent=p?"Forgot PIN?":"← Back to PIN"}
+function lockNow(){if(!cfg().pin)return;root.classList.add("app-locked");mode="pin";alUI();setTimeout(function(){try{$("alPin").focus()}catch(e){}},60)}
+function unlock(){root.classList.remove("app-locked");fails=0;arm()}
+function mins(){return +cfg().mins||5}
+function arm(){clearTimeout(timer);var c=cfg();if(c.pin&&c.auto!==false&&!root.classList.contains("app-locked"))timer=setTimeout(lockNow,mins()*60000)}
+function act(){var n=Date.now();if(n-last>4000){last=n;arm()}}
+async function alSubmit(){
+  var v=$("alPin").value,c=cfg(),m=$("alMsg");if(!v)return;
+  if(Date.now()<until){m.textContent="Too many attempts. Wait "+Math.ceil((until-Date.now())/1000)+"s.";return}
+  if(mode==="pw"){var cl=C(),u=U();if(!cl||!u)return;var r=await cl.auth.signInWithPassword({email:u.email,password:v});if(r.error){m.textContent="Wrong password.";$("alPin").value="";return}noLock();unlock();T("App Lock removed.");render();return}
+  var h=await hash(v,c.salt,c.alg);if(h===c.pin){unlock();return}
+  fails++;$("alPin").value="";if(fails>=5){until=Date.now()+30000;fails=0;m.textContent="Too many attempts. Wait 30s."}else m.textContent="Wrong PIN. "+(5-fails)+" attempt(s) left."}
+/* ---------- settings UI ---------- */
+var G=[
+ ["Personal Information","🛡️",[["👤","Display Name","Change your display name","name",0,1],["✉️","Email Address","View or update your email","email",0,1]]],
+ ["Password & Security","🔐",[["🔑","Change Password","Set a new password","password",0,1],["🔁","Forgot Password / Recovery","Reset password via email","recovery",0,1],["🔒","App Lock","Lock your app with PIN","applock",1,0],["⏱️","Auto Lock","Lock automatically after inactivity","autolock",0,0]]],
+ ["App Preferences","🎛️",[["🎨","Appearance","Change theme","appearance",0,0],["🔔","Notifications","Manage reminders & notifications","notifications",0,0],["🗄️","Data Management","Export or import your study data","data",0,0]]],
+ ["Account Management","👥",[["🖥️","Active Sessions","Manage devices","sessions",0,1],["🚪","Log Out","Sign out from this device","logout",0,1],["🗑️","Delete Account","Permanently delete your account","delete",0,1]]]];
+function render(){
+  var h=$("stGroups");if(!h)return;var u=U(),c=cfg();
+  $("stGuest").hidden=!!u;$("stProfile").hidden=!u;
+  if(u){var n=nm();$("stAv").textContent=(n.charAt(0)||"?").toUpperCase();$("stName").textContent=n;$("stEmail").textContent=u.email||""}
+  h.innerHTML=G.map(function(g){
+    var rows=g[2].filter(function(r){return !r[5]||u});if(!rows.length)return"";
+    return'<div class="st-card"><div class="st-gh"><span>'+g[1]+'</span>'+esc(g[0])+'</div>'+rows.map(function(r){
+      var dng=r[3]==="logout"||r[3]==="delete";
+      if(r[3]==="autolock")return'<div class="st-row"><span class="st-ico">'+r[0]+'</span><span class="st-t"><b>'+r[1]+'</b><small>'+r[2]+'</small></span><label class="st-sw"><input type="checkbox" data-auto aria-label="Auto Lock"'+(c.auto!==false?" checked":"")+'><i></i></label></div>';
+      var badge=r[3]==="applock"?(c.pin?'<span class="st-badge">On</span>':'<span class="st-badge">Recommended</span>'):"";
+      return'<button type="button" class="st-row'+(dng?" danger":"")+'" data-open="'+r[3]+'"><span class="st-ico">'+r[0]+'</span><span class="st-t"><b>'+r[1]+'</b><small>'+r[2]+'</small></span>'+badge+'<span class="st-chev">›</span></button>'}).join("")+'</div>'}).join("");
+  if(view){var need=G.some(function(g){return g[2].some(function(r){return r[3]===view&&r[5]})});if(need&&!u)back();}
+}
+function back(){view=null;$("stSub").hidden=true;$("stHome").hidden=false;unsay()}
+function fld(id,lab,type,ph,v){return'<label for="'+id+'">'+lab+'</label><input id="'+id+'" class="input" type="'+(type||"text")+'" placeholder="'+(ph||"")+'" value="'+esc(v||"")+'" autocomplete="off">'}
+function btn(a,t,c){return'<button type="button" class="btn '+(c||"primary")+'" data-act="'+a+'">'+t+'</button>'}
+function devName(){var u=navigator.userAgent,b=/Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/Chrome\//.test(u)?"Chrome":/Firefox\//.test(u)?"Firefox":/Safari\//.test(u)?"Safari":"Browser",o=/Android/.test(u)?"Android":/iPhone|iPad/.test(u)?"iOS":/Windows/.test(u)?"Windows":/Mac OS/.test(u)?"macOS":/Linux/.test(u)?"Linux":"";return b+(o?" · "+o:"")}
+function themes(){var cur=root.getAttribute("data-theme"),L=(typeof THEMES!=="undefined")?THEMES:[];return'<div class="st-themes">'+L.map(function(t){return'<button type="button" class="st-th'+(t.id===cur?" on":"")+'" data-pick="'+t.id+'" style="--tb:'+t.bg+';--ta:'+t.a+';--tc:'+t.b+'"><i></i><span>'+esc(t.icon+" "+t.name)+'</span></button>'}).join("")+'</div>'}
+function notif(){var p=("Notification" in window)?Notification.permission:"unsupported",L={granted:"✅ Device alerts are allowed.",denied:"⛔ Blocked in your browser settings. Allow notifications for this site to use alerts.","default":"Not enabled yet.",unsupported:"This browser has no notification support. In-app alerts still work."};
+  return'<div class="st-note"><b>Pomodoro & study alerts</b><p>'+L[p]+'</p>'+btn("notif",p==="granted"?"Toggle alert":"Enable alerts")+'</div>'+(typeof openRevisionIntervalModal==="function"?'<div class="st-note"><b>Revision reminders</b><p>Choose how many days between revision reminders.</p>'+btn("rev","Set revision interval","")+'</div>':"")}
+var V={
+ name:function(){return["Display Name",'<p>This name is shown in Community chat and leaderboards.</p>'+fld("fName","Display name","text","Your name",nm())+btn("saveName","Save")]},
+ email:function(){var u=U();return["Email Address",'<p>Current email: <b>'+esc(u&&u.email)+'</b></p>'+fld("fEmail","New email","email","new@example.com")+btn("saveEmail","Update email")+'<p>A confirmation link is sent to the new address. The change applies after you confirm it.</p>']},
+ password:function(){return["Change Password",fld("fPw0","Current password","password")+fld("fPw1","New password (min 8 characters)","password")+fld("fPw2","Confirm new password","password")+btn("savePw","Change password")]},
+ recovery:function(){var u=U();return["Forgot Password / Recovery",'<p>We will email a password reset link to <b>'+esc(u&&u.email)+'</b>. Check Inbox and Spam. Please do not press it repeatedly (rate limit).</p>'+btn("sendReset","Send reset link")]},
+ applock:function(){var c=cfg(),o="";if(c.pin){o='<p>✅ App Lock is <b>on</b>. This is a privacy screen on this device; it does not encrypt your data.</p>'+btn("lockNow","🔒 Lock now")+'<label for="fMins">Auto lock after</label><select id="fMins" class="select" data-mins>'+[1,2,5,15,30].map(function(m){return'<option value="'+m+'"'+(m===mins()?" selected":"")+'>'+m+' minute'+(m>1?"s":"")+'</option>'}).join("")+'</select><b style="margin-top:6px">Change PIN</b>'+fld("fPin0","Current PIN","password")+fld("fPin1","New PIN (4–6 digits)","password")+fld("fPin2","Confirm new PIN","password")+btn("setPin","Save new PIN")+btn("rmPin","Turn off App Lock","")+'<p>To turn off, enter your current PIN in the first box.</p>'}
+  else o='<p>Protect the app with a 4–6 digit PIN. It asks for the PIN when you open the app and after inactivity.</p>'+fld("fPin1","PIN (4–6 digits)","password")+fld("fPin2","Confirm PIN","password")+btn("setPin","Turn on App Lock");
+  return["App Lock",o]},
+ appearance:function(){return["Appearance",themes()]},
+ notifications:function(){return["Notifications",notif()]},
+ data:function(){return["Data Management",'<div class="st-note"><b>Export</b><p>Download all your study data as a JSON backup file.</p>'+btn("export","⬇ Export backup")+'</div><div class="st-note"><b>Import</b><p>Restore from a backup file you exported earlier.</p>'+btn("import","⬆ Import backup","")+'</div>'+(U()?'<p>☁️ Your data also syncs to your account automatically.</p>':'<p>Login to sync your data across devices.</p>')]},
+ sessions:function(){var u=U(),t=u&&u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString():"—";return["Active Sessions",'<div class="st-note"><b>🖥️ This device</b><p>'+esc(devName())+' · Active now<br>Last sign-in: '+esc(t)+'</p></div><p>Lost a phone or used a shared computer? Sign out everywhere else. This device stays logged in.</p>'+btn("others","Sign out other devices")]},
+ logout:function(){return["Log Out",'<p>Sign out from this device. Your study data stays saved.</p>'+btn("logout","Log out")]},
+ "delete":function(){return["Delete Account",'<p style="color:var(--danger)"><b>This permanently deletes your account and community data. It cannot be undone.</b> Study data saved on this device is not erased.</p>'+fld("fDelPw","Your password","password")+fld("fDelTxt","Type DELETE to confirm","text","DELETE")+btn("del","Delete my account","st-danger")]}
+};
+function open(k){var f=V[k];if(!f)return;var u=U();if(!u&&G.some(function(g){return g[2].some(function(r){return r[3]===k&&r[5]})}))return say("Please login first.","error");
+  var r=f();view=k;unsay();$("stSubTitle").textContent=r[0];$("stSubBody").innerHTML='<div class="st-pad">'+r[1]+'</div>';$("stHome").hidden=true;$("stSub").hidden=false;try{$("settingsPanel").scrollIntoView({block:"start"})}catch(e){}}
+var A={
+ back:back,
+ saveName:function(){var x=needAuth();if(!x)return;var v=val("fName").trim().slice(0,40);if(!v)return say("Enter a name.","error");
+  run("n",async function(){var r=await x.c.auth.updateUser({data:{display_name:v}});if(r.error)throw r.error;if(r.data&&r.data.user)communityUser=r.data.user;
+   try{await x.c.from("profiles").update({display_name:v}).eq("id",x.u.id);communityProfileNameCache.set(String(x.u.id),v)}catch(e){}
+   try{localStorage.setItem("syllabusUserName",v);updateDashboard()}catch(e){}
+   render();say("Display name updated.","ok")})},
+ saveEmail:function(){var x=needAuth();if(!x)return;var v=val("fEmail").trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return say("Enter a valid email address.","error");if(v.toLowerCase()===String(x.u.email).toLowerCase())return say("That is already your email.","error");
+  run("e",async function(){var r=await x.c.auth.updateUser({email:v},{emailRedirectTo:communityAuthRedirectUrl()});if(r.error)throw r.error;say("Confirmation link sent. Check the inbox (and Spam) of the new email, and your current one.","ok")})},
+ savePw:function(){var x=needAuth();if(!x)return;var a=val("fPw0"),b=val("fPw1"),d=val("fPw2");
+  if(!a||!b)return say("Fill in all fields.","error");if(b.length<8)return say("New password must be at least 8 characters.","error");if(b!==d)return say("New passwords do not match.","error");
+  run("p",async function(){var r=await x.c.auth.signInWithPassword({email:x.u.email,password:a});if(r.error)return say("Current password is wrong.","error");
+   r=await x.c.auth.updateUser({password:b});if(r.error)throw r.error;["fPw0","fPw1","fPw2"].forEach(function(i){$(i).value=""});say("Password changed.","ok")})},
+ sendReset:function(){var x=needAuth();if(!x)return;run("r",async function(){var r=await x.c.auth.resetPasswordForEmail(x.u.email,{redirectTo:communityAuthRedirectUrl()});if(r.error)throw r.error;say("Reset link sent to "+x.u.email+". Check Inbox and Spam.","ok")})},
+ setPin:function(){run("pin",async function(){var a=val("fPin1"),b=val("fPin2"),c0=cfg();
+  if(!/^\d{4,6}$/.test(a))return say("PIN must be 4–6 digits.","error");if(a!==b)return say("PINs do not match.","error");
+  if(c0.pin&&await hash(val("fPin0"),c0.salt,c0.alg)!==c0.pin)return say("Current PIN is wrong.","error");
+  var salt=Math.random().toString(36).slice(2),alg=(window.crypto&&crypto.subtle)?"s":"f",n={pin:await hash(a,salt,alg),salt:salt,alg:alg,len:a.length,mins:c0.mins||5};if(c0.auto===false)n.auto=false;
+  save(n);arm();render();open("applock");say("PIN saved. App Lock is on.","ok")})},
+ rmPin:function(){run("pin",async function(){var c0=cfg();if(!c0.pin)return;if(await hash(val("fPin0"),c0.salt,c0.alg)!==c0.pin)return say("Enter your current PIN in the first box.","error");noLock();render();open("applock");say("App Lock turned off.","ok")})},
+ lockNow:lockNow,
+ notif:function(){try{togglePomodoroAlert()}catch(e){say("Alerts are not available.","error")}setTimeout(function(){if(view==="notifications")open("notifications")},900)},
+ rev:function(){try{openRevisionIntervalModal()}catch(e){}},
+ "export":function(){try{exportBackup()}catch(e){say("Export failed.","error")}},
+ "import":function(){var i=$("backupImportInput");if(i)i.click()},
+ others:function(){var x=needAuth();if(!x)return;run("o",async function(){var r=await x.c.auth.signOut({scope:"others"});if(r.error)throw r.error;say("Signed out from all other devices.","ok")})},
+ logout:function(){if(!confirm("Log out from this device?"))return;run("lo",async function(){await communitySignOut();back();T("Logged out.")})},
+ del:function(){var x=needAuth();if(!x)return;var pw=val("fDelPw");if(!pw)return say("Enter your password.","error");if(val("fDelTxt").trim()!=="DELETE")return say("Type DELETE to confirm.","error");
+  if(!confirm("Delete your account permanently? This cannot be undone."))return;
+  run("d",async function(){var r=await x.c.auth.signInWithPassword({email:x.u.email,password:pw});if(r.error)return say("Password is wrong.","error");
+   r=await x.c.rpc("delete_my_account");
+   if(r.error)return say(/function|schema cache|find|404/i.test(r.error.message||"")?"Account deletion is not set up on the server yet. Run delete-account.sql once in the Supabase SQL Editor.":errT(r.error),"error");
+   try{await communitySignOut()}catch(e){}back();say("Your account has been deleted.","ok")})}
+};
+document.addEventListener("click",function(e){
+  var p=e.target.closest&&e.target.closest("#settingsPanel");if(!p)return;
+  var o=e.target.closest("[data-open]");if(o){open(o.getAttribute("data-open"));return}
+  var a=e.target.closest("[data-act]");if(a&&A[a.getAttribute("data-act")]){A[a.getAttribute("data-act")]();return}
+  var t=e.target.closest("[data-pick]");if(t){try{setAppTheme(t.getAttribute("data-pick"))}catch(x){}p.querySelectorAll(".st-th").forEach(function(b){b.classList.toggle("on",b===t)})}
+});
+document.addEventListener("change",function(e){
+  var t=e.target;if(!t||!t.closest||!t.closest("#settingsPanel"))return;
+  if(t.hasAttribute("data-auto")){var c=cfg();if(!c.pin){t.checked=!t.checked;say("Set an App Lock PIN first.","error");open("applock");return}if(t.checked)delete c.auto;else c.auto=false;save(c);arm();T(t.checked?"Auto Lock on":"Auto Lock off")}
+  else if(t.hasAttribute("data-mins")){var d=cfg();d.mins=+t.value||5;save(d);arm()}
+});
+/* ---------- lock wiring ---------- */
+$("alGo").addEventListener("click",alSubmit);
+$("alPin").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();alSubmit()}});
+$("alPin").addEventListener("input",function(){var c=cfg();if(mode==="pin"){this.value=this.value.replace(/\D/g,"");if(c.len&&this.value.length===c.len)alSubmit()}});
+$("alForgot").addEventListener("click",function(){
+  if(mode==="pw"){mode="pin";alUI();return}
+  if(U()&&C()){mode="pw";alUI();return}
+  if(confirm("Remove the PIN? Your study data stays on this device.")){noLock();unlock();render()}});
+["pointerdown","keydown","touchstart","scroll"].forEach(function(n){window.addEventListener(n,act,{passive:true,capture:true})});
+document.addEventListener("visibilitychange",function(){var c=cfg();
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(c.pin&&c.auto!==false&&hiddenAt&&Date.now()-hiddenAt>=mins()*60000)lockNow();else arm();hiddenAt=0});
+/* ---------- hook existing app functions ---------- */
+var oSw=window.switchTab;window.switchTab=function(t){var r=oSw.apply(this,arguments);if(t==="settings"){view=null;try{back()}catch(e){}render()}return r};
+var oAS=window.communityApplySession;window.communityApplySession=function(){var r=oAS.apply(this,arguments);try{render()}catch(e){}return r};
+var oCS=window.communityStatus;window.communityStatus=function(m,t){oCS.apply(this,arguments);if($("settingsPanel").classList.contains("active"))say(m,t)};
+var oCH=window.communityHideStatus;window.communityHideStatus=function(){oCH.apply(this,arguments);if($("settingsPanel").classList.contains("active"))unsay()};
+if(root.classList.contains("app-locked")){mode="pin";alUI();setTimeout(function(){try{$("alPin").focus()}catch(e){}},80)}
+render();arm();
+})();
+</script>
 </body>
 </html>
