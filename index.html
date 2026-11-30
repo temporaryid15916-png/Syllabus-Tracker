@@ -27,7 +27,7 @@ try{
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
     --bg: #f4f2ff;
@@ -4661,6 +4661,154 @@ img,svg,canvas,video{max-width:100%}
   table{display:block;max-width:100%;overflow-x:auto}
   pre,code{white-space:pre-wrap;word-break:break-word}
 }
+
+/* ===================== TYPOGRAPHY + TEXT OVERFLOW PATCH =====================
+   Safe, additive only. No HTML/JS/ID/class changes. Fixes overflow and refines
+   bilingual (Bangla + English) readability while keeping existing visual identity.
+   =========================================================================== */
+html {
+  hanging-punctuation: first last;
+}
+body {
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  font-optical-sizing: auto;
+  font-synthesis: none;
+  line-height: 1.5;
+  letter-spacing: -0.011em;
+  overflow-wrap: anywhere;
+  word-wrap: break-word;
+}
+/* Bengali text benefits from slightly more open tracking and line-height */
+:lang(bn), html[lang="bn"] body {
+  line-height: 1.55;
+}
+h1, h2, h3, h4, .brand h1, .section h2, .dash-panel-title, .dash-hello,
+.subject-title, .chapter-name, .todo-title, .exam h3, .modalbox h3,
+.pomo-title-block h2, .community-v2-room h2, .community-v2-pane-head h3 {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+  max-width: 100%;
+}
+/* Flex/grid children: allow shrinking so long labels wrap instead of overflowing */
+.row, .subject-head, .chapter, .tools, .header-actions, .topbar-inner,
+.continue, .todo-title-row, .todo-actions, .exam-actions, .modal-actions,
+.member-card-heading, .community-item, .listrow, .filters, .tabs,
+.pomo-top, .pomo-controls, .rg-head, .rg-actions, .dash-welcome-meta {
+  min-width: 0;
+  max-width: 100%;
+}
+.subject-info, .chapter-main, .todo-body, .st-t, .community-v2-bubble,
+.dash-todo-title, .dash-subj-name, .header-search, .brand {
+  min-width: 0;
+  max-width: 100%;
+}
+/* Buttons / tabs / filters: wrap when needed; avoid horizontal page scroll */
+.btn, .mini, .filter, .tab {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.35;
+}
+.tab {
+  white-space: normal;
+  text-align: center;
+}
+/* Keep compact nav chips from exploding layout on very small screens */
+.topbar .tabs.top-nav .tab {
+  white-space: nowrap;
+  max-width: min(100%, 11.5rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Labels, meta, muted text */
+.label, .sub, .chapter-status, .subject-meta, .todo-meta, .kicker,
+.dash-stat-sub, .dash-motto, .community-item small, .listrow {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+/* Inputs and selects: never force parent wider than viewport */
+.input, .select, input, select, textarea {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+/* Cards / stats / panels already have min-width:0; ensure text can grow vertically */
+.stat .value, .dash-stat-value, .qval, .rep-day-detail .rep-day-time {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.2;
+}
+/* Badge / pill text */
+.badge-pct, .todo-pri, .todo-overdue-badge, .st-badge, .community-v2-badge,
+.community-v2-live, .pomo-chip {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* Tables / list rows in reports & history */
+.rep-sub-row, .rep-day-table .listrow, .list .listrow {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* Modal content */
+.modalbox, .modalbox p, #rmDlg .rm-box, #rmDlg .rm-t, #rmDlg .rm-m, .ag-box, .al-box {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* Community messages already use pre-wrap; reinforce wrapping */
+.community-message, .community-message p, .community-v2-msg-text {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+/* Settings rows */
+#settingsPanel .st-t b, #settingsPanel .st-t small, #settingsPanel .st-gh {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* Prevent sticky/fixed chrome from creating horizontal overflow */
+.topbar, .topbar-inner, .container, .pomo-shell {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+/* Very long unbroken strings (emails, invite codes, URLs) */
+#communityInviteInfo, code, .community-status {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* Mobile: slightly tighter type scale without clipping */
+@media (max-width: 560px) {
+  .brand h1 {
+    font-size: 14.5px;
+    line-height: 1.25;
+    max-width: 100%;
+  }
+  .chapter-name, .todo-title, .subject-title {
+    line-height: 1.4;
+  }
+  .btn, .mini {
+    white-space: normal;
+  }
+  /* Allow tools row under chapter to use full width without overflow */
+  .chapter .tools {
+    max-width: 100%;
+  }
+  .chapter .tools .status {
+    min-width: 0;
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
+/* Prefer readable wrapping over ellipsis for body content (not for nav chips) */
+.panel, .section, .subject-body, .dash-panel, .community-v2-card, .community-card {
+  overflow-wrap: anywhere;
+}
+/* ===================== END TYPOGRAPHY + TEXT OVERFLOW PATCH ===================== */
+
 /* ===================== END POLISH LAYER ===================== */
 </style>
 <style id="settingsStyle">
