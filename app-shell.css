@@ -24,25 +24,34 @@ body.is-offline #offlineBar{display:block}
 #moreSheet .mlang button.on{background:var(--primary,#6366f1);color:#fff}
 #moreSheet h4{margin:0 0 10px;font-size:14px}
 .shell-card{margin:14px 0}
-.gm-top{display:flex;gap:10px;flex-wrap:wrap}
-.gm-pill{flex:1;min-width:92px;padding:10px;border-radius:14px;border:1px solid var(--border,#334155);text-align:center}
-.gm-pill b{display:block;font-size:22px}
-.gm-pill span{font-size:11px;color:var(--muted,#94a3b8)}
+.gm-top{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+.gm-pill{flex:1 1 84px;min-width:0;padding:9px 8px;border-radius:14px;border:1px solid var(--border,#334155);text-align:center;overflow-wrap:anywhere}
+.gm-pill b{display:block;font-size:clamp(16px,4vw,22px);line-height:1.2;overflow-wrap:anywhere}
+.gm-pill span{display:block;font-size:10.5px;line-height:1.35;color:var(--muted,#94a3b8);overflow-wrap:anywhere}
 .gm-bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--text,#fff) 12%,transparent);overflow:hidden;margin:6px 0 10px}
 .gm-bar i{display:block;height:100%;background:var(--grad,var(--primary,#6366f1));border-radius:99px;transition:width .4s}
-/* FIX: Home Dashboard text overflow */
+/* FIX: Home Dashboard text overflow & compact fit */
 #shellHomeCards,
 #shellHomeCards * {
   box-sizing: border-box;
+  min-width: 0;
+}
+
+#shellHomeCards .shell-card,
+#shellHomeCards .card {
+  max-width: 100%;
+  overflow: hidden;
 }
 
 #shellHomeCards .gm-row {
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) !important;
   align-items: start !important;
-  gap: 8px !important;
+  gap: 6px 10px !important;
   width: 100% !important;
   min-width: 0 !important;
+  font-size: 12.5px !important;
+  line-height: 1.4 !important;
 }
 
 #shellHomeCards .gm-row span:first-child {
@@ -63,9 +72,9 @@ body.is-offline #offlineBar{display:block}
 
 #shellHomeCards .rec-item {
   display: grid !important;
-  grid-template-columns: 26px minmax(0, 1fr) auto !important;
+  grid-template-columns: 24px minmax(0, 1fr) auto !important;
   align-items: start !important;
-  gap: 10px !important;
+  gap: 8px !important;
   width: 100% !important;
   min-width: 0 !important;
 }
@@ -89,7 +98,11 @@ body.is-offline #offlineBar{display:block}
   white-space: normal !important;
   overflow-wrap: anywhere !important;
   word-break: normal !important;
-  line-height: 1.5 !important;
+  line-height: 1.42 !important;
+}
+
+#shellHomeCards .rec-b small {
+  font-size: 11px !important;
 }
 
 #shellHomeCards .rec-act {
@@ -100,7 +113,8 @@ body.is-offline #offlineBar{display:block}
 }
 
 #shellHomeCards .rec-act button {
-  white-space: nowrap !important;
+  white-space: normal !important;
+  max-width: 100% !important;
 }
 
 @media (max-width: 600px) {
