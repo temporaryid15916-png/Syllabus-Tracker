@@ -6889,7 +6889,7 @@ function updateBackgroundPomodoroNotification(force=false){
     if(!pomo.running || !("Notification" in window) || Notification.permission!=="granted")return;
     const now=Date.now();
     // While backgrounded, refresh at least every second; in foreground every 5s is enough.
-    const minGap = document.visibilityState === "hidden" ? 1000 : 5000;
+    const minGap = document.visibilityState === "hidden" ? 30000 : 5000;
     if(!force && now-lastBgNotificationAt<minGap)return;
     lastBgNotificationAt=now;
 
