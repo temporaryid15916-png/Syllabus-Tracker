@@ -4729,7 +4729,7 @@ html.auth-gate #authGate{display:flex}
 @media (max-height:520px){.al-box{gap:8px}.al-box .al-i{font-size:30px}}
 #appLockOverlay{overflow-y:auto}
 </style>
-<link rel="stylesheet" href="./app-shell.css?v=2026-11-30-shell-1">
+<link rel="stylesheet" href="./app-shell.css?v=2026-11-30-shell-2">
 </head>
 
 
@@ -6327,7 +6327,7 @@ function getAudioContext(fromGesture){
 
 let swReg=null;
 // App version — bump this string on every deploy so clients can detect updates.
-const APP_BUILD = "2026-11-30-shell-1";
+const APP_BUILD = "2026-11-30-shell-2";
 if("serviceWorker" in navigator){
     // Network-first SW + auto-activate so mobile normal refresh gets the latest HTML.
     navigator.serviceWorker.register("./sw.js?v="+APP_BUILD, {scope:"./", updateViaCache:"none"})
@@ -7433,7 +7433,7 @@ function skipPomodoro(){
     if(pomo.mode==="focus"){
         // Immediately switch to break and automatically run break
         pomo.mode="break";
-        pomo.remaining=pomo.break*60;
+        pomo.remaining=((pomo.cycles>0&&pomo.session%pomo.cycles===0)?pomo.longBreak:pomo.break)*60;
         pomo.running=true;
         pomo.started=true;
         pomo.awaitingNext=false;
@@ -9293,6 +9293,7 @@ function exportBackup(){
         revisions: load(KEY.revisions, {}),
         achievements: load(KEY.achievements, {}),
         revisionInterval: Number(localStorage.getItem(KEY.revisionInterval)) || 7,
+        reminders: load("syllabusReminders", []),
         theme: localStorage.getItem(KEY.theme) || "light",
         progressAnim: localStorage.getItem("syllabusProgressAnim") || "A",
         pomoState: (()=>{ try{ return JSON.parse(localStorage.getItem("syllabusPomoState")||"null"); }catch{ return null; } })()
@@ -9337,6 +9338,7 @@ function importBackup(ev){
       if(d.notes && typeof d.notes === "object") save(KEY.notes, d.notes);
       if(d.revisions && typeof d.revisions === "object") save(KEY.revisions, d.revisions);
       if(d.achievements && typeof d.achievements === "object") save(KEY.achievements, d.achievements);
+      if(Array.isArray(d.reminders)) save("syllabusReminders", d.reminders);
       if(Number.isFinite(Number(d.revisionInterval))) localStorage.setItem(KEY.revisionInterval, String(Math.max(1, Math.min(90, Math.round(Number(d.revisionInterval))))));
       if(typeof THEME_META!=="undefined" && THEME_META[d.theme]) localStorage.setItem(KEY.theme, d.theme);
       if(typeof d.progressAnim==="string" && /^[A-P]$/.test(d.progressAnim)) localStorage.setItem("syllabusProgressAnim", d.progressAnim);
@@ -10903,6 +10905,14 @@ async function confirmCommunityLeave(){
   // 4) ALWAYS clean THIS community from local state (left-flag + list + cache).
   // Even if the server leave failed (RLS / missing RPC), the community will not reappear after reload.
   // Re-join via invite code / public join clears the left-flag.
+  if(!serverLeftOk){
+    // Server still lists me as a member: keep local state and show a real error.
+    showLeaveStatus("Community থেকে বের হওয়া যায়নি, তালিকা অপরিবর্তিত আছে।"+(lastErr?" "+communityErrText(lastErr):""),"error");
+    communityBusy.leave=false;
+    if(button){button.disabled=!communityCurrent;button.textContent="Leave";}
+    if(confirmButton){confirmButton.disabled=false;confirmButton.textContent="হ্যাঁ, Leave";}
+    return;
+  }
   communityAddLeft(uid,id);
   communitySetShared(uid,id,false);
   communityForgetSelected(id,uid);
@@ -12972,7 +12982,7 @@ if(window.__cloudSyncLoaded)return; window.__cloudSyncLoaded=true;
 var TABLE="user_app_data";
 var KEYS=["syllabusTracker","syllabusLastChapter","syllabusCollapsed","pomodoroDailyHistory","studentExamPlanner",
   "dailyStudyGoal","syllabusTodos","syllabusTodoPlans","syllabusNotes","syllabusRevisions","syllabusWeeklyGoal",
-  "syllabusAchievements","syllabusRevisionInterval","syllabusUserName","syllabusTheme","syllabusProgressAnim","syllabusPomoAlertSound"];
+  "syllabusAchievements","syllabusRevisionInterval","syllabusReminders","syllabusUserName","syllabusTheme","syllabusProgressAnim","syllabusPomoAlertSound"];
 var KSET={}; KEYS.forEach(function(k){KSET[k]=1;});
 var MERGE={pomodoroDailyHistory:1,syllabusAchievements:1};
 var META_K="__cs_meta_v1", DIRTY_K="__cs_dirty_v1", UID_K="__cs_uid_v1";
@@ -13647,7 +13657,7 @@ function onClick(e){
   else if(a==="save")saveForm();
   else if(a==="edit"){var r=list.filter(function(x){return x.id===id;})[0]; if(r)renderForm(r);}
   else if(a==="toggle"){list.forEach(function(x){if(x.id===id){x.enabled=!x.enabled;x.lastFired="";}}); if(save())renderList();}
-  else if(a==="del"){if(confirm("এই reminder মুছে ফেলবে?")){list=list.filter(function(x){return x.id!==id;}); if(save())renderList();}}
+  else if(a==="del"){appConfirm("এই reminder মুছে ফেলবে?","মুছে ফেলো").then(function(ok){if(ok){list=list.filter(function(x){return x.id!==id;}); if(save())renderList();}});}
   else if(a==="test"){fire({id:"test",title:"Test reminder",message:"Notification ঠিকমতো কাজ করছে।"});}
 }
 function init(){
@@ -13685,6 +13695,35 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   <button id="alGo" class="btn primary" type="button">Unlock</button>
   <button id="alForgot" class="mini" type="button">Forgot PIN?</button>
 </div></div>
+<script id="appConfirmJS">
+/* In-app confirm dialog (replaces browser confirm(), which shows the site address). Returns a Promise<boolean>. */
+function appConfirm(msg,okLabel){
+  return new Promise(function(res){
+    var m=document.createElement("div");m.className="modal show";m.setAttribute("role","alertdialog");m.setAttribute("aria-modal","true");
+    m.style.zIndex="2147483600";m.style.setProperty("visibility","visible","important"); /* stays visible above App Lock */
+    m.innerHTML='<div class="card modalbox" style="max-width:400px;text-align:center"><p style="margin:8px 0 16px"></p><div class="modal-actions" style="justify-content:center"><button type="button" class="btn" data-v="0">Cancel</button><button type="button" class="btn danger" data-v="1"></button></div></div>';
+    m.querySelector("p").textContent=msg;m.querySelector('[data-v="1"]').textContent=okLabel||"OK";
+    function done(v){document.removeEventListener("keydown",key,true);m.remove();res(v);}
+    function key(e){if(e.key==="Escape"){e.stopPropagation();done(false);}}
+    m.addEventListener("click",function(e){var v=e.target.getAttribute&&e.target.getAttribute("data-v");if(v!==null)done(v==="1");else if(e.target===m)done(false);});
+    document.addEventListener("keydown",key,true);document.body.appendChild(m);
+    var b=m.querySelector('[data-v="0"]');if(b)b.focus();
+  });
+}
+/* Desktop: mouse wheel and drag scroll the top navigation (scrollbar is hidden) */
+(function(){
+  function wire(){
+    var n=document.querySelector(".tabs.top-nav");if(!n||n.__scr)return;n.__scr=1;
+    n.addEventListener("wheel",function(e){if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){n.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
+    var down=false,moved=false,sx=0,sl=0;
+    n.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse"){down=true;moved=false;sx=e.clientX;sl=n.scrollLeft;}});
+    window.addEventListener("pointermove",function(e){if(down&&Math.abs(e.clientX-sx)>5){moved=true;n.scrollLeft=sl-(e.clientX-sx);}});
+    window.addEventListener("pointerup",function(){down=false;});
+    n.addEventListener("click",function(e){if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);else wire();
+})();
+</script>
 <script id="settingsScript">
 (function(){
 "use strict";
@@ -13792,10 +13831,9 @@ var A={
  "export":function(){try{exportBackup()}catch(e){say("Export failed.","error")}},
  "import":function(){var i=$("backupImportInput");if(i)i.click()},
  others:function(){var x=needAuth();if(!x)return;run("o",async function(){var r=await x.c.auth.signOut({scope:"others"});if(r.error)throw r.error;say("Signed out from all other devices.","ok")})},
- logout:function(){if(!confirm("Log out from this device?"))return;run("lo",async function(){await communitySignOut();back();T("Logged out.")})},
+ logout:function(){appConfirm("Log out from this device?","Log out").then(function(ok){if(!ok)return;run("lo",async function(){try{if(window.cloudSyncNow)await window.cloudSyncNow()}catch(e){}await communitySignOut();back();T("Logged out.")})})},
  del:function(){var x=needAuth();if(!x)return;var pw=val("fDelPw");if(!pw)return say("Enter your password.","error");if(val("fDelTxt").trim()!=="DELETE")return say("Type DELETE to confirm.","error");
-  if(!confirm("Delete your account permanently? This cannot be undone."))return;
-  run("d",async function(){var r=await x.c.auth.signInWithPassword({email:x.u.email,password:pw});if(r.error)return say("Password is wrong.","error");
+  run("d",async function(){if(!await appConfirm("Delete your account permanently? This cannot be undone.","Delete"))return;var r=await x.c.auth.signInWithPassword({email:x.u.email,password:pw});if(r.error)return say("Password is wrong.","error");
    r=await x.c.rpc("delete_my_account");
    if(r.error)return say(/function|schema cache|find|404/i.test(r.error.message||"")?"Account deletion is not set up on the server yet. Run delete-account.sql once in the Supabase SQL Editor.":errT(r.error),"error");
    try{await communitySignOut()}catch(e){}back();say("Your account has been deleted.","ok")})}
@@ -13818,7 +13856,7 @@ $("alPin").addEventListener("input",function(){var c=cfg();if(mode==="pin"){this
 $("alForgot").addEventListener("click",function(){
   if(mode==="pw"){mode="pin";alUI();return}
   if(U()&&C()){mode="pw";alUI();return}
-  if(confirm("Remove the PIN? Your study data stays on this device.")){noLock();unlock();render()}});
+  appConfirm("Remove the PIN? Your study data stays on this device.","Remove PIN").then(function(ok){if(ok){noLock();unlock();render()}})});
 ["pointerdown","keydown","touchstart","scroll"].forEach(function(n){window.addEventListener(n,act,{passive:true,capture:true})});
 document.addEventListener("visibilitychange",function(){var c=cfg();
   if(document.hidden){hiddenAt=Date.now();return}
@@ -13832,6 +13870,6 @@ if(root.classList.contains("app-locked")){mode="pin";alUI();setTimeout(function(
 render();arm();
 })();
 </script>
-<script src="./app-shell.js?v=2026-11-30-shell-1"></script>
+<script src="./app-shell.js?v=2026-11-30-shell-2"></script>
 </body>
 </html>

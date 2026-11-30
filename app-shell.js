@@ -54,7 +54,7 @@ function go(t){
   if(t!=="home"&&!$(t+"Panel"))t="home";
   var prev=cur;cur=t;
   origSwitch.call(window,t,{scroll:false});
-  paint(t);closeMore();
+  paint(t);closeMore();try{if(typeof window.closePomodoro==="function")window.closePomodoro()}catch(e){}
   try{LS.setItem("syllabusNavTab",t)}catch(e){}
   if(!fromPop&&prev!==t)try{window.history.pushState({shellTab:t},"")}catch(e){}
   if(t==="home"){renderCards(false);window.scrollTo(0,0)}
@@ -224,7 +224,7 @@ function runOnboarding(){
 function init(){
   addDesktopHome();buildNav();buildMore();renderOff();
   origSwitch=window.switchTab;
-  window.switchTab=function(t){if(t==="home"||$(t+"Panel")){var p=cur;cur=t;closeMore();var r=origSwitch.apply(this,arguments);paint(t);if(t==="home")renderCards(false);if(!fromPop&&p!==t)try{window.history.pushState({shellTab:t},"")}catch(e){}try{LS.setItem("syllabusNavTab",t)}catch(e){}return r}return origSwitch.apply(this,arguments)};
+  window.switchTab=function(t){if(t==="home"||$(t+"Panel")){var p=cur;cur=t;closeMore();try{if(typeof window.closePomodoro==="function")window.closePomodoro()}catch(e){}var r=origSwitch.apply(this,arguments);paint(t);if(t==="home")renderCards(false);if(!fromPop&&p!==t)try{window.history.pushState({shellTab:t},"")}catch(e){}try{LS.setItem("syllabusNavTab",t)}catch(e){}return r}return origSwitch.apply(this,arguments)};
   var ud=window.updateDashboard;if(typeof ud==="function")window.updateDashboard=function(){var r=ud.apply(this,arguments);scheduleCards();return r};
   var tc=window.toggleChapterStatus;if(typeof tc==="function")window.toggleChapterStatus=function(b,c){var r=tc.apply(this,arguments);try{var G=GS(),k=b+"__"+c;if((g("progress")||{})[k]==="complete"&&!G.completions[k]){G.completions[k]=new Date().toISOString();wr(GK,G)}}catch(e){}return r};
   window.addEventListener("popstate",function(e){var t=e.state&&e.state.shellTab;if(t){fromPop=true;try{window.switchTab(t)}finally{fromPop=false}}});
