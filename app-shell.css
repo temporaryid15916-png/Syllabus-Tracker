@@ -30,7 +30,32 @@ body.is-offline #offlineBar{display:block}
 .gm-pill span{font-size:11px;color:var(--muted,#94a3b8)}
 .gm-bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--text,#fff) 12%,transparent);overflow:hidden;margin:6px 0 10px}
 .gm-bar i{display:block;height:100%;background:var(--grad,var(--primary,#6366f1));border-radius:99px;transition:width .4s}
-.gm-row{display:flex;justify-content:space-between;font-size:12px;gap:8px}
+/* Weekly Challenges: prevent text overflow */
+.gm-row{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  width:100%;
+  box-sizing:border-box;
+  font-size:12px;
+  gap:8px;
+  min-width:0;
+  flex-wrap:wrap;
+}
+
+.gm-row span{
+  flex:1 1 160px;
+  min-width:0;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+
+.gm-row b{
+  flex:0 0 auto;
+  max-width:100%;
+  text-align:right;
+  overflow-wrap:anywhere;
+}
 .rec-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border,#334155)}
 .rec-item:first-of-type{border-top:0}
 .rec-n{width:26px;height:26px;border-radius:50%;background:var(--primary,#6366f1);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
