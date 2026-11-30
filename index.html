@@ -6697,7 +6697,7 @@ function pomoNotifIconUrl(file){
 // System notification bar (works when app is backgrounded). Prefer SW registration.showNotification.
 async function showSystemNotification(title, body, opts={}){
     if(!("Notification" in window) || Notification.permission!=="granted") return false;
-    const icon = pomoNotifIconUrl("./icon-192.png");
+    const badgeIcon = pomoNotifIconUrl("./badge-96.png");
     const options={
         body: body||"",
         tag: opts.tag || "syllabus-pomodoro",
