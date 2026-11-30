@@ -6705,7 +6705,7 @@ async function showSystemNotification(title, body, opts={}){
         silent: opts.silent!==false,
         requireInteraction: !!opts.requireInteraction,
         icon: icon,
-        badge: icon,
+        badge: badgeIcon,
         image: undefined,
         data: opts.data || {source:"pomodoro"}
     };
