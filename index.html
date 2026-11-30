@@ -4729,7 +4729,53 @@ html.auth-gate #authGate{display:flex}
 @media (max-height:520px){.al-box{gap:8px}.al-box .al-i{font-size:30px}}
 #appLockOverlay{overflow-y:auto}
 </style>
-<link rel="stylesheet" href="./app-shell.css?v=2026-11-30-shell-2">
+<link rel="stylesheet" href="./app-shell.css?v=2026-11-30-shell-3">
+<style id="responsiveFixV1">
+/* ===== RESPONSIVE FIX v1: no cut-off text, dialogs above the bottom nav, safe wrapping (loaded last) ===== */
+/* 1) Never truncate important text: let it wrap instead of "…" */
+.brand h1{max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;line-height:1.25;padding-bottom:.12em}
+.topbar .tabs.top-nav .tab .tab-lbl{max-width:none!important;overflow:visible!important;text-overflow:clip!important}
+.dash-date-pill{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.pm-opt .pt strong,.pm-opt .pt small,.chapter-picker-book-title span,.community-v2-member-t strong,.community-v2-member-t small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+html:root:root #pomodoroOverlay .pomo-card:first-child .pomo-setting-row label{white-space:normal;overflow:visible;text-overflow:clip}
+.value,.dash-stat-value,.qval,.stat .value,.todo-title,.chapter-name,.subject-title,.exam h3,.community-v2-lb-name{overflow-wrap:anywhere;word-break:normal}
+.listrow,.row{flex-wrap:wrap}
+.chapter .tools{flex-wrap:wrap}
+.status{min-width:0}
+.mini,.btn{max-width:100%}
+.mini{white-space:normal;text-align:center}
+.card,.modalbox,.dash-panel,.stat,.dash-stat{min-width:0;overflow-wrap:break-word}
+/* 2) Dialogs / menus must sit ABOVE the mobile bottom nav (z-index 9000) so their buttons are never hidden */
+.modal,#repGraphModal{z-index:9500!important}
+#communityV2Dialog,#rmDlg{z-index:9600!important}
+.pop-menu{z-index:9100!important}
+.modalbox{max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px)}
+.community-v2-dialog-box{max-height:calc(100dvh - 28px)}
+.toast{z-index:9700!important}
+/* 3) Header: let action buttons wrap on narrow screens instead of being pushed off-screen */
+@media (max-width:760px){
+  .topbar-inner{flex-wrap:wrap!important}
+  .brand{max-width:none!important;flex:1 1 auto}
+  .header-actions{flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+  /* Focus overlay: keep its bottom content clear of the bottom nav */
+  .pomo-shell{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+  /* floating timer: above the bottom nav */
+  .pomo-floating{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+  .container{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+  footer{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:480px){
+  .toolbar-top,.exam-grid,.history-grid{grid-template-columns:1fr!important}
+  .exam-actions{flex-wrap:wrap}
+  .modalbox{padding:18px 14px}
+  .modal-actions{flex-wrap:wrap}
+  .modal-actions .btn{flex:1 1 120px}
+}
+/* 4) Wide content scrolls inside its own box instead of being clipped */
+.rep-archive,.community-v2-nav{max-width:100%}
+.canvaswrap{max-width:100%}
+img,canvas,svg,video,iframe{max-width:100%}
+</style>
 </head>
 
 
@@ -6327,7 +6373,7 @@ function getAudioContext(fromGesture){
 
 let swReg=null;
 // App version — bump this string on every deploy so clients can detect updates.
-const APP_BUILD = "2026-11-30-shell-2";
+const APP_BUILD = "2026-11-30-shell-3";
 if("serviceWorker" in navigator){
     // Network-first SW + auto-activate so mobile normal refresh gets the latest HTML.
     navigator.serviceWorker.register("./sw.js?v="+APP_BUILD, {scope:"./", updateViaCache:"none"})
@@ -13870,6 +13916,6 @@ if(root.classList.contains("app-locked")){mode="pin";alUI();setTimeout(function(
 render();arm();
 })();
 </script>
-<script src="./app-shell.js?v=2026-11-30-shell-2"></script>
+<script src="./app-shell.js?v=2026-11-30-shell-3"></script>
 </body>
 </html>
