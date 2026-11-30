@@ -58,7 +58,8 @@ function tickPomoSync() {
   const remaining = Math.max(0, Math.ceil((pomoSync.end - Date.now()) / 1000));
   const timeStr = formatPomoTime(remaining);
   const isFocus = pomoSync.mode !== 'break';
-  const title = (isFocus ? (pomoSync.titleFocus || '🍅 Focus') : (pomoSync.titleBreak || '☕ Break')) + ' · ' + timeStr;
+  const endStr = new Date(pomoSync.end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const title = (isFocus ? '🍅 Focus running' : '☕ Break running') + ' · ends ' + endStr;
   let body = pomoSync.bodyBase || '';
   if (!body) {
     body = (isFocus ? 'Focus session' : 'Break') +
