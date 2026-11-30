@@ -4729,6 +4729,7 @@ html.auth-gate #authGate{display:flex}
 @media (max-height:520px){.al-box{gap:8px}.al-box .al-i{font-size:30px}}
 #appLockOverlay{overflow-y:auto}
 </style>
+<link rel="stylesheet" href="./app-shell.css?v=2026-11-30-shell-1">
 </head>
 
 
@@ -6326,7 +6327,7 @@ function getAudioContext(fromGesture){
 
 let swReg=null;
 // App version — bump this string on every deploy so clients can detect updates.
-const APP_BUILD = "2026-11-30-reminders-1";
+const APP_BUILD = "2026-11-30-shell-1";
 if("serviceWorker" in navigator){
     // Network-first SW + auto-activate so mobile normal refresh gets the latest HTML.
     navigator.serviceWorker.register("./sw.js?v="+APP_BUILD, {scope:"./", updateViaCache:"none"})
@@ -6350,8 +6351,10 @@ if("serviceWorker" in navigator){
         .catch(()=>{});
     // When the new SW takes control, reload once so the fresh HTML/JS is used.
     let __swRefreshing=false;
+    // Only reload for an UPDATE (page already had a controller); the very first install must not reload mid-onboarding.
+    const __swHadController=!!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange",()=>{
-        if(__swRefreshing)return;
+        if(__swRefreshing||!__swHadController)return;
         __swRefreshing=true;
         try{sessionStorage.setItem("syllabusSwReloaded",APP_BUILD);}catch(_e){}
         location.reload();
@@ -13829,5 +13832,6 @@ if(root.classList.contains("app-locked")){mode="pin";alUI();setTimeout(function(
 render();arm();
 })();
 </script>
+<script src="./app-shell.js?v=2026-11-30-shell-1"></script>
 </body>
 </html>

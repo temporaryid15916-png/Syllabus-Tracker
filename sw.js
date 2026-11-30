@@ -1,8 +1,15 @@
-/* Syllabus Tracker service worker — network-first, versioned cache. */
+/* Syllabus Tracker service worker — versioned precache, network-first HTML with offline fallback, cached static assets. */
 const params = new URL(self.location.href).searchParams;
-const BUILD = params.get('v') || '2026-11-03-notif-bar-b';
+const BUILD = params.get('v') || '2026-11-30-shell-1';
 const CACHE_NAME = `syllabus-tracker-${BUILD}`;
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest'];
+const V = encodeURIComponent(BUILD);
+const FONT_CACHE = 'syllabus-fonts-v1';
+// Same-origin files needed to run offline. Versioned URLs match the <link>/<script> tags in index.html.
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest',
+  './app-shell.css?v=' + V, './app-shell.js?v=' + V,
+  './icon-192.png', './icon-512.png', './icon-192.png?v=2', './favicon-32.png?v=2', './apple-touch-icon.png?v=2'];
+// Public, non-sensitive third-party static files that are safe to keep for offline use (fonts + supabase-js library).
+const SHARED_STATIC = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 
 let pomoSync = null;
 let pomoSyncTimer = null;
@@ -83,10 +90,16 @@ self.addEventListener('install', event => {
     const cache = await caches.open(CACHE_NAME);
     await Promise.all(APP_SHELL.map(async path => {
       try {
-        const response = await fetch(path, { cache: 'no-store' });
-        if (response.ok) await cache.put(path, response.clone());
+        const response = await fetch(path, { cache: 'reload' });
+        if (response.ok) await cache.put(path, response);
       } catch (_) {}
     }));
+    // Pre-warm the Supabase client library so Community can load its code offline (data still needs internet).
+    try {
+      const lib = await fetch('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', { mode: 'no-cors' });
+      const fc = await caches.open(FONT_CACHE);
+      await fc.put('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', lib);
+    } catch (_) {}
     await self.skipWaiting();
   })());
 });
@@ -95,10 +108,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter(key =>
-        key.startsWith('syllabus-tracker-') &&
-        key !== CACHE_NAME
-      )
+      .filter(key => key.startsWith('syllabus-tracker-') && key !== CACHE_NAME)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
@@ -151,72 +161,58 @@ self.addEventListener('notificationclick', event => {
   })());
 });
 
+function timeout(ms) { return new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms)); }
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
-
   const url = new URL(request.url);
 
-  // Never intercept requests to other origins.
-  if (url.origin !== self.location.origin) return;
-
-  const isNavigation = request.mode === 'navigate';
-  const isHtml =
-    /\.html?$/i.test(url.pathname) ||
-    url.pathname.endsWith('/');
-
-  if (isNavigation || isHtml) {
+  // Public static third-party files only (fonts, supabase-js script). Stale-while-revalidate in a separate cache.
+  if (url.origin !== self.location.origin) {
+    if (!SHARED_STATIC.includes(url.hostname)) return; // Supabase API/auth/realtime, analytics etc. are never touched.
+    if (url.hostname === 'cdn.jsdelivr.net' && !/\.js(\?|$)|supabase-js/.test(url.pathname + url.search)) return;
     event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-
-      try {
-        const fresh = await fetch(request, {
-          cache: 'no-store'
-        });
-
-        if (fresh && fresh.ok) {
-          await cache.put(request, fresh.clone());
-
-          if (
-            url.pathname.endsWith('/') ||
-            url.pathname.endsWith('/index.html')
-          ) {
-            await cache.put('./', fresh.clone());
-            await cache.put('./index.html', fresh.clone());
-          }
-        }
-
-        return fresh;
-      } catch (_) {
-        return (
-          await cache.match(request) ||
-          await cache.match('./index.html') ||
-          Response.error()
-        );
-      }
+      const cache = await caches.open(FONT_CACHE);
+      const hit = await cache.match(request);
+      const net = fetch(request).then(r => { if (r && (r.ok || r.type === 'opaque')) cache.put(request, r.clone()); return r; }).catch(() => null);
+      return hit || (await net) || Response.error();
     })());
-
     return;
   }
 
+  const isNavigation = request.mode === 'navigate';
+  const isHtml = /\.html?$/i.test(url.pathname) || url.pathname.endsWith('/');
+
+  // HTML: network-first (always fresh when online), 4s timeout, then cached copy => works offline, no stale-forever HTML.
+  if (isNavigation || isHtml) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const fresh = await Promise.race([fetch(request, { cache: 'no-store' }), timeout(4000)]);
+        if (fresh && fresh.ok) {
+          await cache.put('./index.html', fresh.clone());
+          await cache.put('./', fresh.clone());
+        }
+        return fresh;
+      } catch (_) {
+        return (await cache.match('./index.html')) || (await cache.match('./')) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  // Static same-origin assets: cache-first (URLs are versioned per build), fall back to network and store.
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-
+    const hit = await cache.match(request);
+    if (hit) return hit;
     try {
-      const fresh = await fetch(request, {
-        cache: 'no-store'
-      });
-
-      if (fresh && fresh.ok) {
-        await cache.put(request, fresh.clone());
-      }
-
+      const fresh = await fetch(request);
+      if (fresh && fresh.ok) await cache.put(request, fresh.clone());
       return fresh;
     } catch (_) {
-      return (
-        await cache.match(request) ||
-        Response.error()
-      );
+      return Response.error();
     }
   })());
 });
