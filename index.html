@@ -6900,7 +6900,8 @@ function updateBackgroundPomodoroNotification(force=false){
     const timeStr=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
     const bookTitle = pomo.book || "Focus";
         const chName = (pomo.book && pomo.chapter && POMO_BOOKS[pomo.book]?.[pomo.chapter-1]) ? POMO_BOOKS[pomo.book][pomo.chapter-1] : "";
-    const title = (pomo.mode==="focus" ? "🍅 Focus · " : "☕ Break · ") + timeStr;
+    const endTime = new Date(now + remaining*1000).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+    const title = (pomo.mode==="focus" ? "🍅 Focus running" : "☕ Break running") + " · ends " + endTime;
     const bodyBase = (pomo.mode==="focus" ? "Focus session" : "Break") +
         (bookTitle ? " • "+bookTitle : "") +
         (chName ? " · "+chName : "") +
