@@ -40,7 +40,7 @@ function pomoSwIconUrl() {
 
 async function showPomoNotification(title, body, silent) {
   try {
-    const icon = pomoSwIconUrl();
+    const badgeIcon = new URL('badge-96.png', self.registration.scope).href;
     await self.registration.showNotification(title, {
       body: body || '',
       tag: 'syllabus-pomodoro',
