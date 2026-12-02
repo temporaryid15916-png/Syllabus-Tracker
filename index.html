@@ -10687,7 +10687,7 @@ function communityStartPolling(){
   communityPollTick=0;
   communityPollInFlight=false;
   // Polling is the reliable path when Realtime publication/RLS is incomplete.
-  communityPollTimer=setInterval(communityPoll,2000);
+  communityPollTimer=setInterval(communityPoll,10000);
   // Immediate first tick so members/progress appear without waiting 2s or hard refresh.
   setTimeout(()=>{try{communityPoll();}catch(_e){}},120);
 }
