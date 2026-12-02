@@ -10006,7 +10006,7 @@ function communityInit(){
   const {data}=communityClient.auth.onAuthStateChange((event,session)=>{
     // Avoid doing heavy work inside the auth callback itself.
     setTimeout(()=>{
-      if(event==="SIGNED_IN" || event==="TOKEN_REFRESHED" || event==="USER_UPDATED" || event==="INITIAL_SESSION"){
+      if(event==="SIGNED_IN" || event==="TOKEN_REFRESHED" || event==="USER_UPDATED" || event==="INITIAL_SESSION" || event==="PASSWORD_RECOVERY"){
         if(session?.user){
           // Email confirmation links land here as SIGNED_IN — user is already logged in.
           if(event==="SIGNED_IN" && communityHasAuthCallbackInUrl()){
