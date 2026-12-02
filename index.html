@@ -9992,11 +9992,48 @@ function communityResetUI(){
   const dis=communityEl("communityDiscoverList");if(dis)dis.innerHTML='<div class="community-empty">Public communities will appear here.</div>';
   communityMemberships=[];communityCurrent=null;communityProfileNameCache.clear();communityNameMiss.clear();communityDiscoverItems.clear();communityCleanupRealtime();
 }
+// Owner Control Center activity heartbeat
+let ownerActivityHeartbeatTimer=null, ownerActivityLastEventAt=0;
+
+async function ownerTrackAppActivity(eventName='heartbeat'){
+  if(!communityClient||!communityUser)return;
+  const now=Date.now();
+  if(eventName==='heartbeat' && now-ownerActivityLastEventAt<45000)return;
+  ownerActivityLastEventAt=now;
+  try{
+    await communityClient.rpc('cc_track_activity',{p_event:eventName});
+  }catch(_e){}
+}
+
+function ownerStartActivityHeartbeat(){
+  if(ownerActivityHeartbeatTimer)clearInterval(ownerActivityHeartbeatTimer);
+  ownerActivityHeartbeatTimer=setInterval(()=>{
+    if(document.visibilityState==='visible')
+      ownerTrackAppActivity('heartbeat');
+  },60000);
+}
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')
+    ownerTrackAppActivity('visibility_return');
+});
+
+window.addEventListener('focus',()=>{
+  ownerTrackAppActivity('visibility_return');
+});  
 function communityApplySession(session){
   const nextUser=session?.user||null,nextId=nextUser?.id||null;
   if(nextId===communityLastUserId)return;
   communityLastUserId=nextId;
   communityUser=nextUser;
+  if(nextUser){
+  ownerTrackAppActivity("app_open");
+  ownerStartActivityHeartbeat();
+}
+else if(ownerActivityHeartbeatTimer){
+  clearInterval(ownerActivityHeartbeatTimer);
+  ownerActivityHeartbeatTimer=null;
+}
   communityResetUI();
   const auth=communityEl("communityAuthView"),app=communityEl("communityAppView");
   if(auth)auth.style.display=communityUser?"none":"grid";
