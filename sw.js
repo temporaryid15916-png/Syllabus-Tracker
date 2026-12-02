@@ -165,12 +165,17 @@ self.addEventListener('message', event => {
     return;
   }
 
-  if (data.type === 'POMODORO_STOP') {
+    if (data.type === 'POMODORO_STOP') {
     clearPomoSync();
     event.waitUntil(
-      self.registration.getNotifications({ tag: 'syllabus-pomodoro' })
-        .then(list => Promise.all(list.map(n => n.close())))
-        .catch(() => {})
+      Promise.all([
+        self.registration.getNotifications({ tag: 'syllabus-pomodoro' })
+          .then(list => Promise.all(list.map(n => n.close())))
+          .catch(() => {}),
+        self.registration.getNotifications({ tag: 'syllabus-pomodoro-done' })
+          .then(list => Promise.all(list.map(n => n.close())))
+          .catch(() => {})
+      ])
     );
   }
 });
