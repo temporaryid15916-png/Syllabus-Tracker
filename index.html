@@ -10033,6 +10033,8 @@ function communityInit(){
     try{
       let session=null;
       if(communityHasAuthCallbackInUrl()){
+        const recoveryLink=communityIsPasswordRecoveryCallback();
+
         session=await communityConsumeAuthCallback();
         if(session?.user){
           communityStatus("Email confirm সফল। তুমি এখন login অবস্থায় আছো — Community ব্যবহার করতে পারো।","ok");
