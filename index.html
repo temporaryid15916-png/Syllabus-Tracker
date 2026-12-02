@@ -14174,7 +14174,45 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn primary" onclick="communitySignIn()">Login</button><button class="btn" onclick="communitySignUp()">Create account</button><button class="btn" onclick="communityResetPassword()">Forgot password?</button><button class="btn" onclick="communityResendConfirmation()">Resend confirmation</button></div>
       </div></div>
 </div></div>
-<div id="appLockOverlay" role="dialog" aria-modal="true" aria-label="App locked"><div class="al-box">
+<div id="communityRecoveryView"
+     style="display:none;position:fixed;inset:0;z-index:999999;
+     background:var(--bg, #0f172a);align-items:center;
+     justify-content:center;padding:20px;">
+
+  <div class="card community-card"
+       style="width:100%;max-width:440px;padding:26px;">
+
+    <div style="font-size:32px">🔐</div>
+    <h2>Set New Password</h2>
+    <p>তোমার Account-এর জন্য নতুন Password তৈরি করো।</p>
+
+    <label for="communityNewPassword">New Password</label>
+    <input id="communityNewPassword"
+           class="input"
+           type="password"
+           autocomplete="new-password"
+           placeholder="Enter new password">
+
+    <label for="communityConfirmNewPassword">Confirm New Password</label>
+    <input id="communityConfirmNewPassword"
+           class="input"
+           type="password"
+           autocomplete="new-password"
+           placeholder="Confirm new password">
+
+    <div id="communityRecoveryStatus"
+         class="community-status"
+         style="display:none;margin:12px 0"></div>
+
+    <button class="btn primary"
+            style="width:100%;margin-top:15px"
+            onclick="communitySaveRecoveredPassword()">
+      Update Password
+    </button>
+
+  </div>
+</div>
+  <div id="appLockOverlay" role="dialog" aria-modal="true" aria-label="App locked"><div class="al-box">
   <div class="al-i">🔒</div><h3>App Locked</h3><p id="alMsg">Enter your PIN to continue</p>
   <input id="alPin" class="input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">
   <button id="alGo" class="btn primary" type="button">Unlock</button>
