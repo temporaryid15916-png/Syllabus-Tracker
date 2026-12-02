@@ -10687,7 +10687,7 @@ function communityStartPolling(){
   communityPollTick=0;
   communityPollInFlight=false;
   // Polling is the reliable path when Realtime publication/RLS is incomplete.
-  communityPollTimer=setInterval(communityPoll,3000);
+  communityPollTimer=setInterval(communityPoll,2000);
   // Immediate first tick so members/progress appear without waiting 2s or hard refresh.
   setTimeout(()=>{try{communityPoll();}catch(_e){}},120);
 }
@@ -11124,7 +11124,7 @@ function communityNotifyProgressChanged(){
   clearTimeout(communityAutoTimer);
   const studying=!!(typeof pomo!=="undefined" && pomo.running && pomo.mode==="focus");
   const since=Date.now()-communityLastAutoAt;
-  const minGap=studying?2500:8000;
+  const minGap=studying?1500:8000;
   const wait=since>=minGap?300:Math.max(300,minGap-since);
   communityAutoTimer=setTimeout(async()=>{
     communityLastAutoAt=Date.now();
