@@ -7594,7 +7594,11 @@ function pomoTick(){
         savePomoState();
     }
 
-    updatePomoDisplay();
+       updatePomoDisplay();
+    // Live notification bar (~1s). Cheap: only rewrites system notification, not the whole UI.
+    if(pomo.running && Notification.permission === "granted"){
+        updateBackgroundPomodoroNotification(false);
+    }
     // Avoid rewriting the whole dashboard 2x/sec (battery + jank on mobile).
     if(now - lastDashboardTickAt >= 1000){
         lastDashboardTickAt = now;
