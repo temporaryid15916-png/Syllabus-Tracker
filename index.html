@@ -7637,8 +7637,13 @@ function pomoTick(){
         setInterval(refreshTabTitle, 1000);
     }
 })();
+let __pomoFinishGuard = 0;
 function handlePomoFinish(){
+    // Same completion must not fire sound/notification twice.
     const phaseEnd = (pomo.end > 0) ? pomo.end : Date.now();
+    if(__pomoFinishGuard && (Date.now() - __pomoFinishGuard) < 2500) return;
+    __pomoFinishGuard = Date.now();
+
     const chName = POMO_BOOKS[pomo.book]?.[pomo.chapter-1] || `Chapter ${pomo.chapter}`;
 
     clearInterval(pomo.timer);
