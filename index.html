@@ -6887,52 +6887,61 @@ function sendSysNotification(title,body){
 }
 
 function updateBackgroundPomodoroNotification(force=false){
-    if(!pomo.running || !("Notification" in window) || Notification.permission!=="granted")return;
-    const now=Date.now();
-    // While backgrounded, refresh at least every second; in foreground every 5s is enough.
-    const minGap = document.visibilityState === "hidden" ? 30000 : 5000;
-    if(!force && now-lastBgNotificationAt<minGap)return;
-    lastBgNotificationAt=now;
+    if(!pomo.running || !("Notification" in window) || Notification.permission!=="granted") return;
+    const now = Date.now();
+    // Foreground: 5s. Background: 15s (SW does the 1s live tick).
+    const minGap = document.visibilityState === "hidden" ? 15000 : 5000;
+    if(!force && (now - lastBgNotificationAt) < minGap) return;
+    lastBgNotificationAt = now;
 
     const remaining = (pomo.end > 0)
         ? Math.max(0, Math.ceil((pomo.end - now) / 1000))
-        : Math.max(0, Math.round(Number(pomo.remaining)||0));
-    const m=Math.floor(remaining/60),s=remaining%60;
-    const timeStr=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+        : Math.max(0, Math.round(Number(pomo.remaining) || 0));
+    const m = Math.floor(remaining / 60), s = remaining % 60;
+    const timeStr = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
     const bookTitle = pomo.book || "Focus";
-        const chName = (pomo.book && pomo.chapter && POMO_BOOKS[pomo.book]?.[pomo.chapter-1]) ? POMO_BOOKS[pomo.book][pomo.chapter-1] : "";
-    const endTime = new Date(now + remaining*1000).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
-    const title = (pomo.mode==="focus" ? "🍅 Focus running" : "☕ Break running") + " · ends " + endTime;
-    const bodyBase = (pomo.mode==="focus" ? "Focus session" : "Break") +
-        (bookTitle ? " • "+bookTitle : "") +
-        (chName ? " · "+chName : "") +
-        " · Session "+(pomo.session||1);
+    const chName = (pomo.book && pomo.chapter && POMO_BOOKS[pomo.book]?.[pomo.chapter - 1])
+        ? POMO_BOOKS[pomo.book][pomo.chapter - 1] : "";
+    const cycles = Math.max(1, Number(pomo.cycles) || 4);
+    const sess = Math.max(1, Number(pomo.session) || 1);
+    const phaseLabel = pomo.mode === "focus" ? "Study Session" : "Break Time";
 
-    // 1) Direct system notification from the page (reliable on Android Chrome).
-    showSystemNotification(title, bodyBase, { silent:true, renotify:false });
+    // Syllabus Tracker | Physics | Session 2 of 4
+    const title = "Syllabus Tracker | " + bookTitle + " | Session " + sess + " of " + cycles;
+    // Study Session · Time Remaining: 24:35 · Chapter
+    const bodyBase = phaseLabel + " · Time Remaining: " + timeStr
+        + (chName ? " · " + chName : "");
 
-    // 2) Ask SW to keep ticking while the tab is suspended.
-    notifySW("POMODORO_SYNC",{
-        end: pomo.end || (now + remaining*1000),
+    showSystemNotification(title, bodyBase, {
+        silent: true,
+        renotify: false,
+        requireInteraction: true,
+        tag: "syllabus-pomodoro"
+    });
+
+    notifySW("POMODORO_SYNC", {
+        end: pomo.end || (now + remaining * 1000),
         mode: pomo.mode,
-        titleFocus: "🍅 Focus",
-        titleBreak: "☕ Break",
-        bodyBase,
         book: bookTitle,
         chapterName: chName,
-        session: pomo.session||1
+        session: sess,
+        cycles: cycles,
+        remaining: remaining,
+        title: title,
+        bodyBase: bodyBase
     });
 }
 
 function clearBackgroundPomodoroNotification(){
     notifySW("POMODORO_STOP");
-    // Also close any page-created notification with the same tag via SW if possible.
     try{
-        const close=async()=>{
+        const close = async () => {
             const reg = swReg || (navigator.serviceWorker && await navigator.serviceWorker.ready);
-            if(!reg?.getNotifications) return;
-            const list = await reg.getNotifications({ tag:"syllabus-pomodoro" });
-            list.forEach(n=>{ try{n.close();}catch(_e){} });
+            if(!reg || !reg.getNotifications) return;
+            const list = await reg.getNotifications({ tag: "syllabus-pomodoro" });
+            list.forEach(n => { try { n.close(); } catch(_e){} });
+            const list2 = await reg.getNotifications({ tag: "syllabus-pomodoro-done" });
+            list2.forEach(n => { try { n.close(); } catch(_e){} });
         };
         close();
     }catch(_e){}
