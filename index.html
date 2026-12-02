@@ -10887,7 +10887,7 @@ async function communityLoadMembers(id,silent){
           <div class="member-today-panel">
             <div class="member-clock-icon">◷</div>
             <div class="member-today-details">
-              <strong class="m-today" data-base="${Number(m.today_seconds)||0}" data-recv="${Date.now()}" data-live="${live?1:0}">${communityEsc(communityFmt(m.today_seconds))}</strong>
+              <strong class="m-today" data-base="${Number(m.today_seconds)||0}" data-recv="${Date.now()}" data-live="${(live||(Date.now()-Date.parse(m.updated_at||0))<40000)?1:0}">${communityEsc(communityFmt(m.today_seconds))}</strong>
               <span>Today</span>
             </div>
           </div>
