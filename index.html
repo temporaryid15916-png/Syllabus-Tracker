@@ -9915,58 +9915,6 @@ async function communityConsumeAuthCallback(){
 }
 
 function communityShowPasswordRecovery(show=true){
-  const recovery=communityEl("communityRecoveryView");
-  const auth=communityEl("communityAuthView");
-  const app=communityEl("communityAppView");
-
-  if(recovery)recovery.style.display=show?"grid":"none";
-  if(auth)auth.style.display=show?"none":(communityUser?"none":"grid");
-  if(app)app.style.display=show?"none":(communityUser?"block":"none");
-}
-
-async function communitySaveRecoveredPassword(){
-  const password=communityEl("communityNewPassword").value;
-  const confirm=communityEl("communityConfirmNewPassword").value;
-
-  if(!password||!confirm)
-    return communityStatus("দুটো Password-ই লিখো।","error");
-
-  if(password.length<8)
-    return communityStatus("Password অন্তত ৮ অক্ষরের হতে হবে।","error");
-
-  if(password!==confirm)
-    return communityStatus("দুটি Password মিলছে না।","error");
-
-  if(!communityClient)
-    return communityStatus("Supabase setup সম্পন্ন হয়নি।","error");
-
-  try{
-    communityStatus("Password update হচ্ছে…");
-
-    const {error}=await communityClient.auth.updateUser({
-      password:password
-    });
-
-    if(error)throw error;
-
-    communityEl("communityNewPassword").value="";
-    communityEl("communityConfirmNewPassword").value="";
-
-    communityShowPasswordRecovery(false);
-
-    await communityClient.auth.signOut();
-    communityApplySession(null);
-
-    communityStatus(
-      "Password সফলভাবে পরিবর্তন হয়েছে। এখন নতুন Password দিয়ে Login করো।",
-      "ok"
-    );
-
-  }catch(e){
-    communityStatus(communityErrText(e),"error");
-  }
-}
-  function communityShowPasswordRecovery(show=true){
   const el=communityEl("communityRecoveryView");
   if(el)el.style.display=show?"flex":"none";
 }
