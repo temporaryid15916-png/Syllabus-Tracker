@@ -11160,6 +11160,33 @@ if(!window.__communityLiveSync){
     }catch(_e){}
   },1000);
 }
+/* ===== LIVE SECOND-BY-SECOND TICK for other members' "Today" (visual only, resets on every server refresh) ===== */
+if(!window.__communityTodayTick){
+  window.__communityTodayTick=setInterval(()=>{
+    try{
+      if(typeof currentTab!=="undefined"&&currentTab!=="community")return;
+      if(document.visibilityState==="hidden")return;
+      const els=document.querySelectorAll("#communityMembers .m-today");
+      if(!els.length)return;
+      const me=communityUser&&communitySid(communityUser.id);
+      els.forEach(el=>{
+        const card=el.closest(".community-member[data-member-uid]");
+        if(!card)return;
+        // My own card is handled by communityPatchMyMemberCard (exact local seconds).
+        if(me&&card.dataset.memberUid===me)return;
+        const base=Number(el.dataset.base)||0;
+        const recv=Number(el.dataset.recv)||Date.now();
+        const live=el.dataset.live==="1";
+        // Only tick while the server says they are actively studying (updated within last ~25s on receive).
+        // Allow a grace window of 40s after the last server update so it doesn't freeze between pushes.
+        const elapsed=Math.max(0,(Date.now()-recv)/1000);
+        const shown=live&&elapsed<40 ? base+Math.floor(elapsed) : base;
+        const txt=communityFmt(shown);
+        if(el.textContent!==txt)el.textContent=txt;
+      });
+    }catch(_e){}
+  },1000);
+}  
 window.addEventListener("online",()=>{
   try{
     communityLastAutoAt=0;
