@@ -10015,6 +10015,9 @@ function communityInit(){
             try{if(typeof switchTab==="function")switchTab("community");}catch(_e){}
           }
           communityApplySession(session);
+          if(event==="PASSWORD_RECOVERY"){
+  communityShowPasswordRecovery(true);
+}
         }else if(event==="INITIAL_SESSION"){
           communityApplySession(null);
         }
