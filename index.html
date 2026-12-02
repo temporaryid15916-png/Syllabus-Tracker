@@ -10040,6 +10040,13 @@ function communityInit(){
           communityStatus("Email confirm সফল। তুমি এখন login অবস্থায় আছো — Community ব্যবহার করতে পারো।","ok");
           communityCleanAuthUrl();
           communityApplySession(session);
+
+          if(recoveryLink){
+            communityShowPasswordRecovery(true);
+            communityStatus("নতুন Password সেট করো।","ok");
+            return;
+          }
+
           try{if(typeof switchTab==="function")switchTab("community");}catch(_e){}
           return;
         }
