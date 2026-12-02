@@ -38,15 +38,24 @@ function pomoSwIconUrl() {
   }
 }
 
-async function showPomoNotification(title, body, silent) {
+async function showPomoNotification(title, body, opts) {
+  opts = opts || {};
+  const silent = (typeof opts === 'boolean') ? opts : (opts.silent !== false);
+  const tag = (typeof opts === 'object' && opts.tag) ? opts.tag : 'syllabus-pomodoro';
+  const renotify = (typeof opts === 'object' && opts.renotify != null) ? !!opts.renotify : !silent;
+  const requireInteraction = (typeof opts === 'object' && opts.requireInteraction != null)
+    ? !!opts.requireInteraction
+    : true;
   try {
-        const icon = pomoSwIconUrl();
-    const badgeIcon = new URL('badge-96.png', self.registration.scope).href;
+    const icon = pomoSwIconUrl();
+    let badgeIcon = icon;
+    try { badgeIcon = new URL('badge-96.png', self.registration.scope).href; } catch (_) {}
     await self.registration.showNotification(title, {
       body: body || '',
-      tag: 'syllabus-pomodoro',
-      renotify: !silent,
+      tag: tag,
+      renotify: renotify,
       silent: !!silent,
+      requireInteraction: requireInteraction,
       icon: icon,
       badge: badgeIcon,
       data: { source: 'pomodoro' }
@@ -59,31 +68,50 @@ function tickPomoSync() {
   const remaining = Math.max(0, Math.ceil((pomoSync.end - Date.now()) / 1000));
   const timeStr = formatPomoTime(remaining);
   const isFocus = pomoSync.mode !== 'break';
-  const endStr = new Date(pomoSync.end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  const title = (isFocus ? '🍅 Focus running' : '☕ Break running') + ' · ends ' + endStr;
-  let body = pomoSync.bodyBase || '';
-  if (!body) {
-    body = (isFocus ? 'Focus session' : 'Break') +
-      (pomoSync.book ? ' • ' + pomoSync.book : '') +
-      (pomoSync.chapterName ? ' · ' + pomoSync.chapterName : '') +
-      (pomoSync.session ? ' · Session ' + pomoSync.session : '');
-  }
-  showPomoNotification(title, body, true);
+  const book = pomoSync.book || 'Focus';
+  const cycles = Math.max(1, Number(pomoSync.cycles) || 4);
+  const sess = Math.max(1, Number(pomoSync.session) || 1);
+  const phaseLabel = isFocus ? 'Study Session' : 'Break Time';
+  // Syllabus Tracker | Physics | Session 2 of 4
+  const title = 'Syllabus Tracker | ' + book + ' | Session ' + sess + ' of ' + cycles;
+  // Study Session · Time Remaining: 24:35 · Chapter name
+  let body = phaseLabel + ' · Time Remaining: ' + timeStr;
+  if (pomoSync.chapterName) body += ' · ' + pomoSync.chapterName;
+
   if (remaining <= 0) {
-    // Page handles phase transition; stop ticking until the next POMODORO_SYNC.
+    showPomoNotification(
+      title,
+      (isFocus ? 'Study Session complete!' : 'Break finished!') +
+        (pomoSync.chapterName ? ' · ' + pomoSync.chapterName : ''),
+      { silent: false, renotify: true, requireInteraction: true, tag: 'syllabus-pomodoro-done' }
+    );
     if (pomoSyncTimer) {
       clearInterval(pomoSyncTimer);
       pomoSyncTimer = null;
     }
+    pomoSync = null;
+    return;
   }
+
+  showPomoNotification(title, body, {
+    silent: true,
+    renotify: false,
+    requireInteraction: true,
+    tag: 'syllabus-pomodoro'
+  });
 }
 
 function startPomoSync(payload) {
   pomoSync = payload || null;
   if (!pomoSync || !pomoSync.end) return;
+  pomoSync.mode = (pomoSync.mode === 'break') ? 'break' : 'focus';
+  pomoSync.session = Math.max(1, Number(pomoSync.session) || 1);
+  pomoSync.cycles = Math.max(1, Number(pomoSync.cycles) || 4);
+  pomoSync.book = pomoSync.book || '';
+  pomoSync.chapterName = pomoSync.chapterName || '';
   tickPomoSync();
   if (pomoSyncTimer) clearInterval(pomoSyncTimer);
-  // 1s countdown in the notification bar while the browser allows the worker to run.
+  // 1s live countdown while the browser keeps this worker alive.
   pomoSyncTimer = setInterval(tickPomoSync, 1000);
 }
 
