@@ -9985,7 +9985,80 @@ async function communitySaveRecoveredPassword(){
   }catch(e){
     communityStatus(communityErrText(e),"error");
   }
-} 
+}
+  function communityShowPasswordRecovery(show=true){
+  const el=communityEl("communityRecoveryView");
+  if(el)el.style.display=show?"flex":"none";
+}
+
+async function communitySaveRecoveredPassword(){
+  const password=communityEl("communityNewPassword").value;
+  const confirm=communityEl("communityConfirmNewPassword").value;
+  const status=communityEl("communityRecoveryStatus");
+
+  const showMessage=(message,type="error")=>{
+    if(status){
+      status.textContent=message;
+      status.className="community-status "+type;
+      status.style.display="block";
+    }
+  };
+
+  if(!password||!confirm){
+    return showMessage("দুটি Password-ই লিখতে হবে।");
+  }
+
+  if(password.length<8){
+    return showMessage("Password অন্তত ৮ অক্ষরের হতে হবে।");
+  }
+
+  if(password!==confirm){
+    return showMessage("দুটি Password মিলছে না।");
+  }
+
+  if(!communityClient){
+    return showMessage("Supabase connection পাওয়া যায়নি।");
+  }
+
+  const button=document.querySelector(
+    '#communityRecoveryView button[onclick="communitySaveRecoveredPassword()"]'
+  );
+
+  try{
+    if(button){
+      button.disabled=true;
+      button.textContent="Updating...";
+    }
+
+    const {error}=await communityClient.auth.updateUser({
+      password:password
+    });
+
+    if(error)throw error;
+
+    showMessage("Password সফলভাবে পরিবর্তন হয়েছে।","ok");
+
+    communityEl("communityNewPassword").value="";
+    communityEl("communityConfirmNewPassword").value="";
+
+    await communityClient.auth.signOut();
+
+    communityShowPasswordRecovery(false);
+
+    communityStatus(
+      "Password পরিবর্তন সফল হয়েছে। এখন নতুন Password দিয়ে Login করো।",
+      "ok"
+    );
+
+  }catch(e){
+    showMessage(communityErrText(e));
+  }finally{
+    if(button){
+      button.disabled=false;
+      button.textContent="Update Password";
+    }
+  }
+}
 function communityInit(){
   if(communityInitStarted)return;
   communityInitStarted=true;
