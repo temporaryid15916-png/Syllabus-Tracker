@@ -7676,10 +7676,11 @@ function handlePomoFinish(){
         pomo.end = phaseEnd + pomo.remaining * 1000;
         pomo.timer = setInterval(pomoTick, 250);
 
-        playAlertSound();
-        sendSysNotification(
-            "🎉 Focus Complete!",
-            `Finished studying ${pomo.book} • ${chName}. ${useLong?"Long break":"Break"} starting!`
+               playAlertSound();
+        showSystemNotification(
+            "Syllabus Tracker | " + (pomo.book || "Focus") + " | Session " + (pomo.session||1) + " of " + (pomo.cycles||4),
+            "Study Session complete · " + chName + " · " + (useLong ? "Long break" : "Break") + " starting!",
+            { silent: false, renotify: true, requireInteraction: true, tag: "syllabus-pomodoro-done" }
         );
         toast(useLong
           ? `☕ Focus complete — ${breakMins}m long break started!`
