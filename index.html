@@ -7700,10 +7700,11 @@ function handlePomoFinish(){
         pomo.end = phaseEnd + pomo.remaining * 1000;
         pomo.timer = setInterval(pomoTick, 250);
 
-        playAlertSound();
-        sendSysNotification(
-            "⏰ Break Finished!",
-            "Your next focus session is starting now!"
+              playAlertSound();
+        showSystemNotification(
+            "Syllabus Tracker | " + (pomo.book || "Focus") + " | Session " + (pomo.session||1) + " of " + (pomo.cycles||4),
+            "Break finished · Next Study Session starting!",
+            { silent: false, renotify: true, requireInteraction: true, tag: "syllabus-pomodoro-done" }
         );
         toast("🍅 Break complete — next focus session started!");
         updateBackgroundPomodoroNotification(true);
