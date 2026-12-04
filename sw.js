@@ -1,6 +1,6 @@
 /* Syllabus Tracker service worker — versioned precache, network-first HTML with offline fallback, cached static assets. */
 const params = new URL(self.location.href).searchParams;
-const BUILD = params.get('v') || '2026-11-30-shell-3';
+const BUILD = params.get('v') || '2026-12-04-fixes-1';
 const CACHE_NAME = `syllabus-tracker-${BUILD}`;
 const V = encodeURIComponent(BUILD);
 const FONT_CACHE = 'syllabus-fonts-v1';
@@ -11,108 +11,49 @@ const APP_SHELL = ['./', './index.html', './manifest.webmanifest',
 // Public, non-sensitive third-party static files that are safe to keep for offline use (fonts + supabase-js library).
 const SHARED_STATIC = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 
-let pomoSync = null;
-let pomoSyncTimer = null;
+// ---- Pomodoro / reminder notifications -------------------------------------------------------
+// ONE writer rule: the page decides what the live Pomodoro notification says and when it changes.
+// The worker no longer runs its own 1-second countdown (a worker is killed by the browser when idle,
+// so that loop froze the text and fought the page over the same notification tag).
+const POMO_TAG = 'syllabus-pomodoro';
+const POMO_DONE_TAG = 'syllabus-pomodoro-done';
+let notifQueue = Promise.resolve();
 
-function clearPomoSync() {
-  if (pomoSyncTimer) {
-    clearInterval(pomoSyncTimer);
-    pomoSyncTimer = null;
-  }
-  pomoSync = null;
+function swUrl(file) {
+  try { return new URL(file, self.registration.scope).href; } catch (_) { return './' + file; }
 }
 
-function formatPomoTime(remaining) {
-  const r = Math.max(0, Math.floor(remaining));
-  const m = Math.floor(r / 60);
-  const s = r % 60;
-  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+// Serialise every notification operation so two messages can never interleave and flicker.
+function queueNotif(fn) {
+  notifQueue = notifQueue.then(fn, fn).catch(() => {});
+  return notifQueue;
 }
 
-function pomoSwIconUrl() {
-  try {
-    // Same folder as this service worker / index.html
-    return new URL('icon-192.png', self.registration.scope).href;
-  } catch (_) {
-    return './icon-192.png';
-  }
-}
-
-async function showPomoNotification(title, body, opts) {
+function showPomoNotification(title, body, opts) {
   opts = opts || {};
-  const silent = (typeof opts === 'boolean') ? opts : (opts.silent !== false);
-  const tag = (typeof opts === 'object' && opts.tag) ? opts.tag : 'syllabus-pomodoro';
-  const renotify = (typeof opts === 'object' && opts.renotify != null) ? !!opts.renotify : !silent;
-  const requireInteraction = (typeof opts === 'object' && opts.requireInteraction != null)
-    ? !!opts.requireInteraction
-    : true;
-  try {
-    const icon = pomoSwIconUrl();
-    let badgeIcon = icon;
-    try { badgeIcon = new URL('badge-96.png', self.registration.scope).href; } catch (_) {}
-    await self.registration.showNotification(title, {
+  const silent = opts.silent !== false;
+  const tag = opts.tag || POMO_TAG;
+  return queueNotif(async () => {
+    // Same tag + silent + no renotify = the existing notification is updated in place (no sound, no re-alert).
+    const options = {
       body: body || '',
       tag: tag,
-      renotify: renotify,
-      silent: !!silent,
-      requireInteraction: requireInteraction,
-      icon: icon,
-      badge: badgeIcon,
+      renotify: opts.renotify != null ? !!opts.renotify : !silent,
+      silent: silent,
+      requireInteraction: opts.requireInteraction != null ? !!opts.requireInteraction : false,
+      icon: swUrl('icon-192.png'),
+      badge: swUrl('badge-96.png'),
       data: { source: 'pomodoro' }
-    });
-  } catch (_) {}
-}
-
-function tickPomoSync() {
-  if (!pomoSync || !pomoSync.end) return;
-  const remaining = Math.max(0, Math.ceil((pomoSync.end - Date.now()) / 1000));
-  const timeStr = formatPomoTime(remaining);
-  const isFocus = pomoSync.mode !== 'break';
-  const book = pomoSync.book || 'Focus';
-  const cycles = Math.max(1, Number(pomoSync.cycles) || 4);
-  const sess = Math.max(1, Number(pomoSync.session) || 1);
-  const phaseLabel = isFocus ? 'Study Session' : 'Break Time';
-  // Syllabus Tracker | Physics | Session 2 of 4
-  const title = 'Syllabus Tracker | ' + book + ' | Session ' + sess + ' of ' + cycles;
-  // Study Session · Time Remaining: 24:35 · Chapter name
-  let body = phaseLabel + ' · Time Remaining: ' + timeStr;
-  if (pomoSync.chapterName) body += ' · ' + pomoSync.chapterName;
-
-  if (remaining <= 0) {
-    showPomoNotification(
-      title,
-      (isFocus ? 'Study Session complete!' : 'Break finished!') +
-        (pomoSync.chapterName ? ' · ' + pomoSync.chapterName : ''),
-      { silent: false, renotify: true, requireInteraction: true, tag: 'syllabus-pomodoro-done' }
-    );
-    if (pomoSyncTimer) {
-      clearInterval(pomoSyncTimer);
-      pomoSyncTimer = null;
-    }
-    pomoSync = null;
-    return;
-  }
-
-  showPomoNotification(title, body, {
-    silent: true,
-    renotify: false,
-    requireInteraction: true,
-    tag: 'syllabus-pomodoro'
+    };
+    if (!silent) options.vibrate = [220, 100, 220];
+    await self.registration.showNotification(title, options);
   });
 }
 
-function startPomoSync(payload) {
-  pomoSync = payload || null;
-  if (!pomoSync || !pomoSync.end) return;
-  pomoSync.mode = (pomoSync.mode === 'break') ? 'break' : 'focus';
-  pomoSync.session = Math.max(1, Number(pomoSync.session) || 1);
-  pomoSync.cycles = Math.max(1, Number(pomoSync.cycles) || 4);
-  pomoSync.book = pomoSync.book || '';
-  pomoSync.chapterName = pomoSync.chapterName || '';
-  tickPomoSync();
-  if (pomoSyncTimer) clearInterval(pomoSyncTimer);
-  // 1s live countdown while the browser keeps this worker alive.
-  pomoSyncTimer = setInterval(tickPomoSync, 1000);
+function closeByTag(tag) {
+  return self.registration.getNotifications({ tag: tag })
+    .then(list => Promise.all(list.map(n => n.close())))
+    .catch(() => {});
 }
 
 self.addEventListener('install', event => {
@@ -151,33 +92,66 @@ self.addEventListener('message', event => {
     return;
   }
 
-  if (data.type === 'POMODORO_SYNC') {
-    startPomoSync(data.payload || data);
+  // Page-driven notification (single source of truth). POMODORO_SYNC is kept as an alias for older pages.
+  if (data.type === 'POMODORO_SYNC' || data.type === 'POMODORO_UPDATE') {
+    const p = data.payload || {};
+    const title = p.title || 'Syllabus Tracker';
+    const body = p.body != null ? p.body : (p.bodyBase || '');
+    event.waitUntil(showPomoNotification(title, body, { silent: p.silent !== false, tag: p.tag || POMO_TAG, requireInteraction: !!p.requireInteraction }));
     return;
   }
 
-  if (data.type === 'POMODORO_UPDATE') {
-    const payload = data.payload || {};
-    const title = payload.title || 'Pomodoro';
-    const body = payload.body || '';
-    const silent = payload.silent !== false;
-    event.waitUntil(showPomoNotification(title, body, silent));
-    return;
+  if (data.type === 'POMODORO_STOP') {
+    event.waitUntil(queueNotif(() => Promise.all([closeByTag(POMO_TAG), closeByTag(POMO_DONE_TAG)])));
   }
+});
 
-    if (data.type === 'POMODORO_STOP') {
-    clearPomoSync();
-    event.waitUntil(
-      Promise.all([
-        self.registration.getNotifications({ tag: 'syllabus-pomodoro' })
-          .then(list => Promise.all(list.map(n => n.close())))
-          .catch(() => {}),
-        self.registration.getNotifications({ tag: 'syllabus-pomodoro-done' })
-          .then(list => Promise.all(list.map(n => n.close())))
-          .catch(() => {})
-      ])
-    );
+// ---- Study reminders: best-effort background check -------------------------------------------
+// localStorage is not readable from a worker, so the page mirrors its reminder list into a small cache entry.
+// Chrome (installed PWA, with enough site engagement) may wake this worker via Periodic Background Sync.
+// Other browsers / iOS do not, and no browser can guarantee exact-minute delivery while fully closed.
+const RM_CACHE = 'syllabus-reminders-v1';
+const RM_WINDOW_MIN = 30;
+function rmRequest() { return new Request(new URL('reminders-mirror.json', self.registration.scope).href); }
+async function rmRead() {
+  try {
+    const cache = await caches.open(RM_CACHE);
+    const res = await cache.match(rmRequest());
+    if (res) { const j = await res.json(); return { list: Array.isArray(j.list) ? j.list : [], fired: j.fired || {} }; }
+  } catch (_) {}
+  return { list: [], fired: {} };
+}
+async function rmWrite(data) {
+  try {
+    const cache = await caches.open(RM_CACHE);
+    await cache.put(rmRequest(), new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } }));
+  } catch (_) {}
+}
+function rmDayKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+async function checkRemindersFromWorker() {
+  const data = await rmRead();
+  const now = new Date(), today = rmDayKey(now), nowMin = now.getHours() * 60 + now.getMinutes();
+  let changed = false;
+  for (const r of data.list) {
+    if (!r || !r.enabled || !/^\d{2}:\d{2}$/.test(r.time || '')) continue;
+    if (data.fired[r.id] === today || r.lastFired === today) continue;
+    if (r.days && r.days.length && r.days.indexOf(now.getDay()) < 0) continue;
+    const p = r.time.split(':'), late = nowMin - ((+p[0]) * 60 + (+p[1]));
+    if (late < 0 || late > RM_WINDOW_MIN) continue;
+    data.fired[r.id] = today; changed = true;
+    try {
+      await self.registration.showNotification('⏰ ' + (r.title || 'Reminder'), {
+        body: r.message || 'পড়ার সময় হয়েছে!',
+        tag: 'rm-' + r.id + '-' + today,   // same tag as the page uses => never two notifications for one reminder/day
+        icon: swUrl('icon-192.png'), badge: swUrl('badge-96.png'), vibrate: [200, 100, 200],
+        data: { source: 'reminder' }
+      });
+    } catch (_) {}
   }
+  if (changed) await rmWrite(data);
+}
+self.addEventListener('periodicsync', event => {
+  if (event.tag === 'syllabus-reminders') event.waitUntil(checkRemindersFromWorker());
 });
 
 self.addEventListener('notificationclick', event => {
@@ -191,7 +165,7 @@ self.addEventListener('notificationclick', event => {
       }
     }
     if (self.clients.openWindow) {
-      await self.clients.openWindow('./index.html');
+      await self.clients.openWindow(swUrl('./'));
     }
   })());
 });

@@ -16,8 +16,8 @@
 <script>
 try{
   var __t = localStorage.getItem("syllabusTheme") || "dark";
-  var __ok = {dark:1,midnight:1,amoled:1,graphite:1,ocean:1,forest:1,rosenight:1,ember:1,light:1,sky:1,mint:1,rose:1,sunset:1,sakura:1};
-  var __dk = {dark:1,midnight:1,amoled:1,graphite:1,ocean:1,forest:1,rosenight:1,ember:1};
+  var __ok = {dark:1,midnight:1,amoled:1,graphite:1,ocean:1,forest:1,rosenight:1,ember:1,cyber:1,anime:1,light:1,sky:1,mint:1,rose:1,sunset:1,sakura:1};
+  var __dk = {dark:1,midnight:1,amoled:1,graphite:1,ocean:1,forest:1,rosenight:1,ember:1,cyber:1,anime:1};
   if(!__ok[__t]) __t = "dark";
   if(__dk[__t]){
     document.documentElement.classList.add("dark");
@@ -28,6 +28,7 @@ try{
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Exo+2:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
     --bg: #f4f2ff;
@@ -4985,7 +4986,7 @@ html.auth-gate #authGate{display:flex}
 @media (max-height:520px){.al-box{gap:8px}.al-box .al-i{font-size:30px}}
 #appLockOverlay{overflow-y:auto}
 </style>
-<link rel="stylesheet" href="./app-shell.css?v=2026-11-30-shell-3">
+<link rel="stylesheet" href="./app-shell.css?v=2026-12-04-fixes-1">
 <style id="responsiveFixV1">
 /* ===== RESPONSIVE FIX v1: no cut-off text, dialogs above the bottom nav, safe wrapping (loaded last) ===== */
 /* 1) Never truncate important text: let it wrap instead of "…" */
@@ -5031,6 +5032,81 @@ html:root:root #pomodoroOverlay .pomo-card:first-child .pomo-setting-row label{w
 .rep-archive,.community-v2-nav{max-width:100%}
 .canvaswrap{max-width:100%}
 img,canvas,svg,video,iframe{max-width:100%}
+</style>
+<style id="themePackV1">
+/* ============ THEME PACK v1: "Cyber Core" (robotic) + "Anime Twilight" ============
+   Added on top of the existing variable-based theme system. Existing themes are untouched:
+   every rule below is scoped to html[data-theme="cyber"] or html[data-theme="anime"]. */
+html[data-theme="cyber"]{--bg:#05080f;--card:#0b1320;--soft:#101c2e;--text:#e4f3ff;--muted:#88a3bd;--border:rgba(0,229,255,.22);--primary:#00e5ff;--primary-soft:#0a2a38;--purple:#3b82f6;--success:#34f5c5;--amb1:0,229,255;--amb2:59,130,246;--on-primary:#021018;--p0:#00e5ff;--p1:#38bdf8;--p2:#3b82f6;--p3:#7df9ff;
+  --font-ui:"Exo 2","Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-display:"Orbitron","Exo 2","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+html[data-theme="anime"]{--bg:#1a1650;--card:#271d66;--soft:#33267f;--text:#fff4fb;--muted:#c9bdf0;--border:rgba(255,170,215,.28);--primary:#ff8fc7;--primary-soft:#4a2a7a;--purple:#8fb4ff;--success:#7ee8c0;--amb1:255,143,199;--amb2:143,180,255;--on-primary:#2a0f3a;--p0:#8fb4ff;--p1:#c3a2ff;--p2:#ff8fc7;--p3:#ffc2a8;
+  --font-ui:"Quicksand","Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-display:"Quicksand","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+
+/* ---- Fonts: body + the Community / Pomodoro blocks (they normally carry their own font) ---- */
+html[data-theme="cyber"] body,html[data-theme="anime"] body,
+html[data-theme="cyber"] :is(#communityPanel,#communityV2Dialog,#communityLeaveConfirmModal,#pomodoroOverlay,#pomoFloatingTimer),
+html[data-theme="anime"] :is(#communityPanel,#communityV2Dialog,#communityLeaveConfirmModal,#pomodoroOverlay,#pomoFloatingTimer){font-family:var(--font-ui)}
+html[data-theme="cyber"] :is(button,input,select,textarea),html[data-theme="anime"] :is(button,input,select,textarea){font-family:inherit}
+/* display font only on headings / big numbers (wide Orbitron stays out of buttons, tabs and chat text) */
+html[data-theme="cyber"] :is(.brand h1,.dash-hello,.dash-stat-value,.value,.qval,.section h2,.dash-panel-title,.modalbox h3,#pomoClock){font-family:var(--font-display);overflow-wrap:anywhere;letter-spacing:.01em}
+html[data-theme="cyber"] #pomoClock{font-variant-numeric:tabular-nums}
+html[data-theme="anime"] :is(.brand h1,.dash-hello,.dash-stat-value,.value,.qval,.section h2,.dash-panel-title,.modalbox h3,#pomoClock){font-family:var(--font-display);font-weight:700;overflow-wrap:anywhere}
+html[data-theme="cyber"] body{letter-spacing:.005em}
+
+/* ---- Backgrounds (fixed pseudo layers: no repaint on scroll, no images, no JS) ---- */
+html[data-theme="cyber"] body,html[data-theme="anime"] body{background:transparent}
+html[data-theme="cyber"]{background:#05080f}
+html[data-theme="anime"]{background:#1a1650}
+html[data-theme="cyber"]::before,html[data-theme="anime"]::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none}
+html[data-theme="cyber"]::before{background:
+  linear-gradient(rgba(0,229,255,.035) 1px,transparent 1px) 0 0/44px 44px,
+  linear-gradient(90deg,rgba(0,229,255,.035) 1px,transparent 1px) 0 0/44px 44px,
+  radial-gradient(900px 500px at 85% -10%,rgba(0,229,255,.10),transparent 60%),
+  linear-gradient(180deg,#0a1220 0%,#05080f 60%,#04060c 100%)}
+html[data-theme="anime"]::before{background:
+  radial-gradient(1.4px 1.4px at 12% 14%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 28% 8%,#fff,transparent 60%),
+  radial-gradient(1.6px 1.6px at 46% 18%,#ffe9f7,transparent 60%),radial-gradient(1.2px 1.2px at 63% 7%,#fff,transparent 60%),
+  radial-gradient(1.5px 1.5px at 78% 16%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 90% 9%,#ffe9f7,transparent 60%),
+  radial-gradient(1.2px 1.2px at 8% 34%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 71% 31%,#fff,transparent 60%),
+  radial-gradient(800px 420px at 20% 108%,rgba(255,150,170,.40),transparent 65%),
+  radial-gradient(700px 400px at 90% 100%,rgba(255,143,199,.28),transparent 65%),
+  linear-gradient(180deg,#221b6e 0%,#3b2e96 30%,#8447a6 62%,#d96a93 100%)}
+html[data-theme="anime"]::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.8;
+  background:radial-gradient(1.6px 1.6px at 18% 22%,#fff,transparent 60%),radial-gradient(1.6px 1.6px at 55% 12%,#fff,transparent 60%),radial-gradient(1.6px 1.6px at 84% 26%,#fff,transparent 60%),radial-gradient(1.4px 1.4px at 36% 40%,#ffe9f7,transparent 60%);
+  animation:animeTwinkle 5s ease-in-out infinite alternate}
+@keyframes animeTwinkle{from{opacity:.25}to{opacity:.95}}
+html[data-theme="cyber"] #ambientBg i{opacity:.10}
+html[data-theme="anime"] #ambientBg i{opacity:.22}
+
+/* ---- Cards / chrome ---- */
+html[data-theme="cyber"]{--glass:color-mix(in srgb,#0b1320 88%,transparent)}
+html[data-theme="anime"]{--glass:color-mix(in srgb,#271d66 78%,transparent)}
+html[data-theme="cyber"] :is(.card,.stat,.dash-stat,.dash-panel,.section,.modalbox,.exam){border-color:rgba(0,229,255,.22);box-shadow:0 0 0 1px rgba(0,229,255,.05) inset,0 10px 30px -18px rgba(0,229,255,.45)}
+html[data-theme="cyber"] .topbar{border-bottom:1px solid rgba(0,229,255,.30);box-shadow:0 1px 20px -8px rgba(0,229,255,.55)}
+html[data-theme="cyber"] .btn.primary,html[data-theme="cyber"] .tab.active{background:linear-gradient(135deg,#00e5ff,#3b82f6);border-color:rgba(0,229,255,.7);box-shadow:0 0 14px -4px rgba(0,229,255,.7)}
+html[data-theme="cyber"] .btn:not(.primary):hover{border-color:rgba(0,229,255,.6);box-shadow:0 0 12px -5px rgba(0,229,255,.6)}
+html[data-theme="cyber"] :is(.btn,.tab,.filter,.dash-stat,.card){transition:border-color .2s,box-shadow .2s,background-color .2s,color .2s}
+html[data-theme="cyber"] :is(input,select,textarea):focus{outline:none;border-color:#00e5ff;box-shadow:0 0 0 3px rgba(0,229,255,.18)}
+html[data-theme="cyber"] #ambientBg::after{content:"";position:absolute;left:0;right:0;top:0;height:140px;background:linear-gradient(180deg,transparent,rgba(0,229,255,.05),transparent);animation:cyberScan 11s linear infinite;will-change:transform}
+@keyframes cyberScan{from{transform:translateY(-160px)}to{transform:translateY(110vh)}}
+
+html[data-theme="anime"] :is(.card,.stat,.dash-stat,.dash-panel,.section,.modalbox,.exam){border-color:rgba(255,170,215,.28);box-shadow:0 12px 32px -16px rgba(255,120,190,.55),0 0 0 1px rgba(255,255,255,.04) inset}
+html[data-theme="anime"] .topbar{border-bottom:1px solid rgba(255,170,215,.30);box-shadow:0 8px 28px -14px rgba(255,143,199,.5)}
+html[data-theme="anime"] .btn.primary,html[data-theme="anime"] .tab.active{background:linear-gradient(135deg,#ff8fc7,#9fb8ff);border-color:rgba(255,200,230,.7);box-shadow:0 8px 20px -10px rgba(255,143,199,.9)}
+html[data-theme="anime"] .btn:not(.primary):hover{border-color:rgba(255,170,215,.65);box-shadow:0 6px 16px -8px rgba(255,143,199,.7)}
+html[data-theme="anime"] :is(.btn,.tab,.filter,.dash-stat,.card){transition:border-color .25s,box-shadow .25s,background-color .25s,color .25s,transform .25s}
+html[data-theme="anime"] :is(input,select,textarea):focus{outline:none;border-color:#ff8fc7;box-shadow:0 0 0 3px rgba(255,143,199,.22)}
+
+@media (max-width:700px){
+  html[data-theme="cyber"] #ambientBg::after{display:none}
+  html[data-theme="anime"]::after{animation:none;opacity:.6}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-theme="cyber"] #ambientBg::after{display:none}
+  html[data-theme="anime"]::after{animation:none;opacity:.6}
+}
 </style>
 </head>
 
@@ -5913,6 +5989,8 @@ const THEMES = [
   { id:"forest",    name:"Forest",       sub:"Calm green",     dark:true,  icon:"🌿", bg:"#0b1a12", card:"#12281c", a:"#4ade80", b:"#a3e635" },
   { id:"rosenight", name:"Rose Night",   sub:"Pink & violet",  dark:true,  icon:"🌹", bg:"#1f0d17", card:"#2d1423", a:"#f472b6", b:"#c084fc" },
   { id:"ember",     name:"Ember",        sub:"Warm dark",      dark:true,  icon:"🔥", bg:"#1c0f14", card:"#2a161d", a:"#ff8a5b", b:"#ffd36b" },
+  { id:"cyber",     name:"Cyber Core",   sub:"Robotic / futuristic", dark:true, icon:"🤖", bg:"#05080f", card:"#0b1320", a:"#00e5ff", b:"#3b82f6" },
+  { id:"anime",     name:"Anime Twilight", sub:"Dreamy sky",   dark:true,  icon:"🌸", bg:"#1a1650", card:"#2a2068", a:"#ff8fc7", b:"#8fb4ff" },
   { id:"light",     name:"Violet Day",   sub:"Default light",  dark:false, icon:"☀️", bg:"#f3f1ff", card:"#ffffff", a:"#6d5df6", b:"#9a6bff" },
   { id:"sky",       name:"Sky",          sub:"Fresh blue",     dark:false, icon:"☁️", bg:"#eef8fd", card:"#ffffff", a:"#0284c7", b:"#0d9488" },
   { id:"mint",      name:"Mint",         sub:"Soft green",     dark:false, icon:"🍃", bg:"#effaf5", card:"#ffffff", a:"#0d9f6e", b:"#0ea5e9" },
@@ -6630,7 +6708,7 @@ function getAudioContext(fromGesture){
 
 let swReg=null;
 // App version — bump this string on every deploy so clients can detect updates.
-const APP_BUILD = "2026-12-02-pomo-2";
+const APP_BUILD = "2026-12-04-fixes-1";
 if("serviceWorker" in navigator){
     // Network-first SW + auto-activate so mobile normal refresh gets the latest HTML.
     navigator.serviceWorker.register("./sw.js?v="+APP_BUILD, {scope:"./", updateViaCache:"none"})
@@ -6695,38 +6773,41 @@ function pomoNotifIconUrl(file){
     try{ return new URL(file, location.href).href; }catch(_e){ return file; }
 }
 
-// System notification bar (works when app is backgrounded). Prefer SW registration.showNotification.
+// System notification bar (works when app is backgrounded). Always goes through the service-worker
+// registration so there is ONE notification per tag, with a stable icon + monochrome badge.
+let __notifChain = Promise.resolve();
 async function showSystemNotification(title, body, opts={}){
     if(!("Notification" in window) || Notification.permission!=="granted") return false;
-    const icon = pomoNotifIconUrl("./icon-192.png");
-    const badgeIcon = pomoNotifIconUrl("./badge-96.png");
+    const silent = opts.silent!==false;
     const options={
         body: body||"",
         tag: opts.tag || "syllabus-pomodoro",
         renotify: opts.renotify===true,
-        silent: opts.silent!==false,
+        silent: silent,
         requireInteraction: !!opts.requireInteraction,
-        icon: icon,
-        badge: badgeIcon,
-        image: undefined,
+        icon: pomoNotifIconUrl("./icon-192.png"),
+        badge: pomoNotifIconUrl("./badge-96.png"),
         data: opts.data || {source:"pomodoro"}
     };
-    try{
-        const reg = swReg || (navigator.serviceWorker ? await navigator.serviceWorker.ready : null);
-        if(reg && typeof reg.showNotification==="function"){
-            await reg.showNotification(title, options);
+    if(!silent) options.vibrate=[220,100,220];
+    // Serialise so a burst of calls can never interleave (that caused flicker / icon flashing).
+    const run = async ()=>{
+        try{
+            const reg = swReg || (navigator.serviceWorker ? await navigator.serviceWorker.ready : null);
+            if(reg && typeof reg.showNotification==="function"){
+                await reg.showNotification(title, options);
+                return true;
+            }
+        }catch(e){}
+        try{
+            const n = new Notification(title, options);
+            if(opts.autoCloseMs){ setTimeout(()=>{ try{n.close();}catch(_e){} }, opts.autoCloseMs); }
             return true;
-        }
-    }catch(e){}
-    try{
-        const n = new Notification(title, options);
-        if(opts.autoCloseMs){
-            setTimeout(()=>{ try{n.close();}catch(_e){} }, opts.autoCloseMs);
-        }
-        return true;
-    }catch(e){
-        return false;
-    }
+        }catch(e){ return false; }
+    };
+    const p = __notifChain.then(run, run);
+    __notifChain = p.catch(()=>{});
+    return p;
 }
 
 function openPomodoroFor(b,c){
@@ -6887,17 +6968,44 @@ function sendSysNotification(title,body){
     showSystemNotification(title, body, { silent:false, renotify:true, requireInteraction:false });
 }
 
-function updateBackgroundPomodoroNotification(force=false){
-    if(!pomo.running || !("Notification" in window) || Notification.permission!=="granted") return;
-    const now = Date.now();
-       // Live countdown: update about once per second (Android may still throttle in deep background).
-    const minGap = 1000;
-    if(!force && (now - lastBgNotificationAt) < minGap) return;
-    lastBgNotificationAt = now;
+let __lastPomoNotifKey = "";
+let __pomoTriggerEnd = 0;
+function fmtClock(ms){
+    try{ return new Date(ms).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}); }
+    catch(_e){ const d=new Date(ms); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+}
+// Where supported (Notification Triggers), ask the OS to show the end-of-phase alert even if the page is frozen.
+// Feature-detected: on browsers without it this does nothing and the page-side end detection is used.
+function schedulePomoEndTrigger(chName){
+    try{
+        if(!pomo.running || !(pomo.end>0) || __pomoTriggerEnd===pomo.end) return;
+        if(!("Notification" in window) || Notification.permission!=="granted") return;
+        if(typeof TimestampTrigger==="undefined" || !("showTrigger" in Notification.prototype)) return;
+        __pomoTriggerEnd = pomo.end;
+        const isFocus = pomo.mode==="focus";
+        (swReg ? Promise.resolve(swReg) : navigator.serviceWorker.ready).then(reg=>reg.showNotification(
+            "Syllabus Tracker | "+(pomo.book||"Focus"),
+            {
+                body: (isFocus ? "Study Session complete" : "Break finished")+(chName ? " · "+chName : ""),
+                tag:"syllabus-pomodoro-done", renotify:true, requireInteraction:true, silent:false,
+                icon: pomoNotifIconUrl("./icon-192.png"), badge: pomoNotifIconUrl("./badge-96.png"),
+                vibrate:[220,100,220], data:{source:"pomodoro"},
+                showTrigger: new TimestampTrigger(pomo.end)
+            }
+        )).catch(()=>{ __pomoTriggerEnd = 0; });
+    }catch(_e){ __pomoTriggerEnd = 0; }
+}
 
-    const remaining = (pomo.end > 0)
-        ? Math.max(0, Math.ceil((pomo.end - now) / 1000))
-        : Math.max(0, Math.round(Number(pomo.remaining) || 0));
+// The live notification is rewritten only when its text would actually change (and at most every 30 s),
+// plus immediately on start / pause / resume / phase change (force=true). It always shows the absolute
+// end time, so even if the browser freezes the page the text never becomes wrong, only less precise.
+function updateBackgroundPomodoroNotification(force=false){
+    if(!pomo.running || !(pomo.end>0) || !("Notification" in window) || Notification.permission!=="granted") return;
+    const now = Date.now();
+    const minGap = 30000;
+    if(!force && (now - lastBgNotificationAt) < minGap) return;
+
+    const remaining = Math.max(0, Math.ceil((pomo.end - now) / 1000));
     const m = Math.floor(remaining / 60), s = remaining % 60;
     const timeStr = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
     const bookTitle = pomo.book || "Focus";
@@ -6907,44 +7015,35 @@ function updateBackgroundPomodoroNotification(force=false){
     const sess = Math.max(1, Number(pomo.session) || 1);
     const phaseLabel = pomo.mode === "focus" ? "Study Session" : "Break Time";
 
-    // Syllabus Tracker | Physics | Session 2 of 4
     const title = "Syllabus Tracker | " + bookTitle + " | Session " + sess + " of " + cycles;
-    // Study Session · Time Remaining: 24:35 · Chapter
-    const bodyBase = phaseLabel + " · Time Remaining: " + timeStr
-        + (chName ? " · " + chName : "");
+    const body = phaseLabel + " · " + timeStr + " left · ends " + fmtClock(pomo.end) + (chName ? " · " + chName : "");
+    const key = title + "|" + body;
+    // Identical text (e.g. force call right after another) is not rewritten at all.
+    if(key === __lastPomoNotifKey && (now - lastBgNotificationAt) < 1500) return;
+    __lastPomoNotifKey = key;
+    lastBgNotificationAt = now;
 
-    showSystemNotification(title, bodyBase, {
-        silent: true,
-        renotify: false,
-        requireInteraction: true,
-        tag: "syllabus-pomodoro"
-    });
-
-    notifySW("POMODORO_SYNC", {
-        end: pomo.end || (now + remaining * 1000),
-        mode: pomo.mode,
-        book: bookTitle,
-        chapterName: chName,
-        session: sess,
-        cycles: cycles,
-        remaining: remaining,
-        title: title,
-        bodyBase: bodyBase
-    });
+    showSystemNotification(title, body, { silent: true, renotify: false, requireInteraction: false, tag: "syllabus-pomodoro" });
+    schedulePomoEndTrigger(chName);
 }
 
-function clearBackgroundPomodoroNotification(){
-    notifySW("POMODORO_STOP");
+function clearBackgroundPomodoroNotification(keepDone){
+    __lastPomoNotifKey = "";
+    lastBgNotificationAt = 0;
+    // keepDone=true is used when a phase just finished: the "done" alert is about to be shown and must survive.
+    if(!keepDone){ __pomoTriggerEnd = 0; notifySW("POMODORO_STOP"); }
     try{
         const close = async () => {
             const reg = swReg || (navigator.serviceWorker && await navigator.serviceWorker.ready);
             if(!reg || !reg.getNotifications) return;
-            const list = await reg.getNotifications({ tag: "syllabus-pomodoro" });
-            list.forEach(n => { try { n.close(); } catch(_e){} });
-            const list2 = await reg.getNotifications({ tag: "syllabus-pomodoro-done" });
-            list2.forEach(n => { try { n.close(); } catch(_e){} });
+            for(const tag of (keepDone ? ["syllabus-pomodoro"] : ["syllabus-pomodoro","syllabus-pomodoro-done"])){
+                let list = [];
+                try{ list = await reg.getNotifications({ tag, includeTriggered:true }); }
+                catch(_e){ list = await reg.getNotifications({ tag }); }
+                list.forEach(n => { try { n.close(); } catch(_e){} });
+            }
         };
-        close();
+        close().catch(()=>{});
     }catch(_e){}
 }
 
@@ -7596,8 +7695,8 @@ function pomoTick(){
     }
 
        updatePomoDisplay();
-    // Live notification bar (~1s). Cheap: only rewrites system notification, not the whole UI.
-    if(pomo.running && Notification.permission === "granted"){
+    // Live notification: throttled + de-duplicated inside the function (never rewritten every second).
+    if(pomo.running){
         updateBackgroundPomodoroNotification(false);
     }
     // Avoid rewriting the whole dashboard 2x/sec (battery + jank on mobile).
@@ -7617,7 +7716,7 @@ function pomoTick(){
         pomo.running=false;
         // Credit any residual focus seconds up to end once more is already handled above.
         flushStudySeconds(true);
-        clearBackgroundPomodoroNotification();
+        clearBackgroundPomodoroNotification(true);
         handlePomoFinish();
     }
 }
@@ -7636,7 +7735,14 @@ function pomoTick(){
     try{
         const src = "let t=null;onmessage=function(e){if(e.data==='start'&&!t){t=setInterval(function(){postMessage(1)},1000)}};";
         const w = new Worker(URL.createObjectURL(new Blob([src], {type: "text/javascript"})));
-        w.onmessage = refreshTabTitle;
+        w.onmessage = function(){
+            refreshTabTitle();
+            // Dedicated workers are not throttled like page timers: use this existing 1 s tick to notice the
+            // end of a phase promptly while the page is hidden (no extra timer is created).
+            try{
+                if(pomo.running && pomo.end > 0 && Date.now() >= pomo.end && document.visibilityState === "hidden") pomoTick();
+            }catch(_e){}
+        };
         w.postMessage("start");
     }catch(e){
         setInterval(refreshTabTitle, 1000);
@@ -7653,7 +7759,7 @@ function handlePomoFinish(){
 
     clearInterval(pomo.timer);
     pomo.timer = null;
-    clearBackgroundPomodoroNotification();
+    clearBackgroundPomodoroNotification(true);
 
     const bSelect = document.getElementById("pomoBookSelect");
     const cSelect = document.getElementById("pomoChapterSelect");
@@ -9422,155 +9528,124 @@ function checkAchievements(){
   saveAchievements();
 }
 
-/* ---- Floating Pomodoro: drag only left / right edges ---- */
+/* ---- Floating Pomodoro: free drag (mouse + touch), clamped to the screen, position remembered ----
+   Root cause of the old "cannot move" bug: on phones a CSS rule `bottom: ... !important` beat the inline
+   `bottom` the script wrote, and a MutationObserver re-applied the saved position while dragging.
+   Fix: inline styles are written with !important priority, and nothing re-positions during a drag.
+   Storage key "syllabusPomoFloatPos" is unchanged (old {side,bottom} values are still read). */
 (function initPomoFloatingDrag(){
-  const EDGE = 16;
+  const EDGE = 8, THRESH = 6, KEY_POS = "syllabusPomoFloatPos";
   let drag = null;
 
   function el(){ return document.getElementById("pomoFloatingTimer"); }
+  function setStyle(f, k, v){ f.style.setProperty(k, v, "important"); }
+  function vw(){ return document.documentElement.clientWidth || window.innerWidth; }
+  function vh(){ return window.innerHeight; }
 
   function loadPos(){
     try{
-      const raw = localStorage.getItem("syllabusPomoFloatPos");
-      if(!raw) return null;
-      const p = JSON.parse(raw);
-      if(p && (p.side==="left"||p.side==="right") && Number.isFinite(Number(p.bottom))) return { side:p.side, bottom:Number(p.bottom) };
+      const p = JSON.parse(localStorage.getItem(KEY_POS) || "null");
+      if(!p) return null;
+      if(Number.isFinite(Number(p.fx)) && Number.isFinite(Number(p.fy))) return { fx:Math.min(1,Math.max(0,Number(p.fx))), fy:Math.min(1,Math.max(0,Number(p.fy))), side:p.side, bottom:p.bottom };
+      // legacy format {side, bottom}
+      if((p.side==="left"||p.side==="right") && Number.isFinite(Number(p.bottom))) return { legacy:true, side:p.side, bottom:Number(p.bottom) };
     }catch(_e){}
     return null;
   }
-  function savePos(side, bottom){
-    try{ localStorage.setItem("syllabusPomoFloatPos", JSON.stringify({ side, bottom })); }catch(_e){}
+  function savePos(fx, fy, side, bottom){
+    try{ localStorage.setItem(KEY_POS, JSON.stringify({ fx, fy, side, bottom })); }catch(_e){}
   }
-  function applyPos(side, bottom){
-    const f = el(); if(!f) return;
-    const h = f.offsetHeight || 44;
-    const maxBottom = Math.max(EDGE, window.innerHeight - h - EDGE);
-    bottom = Math.min(maxBottom, Math.max(EDGE, bottom));
-    f.style.top = "auto";
-    f.style.bottom = bottom + "px";
-    if(side === "left"){
-      f.style.left = EDGE + "px";
-      f.style.right = "auto";
+  function range(f){
+    return { w: Math.max(0, vw() - f.offsetWidth - EDGE*2), h: Math.max(0, vh() - f.offsetHeight - EDGE*2) };
+  }
+  function place(f, left, top){
+    const r = range(f);
+    left = Math.min(EDGE + r.w, Math.max(EDGE, left));
+    top  = Math.min(EDGE + r.h, Math.max(EDGE, top));
+    setStyle(f, "left", left + "px");
+    setStyle(f, "top", top + "px");
+    setStyle(f, "right", "auto");
+    setStyle(f, "bottom", "auto");
+    return { left, top, r };
+  }
+  function applySaved(){
+    const f = el(); if(!f || drag || !f.classList.contains("show")) return;
+    const p = loadPos(); if(!p) return;
+    const r = range(f);
+    if(p.legacy){
+      place(f, p.side === "left" ? EDGE : EDGE + r.w, vh() - f.offsetHeight - p.bottom);
     } else {
-      f.style.right = EDGE + "px";
-      f.style.left = "auto";
+      place(f, EDGE + p.fx * r.w, EDGE + p.fy * r.h);
     }
-    savePos(side, bottom);
   }
-  function restore(){
-    const p = loadPos();
-    if(p) applyPos(p.side, p.bottom);
-  }
-  function sideFromX(clientX, width){
-    return clientX < width / 2 ? "left" : "right";
+  function commit(f){
+    const rect = f.getBoundingClientRect();
+    const r = range(f);
+    const fx = r.w ? (rect.left - EDGE) / r.w : 1;
+    const fy = r.h ? (rect.top - EDGE) / r.h : 1;
+    savePos(Math.min(1,Math.max(0,fx)), Math.min(1,Math.max(0,fy)), (rect.left + rect.width/2) < vw()/2 ? "left" : "right", Math.max(0, vh() - rect.bottom));
   }
 
   document.addEventListener("pointerdown", (e)=>{
     const f = el();
-    if(!f || !f.classList.contains("show")) return;
+    if(!f || !f.classList.contains("show") || drag) return;
     if(e.target !== f && !f.contains(e.target)) return;
-    if(e.button != null && e.button !== 0) return;
+    if(e.pointerType === "mouse" && e.button !== 0) return;
     const rect = f.getBoundingClientRect();
-    drag = {
-      id: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      origLeft: rect.left,
-      origTop: rect.top,
-      width: rect.width,
-      height: rect.height,
-      moved: false
-    };
+    drag = { id:e.pointerId, sx:e.clientX, sy:e.clientY, ol:rect.left, ot:rect.top, moved:false };
     try{ f.setPointerCapture(e.pointerId); }catch(_e){}
-    f.classList.add("dragging");
-    e.preventDefault();
-  }, { passive: false });
+  });
 
   document.addEventListener("pointermove", (e)=>{
     if(!drag || e.pointerId !== drag.id) return;
     const f = el(); if(!f) return;
-    const dx = e.clientX - drag.startX;
-    const dy = e.clientY - drag.startY;
-    if(Math.abs(dx) > 4 || Math.abs(dy) > 4) drag.moved = true;
-    if(!drag.moved) return;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    let left = drag.origLeft + dx;
-    let top = drag.origTop + dy;
-    top = Math.min(h - drag.height - EDGE, Math.max(EDGE, top));
-    const side = sideFromX(left + drag.width / 2, w);
-    f.style.top = top + "px";
-    f.style.bottom = "auto";
-    if(side === "left"){
-      f.style.left = EDGE + "px";
-      f.style.right = "auto";
-    } else {
-      f.style.right = EDGE + "px";
-      f.style.left = "auto";
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if(!drag.moved){
+      if(Math.abs(dx) < THRESH && Math.abs(dy) < THRESH) return;
+      drag.moved = true;
+      f.classList.add("dragging");
     }
+    place(f, drag.ol + dx, drag.ot + dy);
     e.preventDefault();
-  }, { passive: false });
+  }, { passive:false });
 
-  function endDrag(e){
+  function finish(e, cancelled){
     if(!drag) return;
     if(e && e.pointerId != null && e.pointerId !== drag.id) return;
     const f = el();
-    const wasMoved = !!drag.moved;
-    const pid = drag.id;
+    const d = drag; drag = null;
     if(f){
+      try{ f.releasePointerCapture(d.id); }catch(_e){}
       f.classList.remove("dragging");
-      try{ f.releasePointerCapture(pid); }catch(_e){}
-      if(wasMoved){
-        const rect = f.getBoundingClientRect();
-        const side = sideFromX(rect.left + rect.width / 2, window.innerWidth);
-        const bottom = window.innerHeight - rect.bottom;
-        applyPos(side, bottom);
-      }
+      if(d.moved) commit(f);
     }
-    const open = !wasMoved;
-    drag = null;
-    if(open) openPomodoro();
+    // A plain tap/click (no movement) keeps its original behaviour: open the Pomodoro.
+    if(!d.moved && !cancelled) openPomodoro();
   }
-  function forceEndDrag(){
-    if(!drag) return;
-    const f = el();
-    if(f){
-      f.classList.remove("dragging");
-      try{ f.releasePointerCapture(drag.id); }catch(_e){}
-      if(drag.moved){
-        try{
-          const rect = f.getBoundingClientRect();
-          const side = sideFromX(rect.left + rect.width / 2, window.innerWidth);
-          const bottom = window.innerHeight - rect.bottom;
-          applyPos(side, bottom);
-        }catch(_e){}
-      }
-    }
-    drag = null;
-  }
-  document.addEventListener("pointerup", endDrag);
-  document.addEventListener("pointercancel", endDrag);
-  // Safari / iOS: pointer can be lost on blur or tab switch without pointerup.
-  window.addEventListener("blur", forceEndDrag);
-  window.addEventListener("pointerup", forceEndDrag);
-  document.addEventListener("lostpointercapture", forceEndDrag);
+  document.addEventListener("pointerup", (e)=>finish(e,false));
+  document.addEventListener("pointercancel", (e)=>finish(e,true));
+  window.addEventListener("blur", ()=>finish(null,true));
 
-  window.addEventListener("resize", ()=>{
-    const p = loadPos();
-    if(p) applyPos(p.side, p.bottom);
+  // Keyboard access: Enter / Space opens the timer.
+  document.addEventListener("keydown", (e)=>{
+    const f = el();
+    if(f && e.target === f && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); openPomodoro(); }
   });
 
-  if(document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", restore);
-  } else restore();
-  const obs = new MutationObserver(()=>{
-    const f = el();
-    if(f && f.classList.contains("show")) restore();
-  });
-  document.addEventListener("DOMContentLoaded", ()=>{
-    const f = el();
-    if(f) obs.observe(f, { attributes:true, attributeFilter:["class"] });
-  });
+  // Keep it on screen after resize / rotation, without touching the saved position.
+  let rz = 0;
+  function reclamp(){ cancelAnimationFrame(rz); rz = requestAnimationFrame(applySaved); }
+  window.addEventListener("resize", reclamp);
+  window.addEventListener("orientationchange", reclamp);
+
+  function boot(){
+    const f = el(); if(!f) return;
+    f.setAttribute("tabindex","0");
+    // Class changes (show / running / paused) can change its size: re-clamp, but never while dragging.
+    new MutationObserver(()=>{ if(!drag) reclamp(); }).observe(f, { attributes:true, attributeFilter:["class"] });
+    applySaved();
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
 
 /* Delegated clicks for notes / revision / reports */
@@ -14113,30 +14188,83 @@ function saveForm(){
   if(!/^\d{2}:\d{2}$/.test(time||"")){err.textContent="সঠিক সময় দাও।";return;}
   if(!every&&!days.length){err.textContent="অন্তত একটি দিন বাছো, অথবা \"প্রতিদিন\" দাও।";return;}
   if(every)days=[];
-  if(editing){list.forEach(function(r){if(r.id===editing){r.title=title;r.message=msg;r.time=time;r.days=days;r.lastFired="";}});}
-  else list.push({id:uid(),title:title,message:msg,time:time,days:days,enabled:true,lastFired:""});
-  if(save()){notify("Reminder save হয়েছে।");renderList();}
+  if(editing){list.forEach(function(r){if(r.id===editing){r.title=title;r.message=msg;r.time=time;r.days=days;markPast(r);}});}
+  else{var nr={id:uid(),title:title,message:msg,time:time,days:days,enabled:true,lastFired:""};markPast(nr);list.push(nr);}
+  if(save()){notify("Reminder save হয়েছে।");ensurePermission().then(renderList);renderList();mirror();}
 }
-function fire(r){
+/* Mirror the list for the service worker (best-effort background check; see sw.js). */
+function mirror(){
+  try{
+    if(!("caches" in window)||!navigator.serviceWorker)return;
+    var url=new URL("reminders-mirror.json",(location.href.split("#")[0].split("?")[0].replace(/[^\/]*$/,""))).href;
+    caches.open("syllabus-reminders-v1").then(function(c){
+      return c.match(url).then(function(old){return old?old.json().catch(function(){return{};}):{};}).then(function(o){
+        var fired=(o&&o.fired)||{}, today=dayKey();
+        Object.keys(fired).forEach(function(k){if(fired[k]!==today)delete fired[k];});
+        list.forEach(function(r){if(r.lastFired===today)fired[r.id]=today;});
+        return c.put(url,new Response(JSON.stringify({list:list,fired:fired}),{headers:{"Content-Type":"application/json"}}));
+      });
+    }).catch(function(){});
+    if(navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(reg){
+      if(reg.periodicSync&&list.some(function(r){return r.enabled;})){
+        reg.periodicSync.register("syllabus-reminders",{minInterval:15*60*1000}).catch(function(){});
+      }
+    }).catch(function(){});}
+  }catch(e){}
+}
+function markPast(r){
+  /* A reminder (re)enabled/saved after its time today must wait for the next occurrence, not fire instantly. */
+  var n=new Date(), p=(r.time||"00:00").split(":");
+  r.lastFired=((n.getHours()*60+n.getMinutes())>(+p[0])*60+(+p[1]))?dayKey(n):"";
+}
+function ensurePermission(){
+  /* Must be called from a click (user gesture). Asks once when a reminder is enabled/saved. */
+  try{if("Notification" in window&&Notification.permission==="default"){return Notification.requestPermission().catch(function(){});}}catch(e){}
+  return Promise.resolve();
+}
+function fire(r,today){
   var title="⏰ "+r.title, body=r.message||"পড়ার সময় হয়েছে!";
   notify(title+" — "+body);
   if(permState()!=="granted")return;
+  var opts={body:body,tag:"rm-"+r.id+"-"+(today||dayKey()),renotify:false,vibrate:[200,100,200],
+    icon:new URL("./icon-192.png",location.href).href,badge:new URL("./badge-96.png",location.href).href,data:{source:"reminder"}};
+  function fallback(){try{new Notification(title,{body:body,tag:opts.tag,icon:opts.icon});}catch(e){}}
   try{
     if(navigator.serviceWorker&&navigator.serviceWorker.ready){
-      navigator.serviceWorker.ready.then(function(reg){return reg.showNotification(title,{body:body,tag:"rm-"+r.id,icon:"./icon-192.png?v=2"});}).catch(function(){try{new Notification(title,{body:body});}catch(e){}});
-    }else{new Notification(title,{body:body});}
-  }catch(e){}
+      navigator.serviceWorker.ready.then(function(reg){return reg.showNotification(title,opts);}).catch(fallback);
+    }else fallback();
+  }catch(e){fallback();}
 }
-function check(){
-  var now=new Date(), nowMin=now.getHours()*60+now.getMinutes(), today=dayKey(now), changed=false;
+function runCheck(){
+  /* Re-read storage every time: other tabs / cloud restore may have changed or already fired reminders. */
+  load();
+  var now=new Date(), nowMin=now.getHours()*60+now.getMinutes(), today=dayKey(now), due=[];
   list.forEach(function(r){
     if(!r.enabled||r.lastFired===today)return;
     if(r.days&&r.days.length&&r.days.indexOf(now.getDay())<0)return;
     var p=r.time.split(":"), t=(+p[0])*60+(+p[1]), late=nowMin-t;
-    /* fire within 10 minutes after the time: covers browser timer throttling, never fires old missed ones */
-    if(late>=0&&late<=10){r.lastFired=today;changed=true;fire(r);}
+    /* 30-minute catch-up window: covers a throttled/frozen background tab waking late, but never replays old days. */
+    if(late>=0&&late<=30)due.push(r);
   });
-  if(changed)save();
+  if(due.length){
+    due.forEach(function(r){r.lastFired=today;});   /* mark BEFORE firing => no duplicate */
+    save();
+    due.forEach(function(r){fire(r,today);});
+  }
+  mirror();
+}
+function check(){
+  /* Web Locks make the check atomic across tabs, so two open tabs cannot both fire the same reminder. */
+  try{
+    if(navigator.locks&&navigator.locks.request){navigator.locks.request("syllabus-reminder-check",runCheck).catch(function(){runCheck();});return;}
+  }catch(e){}
+  runCheck();
+}
+/* One self-correcting timer aimed at the next minute boundary (instead of a fixed 20 s poll). */
+function schedule(){
+  if(tickTimer)clearTimeout(tickTimer);
+  var ms=60000-(Date.now()%60000)+300;
+  tickTimer=setTimeout(function(){tickTimer=null;check();schedule();},ms);
 }
 function open(){load();renderList();$("rmDlg").classList.add("show");}
 function close(){$("rmDlg").classList.remove("show");editing=null;}
@@ -14152,9 +14280,9 @@ function onClick(e){
   else if(a==="cancel")renderList();
   else if(a==="save")saveForm();
   else if(a==="edit"){var r=list.filter(function(x){return x.id===id;})[0]; if(r)renderForm(r);}
-  else if(a==="toggle"){list.forEach(function(x){if(x.id===id){x.enabled=!x.enabled;x.lastFired="";}}); if(save())renderList();}
+  else if(a==="toggle"){list.forEach(function(x){if(x.id===id){x.enabled=!x.enabled;markPast(x);if(x.enabled)ensurePermission().then(renderList);}}); if(save()){renderList();mirror();}}
   else if(a==="del"){appConfirm("এই reminder মুছে ফেলবে?","মুছে ফেলো").then(function(ok){if(ok){list=list.filter(function(x){return x.id!==id;}); if(save())renderList();}});}
-  else if(a==="test"){fire({id:"test",title:"Test reminder",message:"Notification ঠিকমতো কাজ করছে।"});}
+  else if(a==="test"){ensurePermission().then(function(){fire({id:"test",title:"Test reminder",message:"Notification ঠিকমতো কাজ করছে।"},"t"+Date.now());});}
 }
 function init(){
   load();
@@ -14164,8 +14292,13 @@ function init(){
   var hb=$("rmHeroBtn");
   if(hb&&!hb.getAttribute("data-bound")){hb.setAttribute("data-bound","1");hb.addEventListener("click",open);}
   refreshBadge();
-  if(!tickTimer){tickTimer=setInterval(check,20000);}
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)check();});
+  schedule();
+  /* Wake-up paths: tab visible again, window focus, page restored from bfcache, network back, other tab edited the list. */
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){check();schedule();}});
+  window.addEventListener("focus",check);
+  window.addEventListener("pageshow",function(){check();schedule();});
+  window.addEventListener("online",check);
+  window.addEventListener("storage",function(e){if(e.key===KEY){load();refreshBadge();if(dlg.classList.contains("show")&&!editing)renderList();}});
   check();
 }
 window.openStudyReminders=open;
@@ -14404,6 +14537,6 @@ if(root.classList.contains("app-locked")){mode="pin";alUI();setTimeout(function(
 render();arm();
 })();
 </script>
-<script src="./app-shell.js?v=2026-12-02-i18n-1"></script>
+<script src="./app-shell.js?v=2026-12-04-fixes-1"></script>
 </body>
 </html>
