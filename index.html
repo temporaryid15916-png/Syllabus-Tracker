@@ -4986,7 +4986,7 @@ html.auth-gate #authGate{display:flex}
 @media (max-height:520px){.al-box{gap:8px}.al-box .al-i{font-size:30px}}
 #appLockOverlay{overflow-y:auto}
 </style>
-<link rel="stylesheet" href="./app-shell.css?v=2026-12-04-fixes-1">
+<link rel="stylesheet" href="./app-shell.css?v=2026-12-09-v2">
 <style id="responsiveFixV1">
 /* ===== RESPONSIVE FIX v1: no cut-off text, dialogs above the bottom nav, safe wrapping (loaded last) ===== */
 /* 1) Never truncate important text: let it wrap instead of "…" */
@@ -5108,6 +5108,9 @@ html[data-theme="anime"] :is(input,select,textarea):focus{outline:none;border-co
   html[data-theme="anime"]::after{animation:none;opacity:.6}
 }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&family=Outfit:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./visual2.css?v=2026-12-09-v2">
+<link rel="stylesheet" href="./scheduler.css?v=2026-12-09-v2">
 </head>
 
 
@@ -5138,6 +5141,7 @@ html[data-theme="anime"] :is(input,select,textarea):focus{outline:none;border-co
     <button class="tab" data-tab="notes" onclick="goToSection('notes')" role="tab"><span class="tab-ico" aria-hidden="true">📝</span><span class="tab-lbl">Notes</span></button>
     <button class="tab" data-tab="revision" onclick="goToSection('revision')" role="tab"><span class="tab-ico" aria-hidden="true">🔄</span><span class="tab-lbl">Revision</span></button>
     <button class="tab" data-tab="reports" onclick="goToSection('reports')" role="tab"><span class="tab-ico" aria-hidden="true">📈</span><span class="tab-lbl">Reports</span></button>
+    <button class="tab" data-tab="scheduler" onclick="goToSection('scheduler')" role="tab"><span class="tab-ico" aria-hidden="true">🗓️</span><span class="tab-lbl">Scheduler</span></button>
     <button class="tab" data-tab="community" onclick="goToSection('community')" role="tab"><span class="tab-ico" aria-hidden="true">👥</span><span class="tab-lbl">Community</span></button>
     <button class="tab" data-tab="settings" onclick="goToSection('settings')" role="tab"><span class="tab-ico" aria-hidden="true">⚙️</span><span class="tab-lbl">Settings</span></button>
   </nav>
@@ -6708,7 +6712,7 @@ function getAudioContext(fromGesture){
 
 let swReg=null;
 // App version — bump this string on every deploy so clients can detect updates.
-const APP_BUILD = "2026-12-04-fixes-1";
+const APP_BUILD = "2026-12-09-v2";
 if("serviceWorker" in navigator){
     // Network-first SW + auto-activate so mobile normal refresh gets the latest HTML.
     navigator.serviceWorker.register("./sw.js?v="+APP_BUILD, {scope:"./", updateViaCache:"none"})
@@ -14537,6 +14541,10 @@ if(root.classList.contains("app-locked")){mode="pin";alUI();setTimeout(function(
 render();arm();
 })();
 </script>
-<script src="./app-shell.js?v=2026-12-04-fixes-1"></script>
+<script src="./app-shell.js?v=2026-12-09-v2"></script>
+<script src="./visual2.js?v=2026-12-09-v2"></script>
+<script src="./scheduler-config.js?v=2026-12-09-v2"></script>
+<script src="./scheduler-core.js?v=2026-12-09-v2"></script>
+<script src="./scheduler-ui.js?v=2026-12-09-v2"></script>
 </body>
 </html>

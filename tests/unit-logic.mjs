@@ -1,0 +1,21 @@
+// Node unit tests for server-side pure logic (backoff, idempotent payloads, decisions, timezone).
+import { backoffMs, nextState, buildPayload, decide, safeEqual, dhakaTime, MAX_ATTEMPTS } from '../supabase/functions/_shared/logic.js';
+let pass = 0, fail = 0; const ok = (n, c) => { c ? pass++ : (fail++, console.log('FAIL', n)); if (c) console.log('ok  ', n); };
+ok('backoff doubles', backoffMs(1) === 30000 && backoffMs(2) === 60000 && backoffMs(4) === 240000);
+ok('dead after max attempts', nextState(MAX_ATTEMPTS).status === 'dead' && nextState(2).status === 'pending');
+const s = { id: 'abc', book: 'Physics 1st Paper', chapter_name: 'ভৌত জগৎ ও পরিমাপ', duration_min: 90, start_at: '2026-12-10T02:00:00Z', end_at: '2026-12-10T03:30:00Z', status: 'scheduled' };
+ok('dhaka time 02:00Z = 08:00', dhakaTime(s.start_at) === '08:00');
+const p = buildPayload('start', s, 'en');
+ok('start title', p.title === 'Time to study Physics! 📚');
+ok('start body has chapter+time+duration', p.body.includes('ভৌত জগৎ ও পরিমাপ') && p.body.includes('08:00') && p.body.includes('90 min'));
+ok('deep link has sid', p.url.includes('sid=abc') && p.sid === 'abc');
+ok('bn payload', buildPayload('start', s, 'bn').title.includes('পড়ার সময়'));
+const t0 = Date.parse(s.start_at);
+ok('start sends on time', decide('start', s, t0) === 'send');
+ok('start dropped when >20min stale', decide('start', s, t0 + 21 * 60000) === 'cancel');
+ok('completed session cancels reminders', decide('upcoming', { ...s, status: 'completed' }, t0 - 600000) === 'cancel');
+ok('deleted session cancels', decide('start', null, t0) === 'cancel');
+ok('missed job marks missed', decide('missed', s, Date.parse(s.end_at) + 1) === 'markMissed');
+ok('missed job cancelled if completed', decide('missed', { ...s, status: 'completed' }, t0 + 9e6) === 'cancel');
+ok('safeEqual', safeEqual('x1', 'x1') && !safeEqual('x1', 'x2') && !safeEqual('', ''));
+console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

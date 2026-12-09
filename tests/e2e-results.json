@@ -1,0 +1,434 @@
+[
+ [
+  "app loads, no page errors",
+  true,
+  []
+ ],
+ [
+  "scheduler panel + core present",
+  true,
+  ""
+ ],
+ [
+  "protected progress engine intact",
+  true,
+  ""
+ ],
+ [
+  "panel opens: syllabus",
+  true,
+  ""
+ ],
+ [
+  "panel opens: exams",
+  true,
+  ""
+ ],
+ [
+  "panel opens: todo",
+  true,
+  ""
+ ],
+ [
+  "panel opens: history",
+  true,
+  ""
+ ],
+ [
+  "panel opens: insights",
+  true,
+  ""
+ ],
+ [
+  "panel opens: notes",
+  true,
+  ""
+ ],
+ [
+  "panel opens: revision",
+  true,
+  ""
+ ],
+ [
+  "panel opens: reports",
+  true,
+  ""
+ ],
+ [
+  "panel opens: settings",
+  true,
+  ""
+ ],
+ [
+  "panel opens: community",
+  true,
+  ""
+ ],
+ [
+  "panel opens: scheduler",
+  true,
+  ""
+ ],
+ [
+  "language switches to bn & persists",
+  true,
+  ""
+ ],
+ [
+  "chapter status updates",
+  true,
+  "in-progress"
+ ],
+ [
+  "progress animation A-P preserved",
+  true,
+  ""
+ ],
+ [
+  "all 16 themes define v2 tokens, no horizontal overflow",
+  true,
+  16
+ ],
+ [
+  "cyber font stack Orbitron+Exo2+Bengali",
+  true,
+  ""
+ ],
+ [
+  "anime font stack Quicksand+Bengali",
+  true,
+  ""
+ ],
+ [
+  "motion off persists & applies",
+  true,
+  ""
+ ],
+ [
+  "motion dynamic applies",
+  true,
+  ""
+ ],
+ [
+  "intensity card mounted in Settings",
+  true,
+  ""
+ ],
+ [
+  "progress anim key untouched by motion",
+  true,
+  ""
+ ],
+ [
+  "Dhaka tz math: 08:00 Dhaka = 02:00Z",
+  true,
+  ""
+ ],
+ [
+  "Dhaka date helper stable",
+  true,
+  ""
+ ],
+ [
+  "single-day routine -> 1 session",
+  true,
+  ""
+ ],
+ [
+  "range routine -> per-day different sessions (2+... = 4 more)",
+  true,
+  5
+ ],
+ [
+  "recurring generates 61 days daily & refresh creates no duplicates",
+  true,
+  [
+   66,
+   66
+  ]
+ ],
+ [
+  "occurrence keys unique",
+  true,
+  ""
+ ],
+ [
+  "weekday selection (Fridays only)",
+  true,
+  ""
+ ],
+ [
+  "routine delete removes future sessions",
+  true,
+  ""
+ ],
+ [
+  "pause removes future open sessions",
+  true,
+  ""
+ ],
+ [
+  "resume regenerates without dupes",
+  true,
+  ""
+ ],
+ [
+  "conflict detected on overlap",
+  true,
+  ""
+ ],
+ [
+  "no conflict when free",
+  true,
+  ""
+ ],
+ [
+  "free-slot finder returns time",
+  true,
+  ""
+ ],
+ [
+  "edit this occurrence only",
+  true,
+  ""
+ ],
+ [
+  "edit this+future splits routine, past kept",
+  true,
+  ""
+ ],
+ [
+  "no duplicates after split refresh",
+  true,
+  ""
+ ],
+ [
+  "completed session never silently overwritten",
+  true,
+  ""
+ ],
+ [
+  "past pending session reconciles to missed",
+  true,
+  ""
+ ],
+ [
+  "recovery reschedule keeps history (orig rescheduled + new linked)",
+  true,
+  ""
+ ],
+ [
+  "rescheduled session is not auto-generated again",
+  true,
+  ""
+ ],
+ [
+  "chapter names come from app BOOKS",
+  true,
+  ""
+ ],
+ [
+  "outbox holds unsynced changes (not claimed saved)",
+  true,
+  ""
+ ],
+ [
+  "scheduler tab renders: today",
+  true,
+  ""
+ ],
+ [
+  "scheduler tab renders: calendar",
+  true,
+  ""
+ ],
+ [
+  "scheduler tab renders: routines",
+  true,
+  ""
+ ],
+ [
+  "scheduler tab renders: missed",
+  true,
+  ""
+ ],
+ [
+  "scheduler tab renders: stats",
+  true,
+  ""
+ ],
+ [
+  "Today shows seeded session card",
+  true,
+  ""
+ ],
+ [
+  "builder modal opens",
+  true,
+  ""
+ ],
+ [
+  "chapter select populated from real data",
+  true,
+  ""
+ ],
+ [
+  "builder warns about overlap before saving (conflict detection in UI)",
+  true,
+  ""
+ ],
+ [
+  "builder saves routine via UI",
+  true,
+  ""
+ ],
+ [
+  "startSession ok + Pomodoro overlay opened",
+  true,
+  ""
+ ],
+ [
+  "Pomodoro subject+chapter preselected",
+  true,
+  ""
+ ],
+ [
+  "planned duration NOT converted to actual",
+  true,
+  ""
+ ],
+ [
+  "goal bar mounted in Pomodoro",
+  true,
+  ""
+ ],
+ [
+  "actual time measured from real focus (~3s)",
+  true,
+  3
+ ],
+ [
+  "banking twice does not double count",
+  true,
+  [
+   3,
+   3
+  ]
+ ],
+ [
+  "existing Pomodoro history recorded once & untouched by scheduler",
+  true,
+  [
+   3,
+   3
+  ]
+ ],
+ [
+  "timer end did not auto-complete session",
+  true,
+  ""
+ ],
+ [
+  "stop & save returns session to scheduled/missed w/ actual",
+  true,
+  ""
+ ],
+ [
+  "stats show planned/actual",
+  true,
+  ""
+ ],
+ [
+  "home Today's Routine card present",
+  true,
+  ""
+ ],
+ [
+  "More sheet lists Study Scheduler",
+  true,
+  ""
+ ],
+ [
+  "service worker registered",
+  true,
+  ""
+ ],
+ [
+  "new assets precached",
+  true,
+  []
+ ],
+ [
+  "no page errors during whole run",
+  true,
+  []
+ ],
+ [
+  "desktop: all 16 themes render scheduler without horizontal overflow",
+  true,
+  []
+ ],
+ [
+  "mobile 390px: no horizontal overflow",
+  true,
+  []
+ ],
+ [
+  "small 320px: no horizontal overflow",
+  true,
+  []
+ ],
+ [
+  "Bangla on mobile: no overflow",
+  true,
+  [
+   [
+    "cyber",
+    0
+   ],
+   [
+    "anime",
+    0
+   ],
+   [
+    "dark",
+    0
+   ]
+  ]
+ ],
+ [
+  "reduced-motion: ambient layer absent",
+  true,
+  ""
+ ],
+ [
+  "no page errors in visual runs",
+  true,
+  []
+ ],
+ [
+  "prefers-reduced-motion forces effective motion off",
+  true,
+  ""
+ ],
+ [
+  "anime ambient particles exist at Dynamic & few DOM nodes",
+  true,
+  ""
+ ],
+ [
+  "Off removes particles",
+  true,
+  ""
+ ],
+ [
+  "intensity persists after reload",
+  true,
+  ""
+ ],
+ [
+  "low-end device: Dynamic capped to Subtle and no particles",
+  true,
+  ""
+ ]
+]

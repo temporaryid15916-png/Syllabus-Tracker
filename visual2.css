@@ -1,0 +1,147 @@
+/* Visual Experience 2.0 — theme redesign layer. Loaded AFTER all existing styles.
+   Only adds/overrides visual tokens; never touches #overallPix or the progress animation engine. IDs of themes unchanged. */
+html{--v2-d:.38s;--v2-st:.04s;--v2-panel:v2Up;--v2-modal:v2Pop}
+/* ---------- shared structure driven by tokens ---------- */
+html[data-theme]{background:var(--bg);--cx-line:var(--border);--cx-card:var(--v2-card-bg);--cx-deep:var(--soft);--cx-chip:color-mix(in srgb,var(--soft) 85%,transparent);--cx-input:color-mix(in srgb,var(--soft) 70%,var(--card))}
+html[data-theme] body{background:transparent;font-family:var(--v2-ui);line-height:1.5}
+html[data-theme]::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--v2-bg)}
+html[data-theme]:not([data-theme=anime])::after{content:none}
+html[data-theme] :is(button,input,select,textarea){font-family:inherit}
+html[data-theme] :is(.brand h1,.dash-hello,.dash-stat-value,.value,.qval,.section h2,.dash-panel-title,.modalbox h3,#pomoClock,.st-top h2,.sc-h,.sc-big){font-family:var(--v2-disp);overflow-wrap:anywhere}
+html[data-theme] :is(.card,.stat,.dash-stat,.dash-panel,.section,.modalbox,.exam,.st-card,.sc-card,.shell-card){background:var(--v2-card-bg);border:1px solid var(--v2-card-bd);box-shadow:var(--v2-card-sh);border-radius:var(--v2-r)}
+html[data-theme] .topbar{background:var(--v2-top);border-bottom:1px solid var(--v2-card-bd);box-shadow:var(--v2-top-sh,none)}
+html[data-theme] .btn.primary,html[data-theme] .tab.active,html[data-theme] .sc-btn.pri{background:var(--v2-btn);color:var(--on-primary,#fff);border-color:transparent;box-shadow:var(--v2-btn-sh,none)}
+html[data-theme] .btn:not(.primary){border-radius:var(--v2-rs);background:var(--v2-chip,var(--card))}
+html[data-theme] :is(input,select,textarea):focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 24%,transparent)}
+html[data-theme] :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]){border-radius:var(--v2-rs)}
+html[data-theme] #bnav{background:var(--v2-top);border-top:1px solid var(--v2-card-bd)}
+html[data-theme] #moreSheet{background:var(--v2-card-bg);border:1px solid var(--v2-card-bd)}
+html[data-theme] .gm-bar i{background:var(--v2-btn)}
+html[data-theme] *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--primary) 45%,transparent) transparent}
+html[data-theme] ::-webkit-scrollbar{width:8px;height:8px}html[data-theme] ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--primary) 40%,transparent);border-radius:8px}
+html[data-theme] ::selection{background:color-mix(in srgb,var(--primary) 35%,transparent)}
+html[lang=bn] body{line-height:1.65}html[lang=bn] :is(h1,h2,h3,.dash-hello,.dash-panel-title){letter-spacing:0!important;line-height:1.4}
+
+/* ================= DARK THEMES ================= */
+html[data-theme=dark]{--v2-ui:"Plus Jakarta Sans","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Plus Jakarta Sans","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-r:20px;--v2-rs:12px;
+ --v2-bg:radial-gradient(700px 420px at 12% -8%,rgba(139,147,255,.22),transparent 60%),radial-gradient(640px 400px at 100% 8%,rgba(176,140,255,.16),transparent 62%),linear-gradient(180deg,#0a0b1f,#070816 55%,#05060f);
+ --v2-card-bg:linear-gradient(160deg,rgba(30,33,72,.72),rgba(15,18,38,.88));--v2-card-bd:rgba(139,147,255,.20);--v2-card-sh:0 1px 0 rgba(255,255,255,.05) inset,0 18px 40px -24px rgba(90,80,230,.6);
+ --v2-top:color-mix(in srgb,#0b0d24 82%,transparent);--v2-btn:linear-gradient(135deg,#7c83ff,#a678ff);--v2-btn-sh:0 8px 22px -10px rgba(139,147,255,.9);--on-primary:#fff}
+html[data-theme=midnight]{--v2-ui:"Sora","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Sora","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-r:16px;--v2-rs:10px;
+ --v2-bg:radial-gradient(1.2px 1.2px at 14% 18%,rgba(200,210,255,.8),transparent 60%),radial-gradient(1px 1px at 38% 9%,rgba(200,210,255,.7),transparent 60%),radial-gradient(1.4px 1.4px at 72% 22%,rgba(200,210,255,.8),transparent 60%),radial-gradient(1px 1px at 88% 12%,rgba(200,210,255,.6),transparent 60%),radial-gradient(900px 520px at 50% -20%,rgba(76,92,230,.28),transparent 65%),linear-gradient(180deg,#0a0c24,#05060f 70%);
+ --v2-card-bg:linear-gradient(180deg,rgba(18,21,48,.9),rgba(10,12,28,.94));--v2-card-bd:rgba(124,140,255,.17);--v2-card-sh:0 0 0 1px rgba(124,140,255,.05) inset,0 14px 34px -22px rgba(0,0,40,.9);
+ --v2-top:rgba(8,10,26,.88);--v2-btn:linear-gradient(135deg,#6677ff,#4f5de6);--v2-btn-sh:0 6px 18px -8px rgba(100,119,255,.8);--on-primary:#fff}
+html[data-theme=amoled]{--v2-ui:"Space Grotesk","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Space Grotesk","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-r:18px;--v2-rs:11px;
+ --v2-bg:#000;--v2-card-bg:linear-gradient(180deg,#0e0e11,#09090b);--v2-card-bd:#202026;--v2-card-sh:0 1px 0 rgba(255,255,255,.04) inset,0 0 26px -16px rgba(34,211,238,.45);
+ --v2-top:rgba(0,0,0,.92);--v2-btn:linear-gradient(135deg,#22d3ee,#67e8f9);--v2-btn-sh:0 0 18px -6px rgba(34,211,238,.8);--on-primary:#001316}
+html[data-theme=graphite]{--v2-ui:"Space Grotesk","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Space Grotesk","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-r:10px;--v2-rs:7px;
+ --v2-bg:repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 2px,transparent 2px 6px),linear-gradient(180deg,#1a1a1c,#121213);
+ --v2-card-bg:linear-gradient(145deg,#222226,#18181a);--v2-card-bd:#33333a;--v2-card-sh:0 1px 0 rgba(255,255,255,.07) inset,0 10px 22px -14px #000;
+ --v2-top:rgba(22,22,24,.94);--v2-btn:linear-gradient(180deg,#f0c15e,#d99a26);--v2-btn-sh:0 1px 0 rgba(255,255,255,.35) inset;--on-primary:#241800}
+html[data-theme=ocean]{--v2-ui:"Outfit","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Outfit","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-r:22px;--v2-rs:13px;
+ --v2-bg:radial-gradient(800px 500px at 80% -10%,rgba(56,189,248,.25),transparent 60%),radial-gradient(700px 420px at 0% 100%,rgba(45,212,191,.16),transparent 65%),linear-gradient(180deg,#07202f 0%,#06151f 45%,#030b12 100%);
+ --v2-card-bg:linear-gradient(170deg,rgba(18,58,82,.62),rgba(8,32,48,.86));--v2-card-bd:rgba(56,189,248,.22);--v2-card-sh:0 1px 0 rgba(255,255,255,.06) inset,0 22px 44px -26px rgba(14,116,170,.7);
+ --v2-top:rgba(6,26,40,.82);--v2-btn:linear-gradient(135deg,#0ea5e9,#2dd4bf);--v2-btn-sh:0 8px 22px -10px rgba(14,165,233,.85);--on-primary:#02131c}
+html[data-theme=forest]{--v2-ui:"Nunito","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Fraunces","Hind Siliguri","Noto Sans Bengali",Georgia,serif;--v2-r:20px;--v2-rs:12px;
+ --v2-bg:radial-gradient(760px 460px at 15% -10%,rgba(74,222,128,.17),transparent 62%),radial-gradient(600px 400px at 100% 100%,rgba(163,230,53,.10),transparent 65%),linear-gradient(180deg,#0d2216,#0b1a12 60%,#07110b);
+ --v2-card-bg:linear-gradient(160deg,rgba(26,56,38,.78),rgba(14,36,24,.9));--v2-card-bd:rgba(74,222,128,.20);--v2-card-sh:0 1px 0 rgba(255,255,255,.05) inset,0 16px 34px -22px rgba(0,0,0,.8);
+ --v2-top:rgba(10,28,18,.86);--v2-btn:linear-gradient(135deg,#4ade80,#a3e635);--v2-btn-sh:0 8px 20px -10px rgba(74,222,128,.8);--on-primary:#04200e}
+html[data-theme=rosenight]{--v2-ui:"Nunito","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Fraunces","Hind Siliguri","Noto Sans Bengali",Georgia,serif;--v2-r:22px;--v2-rs:13px;
+ --v2-bg:radial-gradient(700px 440px at 90% -8%,rgba(244,114,182,.22),transparent 62%),radial-gradient(640px 400px at 0% 100%,rgba(192,132,252,.16),transparent 65%),linear-gradient(180deg,#2a1020,#1f0d17 60%,#130810);
+ --v2-card-bg:linear-gradient(160deg,rgba(66,26,52,.72),rgba(38,16,30,.9));--v2-card-bd:rgba(244,114,182,.24);--v2-card-sh:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px -24px rgba(236,72,153,.55);
+ --v2-top:rgba(30,12,22,.86);--v2-btn:linear-gradient(135deg,#f472b6,#c084fc);--v2-btn-sh:0 8px 22px -10px rgba(244,114,182,.85);--on-primary:#2a0719}
+html[data-theme=ember]{--v2-ui:"Outfit","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Outfit","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-r:18px;--v2-rs:11px;
+ --v2-bg:radial-gradient(900px 480px at 50% 112%,rgba(255,106,60,.30),transparent 62%),radial-gradient(500px 300px at 100% 0%,rgba(255,211,107,.10),transparent 65%),linear-gradient(180deg,#1a0d12,#1c0f14 55%,#12080b);
+ --v2-card-bg:radial-gradient(120% 90% at 50% 130%,rgba(255,110,70,.20),transparent 60%),linear-gradient(180deg,rgba(54,28,36,.9),rgba(34,18,24,.94));--v2-card-bd:rgba(255,138,91,.26);--v2-card-sh:0 1px 0 rgba(255,255,255,.05) inset,0 16px 36px -22px rgba(255,90,40,.6);
+ --v2-top:rgba(28,14,18,.88);--v2-btn:linear-gradient(135deg,#ff6b3d,#ffb347);--v2-btn-sh:0 8px 22px -8px rgba(255,107,61,.9);--on-primary:#2a0d02}
+/* Cyber Core — HUD operating system */
+html[data-theme=cyber]{--v2-ui:"Exo 2","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Orbitron","Exo 2","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-r:4px;--v2-rs:3px;--hudc:#00e5ff;
+ --hud:linear-gradient(var(--hudc),var(--hudc)) top left/14px 1.5px no-repeat,linear-gradient(var(--hudc),var(--hudc)) top left/1.5px 14px no-repeat,linear-gradient(var(--hudc),var(--hudc)) top right/14px 1.5px no-repeat,linear-gradient(var(--hudc),var(--hudc)) top right/1.5px 14px no-repeat,linear-gradient(var(--hudc),var(--hudc)) bottom left/14px 1.5px no-repeat,linear-gradient(var(--hudc),var(--hudc)) bottom left/1.5px 14px no-repeat,linear-gradient(var(--hudc),var(--hudc)) bottom right/14px 1.5px no-repeat,linear-gradient(var(--hudc),var(--hudc)) bottom right/1.5px 14px no-repeat;
+ --v2-bg:linear-gradient(rgba(0,229,255,.04) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(0,229,255,.04) 1px,transparent 1px) 0 0/40px 40px,radial-gradient(900px 500px at 85% -10%,rgba(0,229,255,.13),transparent 60%),radial-gradient(600px 400px at 0% 100%,rgba(59,130,246,.10),transparent 65%),linear-gradient(180deg,#0a1220,#05080f 60%,#03050a);
+ --v2-card-bg:var(--hud),linear-gradient(160deg,rgba(16,30,48,.92),rgba(8,15,26,.96));--v2-card-bd:rgba(0,229,255,.20);--v2-card-sh:0 0 0 1px rgba(0,229,255,.05) inset,0 0 24px -14px rgba(0,229,255,.7);
+ --v2-top:linear-gradient(180deg,rgba(8,18,30,.96),rgba(5,10,18,.92));--v2-top-sh:0 1px 22px -8px rgba(0,229,255,.6);--v2-btn:linear-gradient(135deg,#00e5ff,#3b82f6);--v2-btn-sh:0 0 16px -4px rgba(0,229,255,.8);--on-primary:#021018}
+html[data-theme=cyber] :is(.dash-stat-value,.value,.qval,.sc-big,#pomoClock,.gm-pill b){font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(0,229,255,.5);letter-spacing:.04em}
+html[data-theme=cyber] :is(.btn,.mini,.tab,.filter,.sc-btn,.sc-chip){text-transform:uppercase;letter-spacing:.08em;font-size:11px;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px))}
+html[lang=bn][data-theme=cyber] :is(.btn,.mini,.tab,.filter,.sc-btn,.sc-chip){text-transform:none;letter-spacing:0;font-size:12.5px}
+html[data-theme=cyber] .brand h1::after{content:" // OS";font-size:.55em;color:var(--primary);opacity:.85}
+html[data-theme=cyber] .section h2::before,html[data-theme=cyber] .dash-panel-title::before{content:"▸ ";color:var(--primary)}
+html[data-theme=cyber] .gm-bar,html[data-theme=cyber] .sc-bar{border-radius:0;background:repeating-linear-gradient(90deg,rgba(0,229,255,.14) 0 6px,transparent 6px 8px)}
+html[data-theme=cyber] .gm-bar i,html[data-theme=cyber] .sc-bar i{border-radius:0;background:repeating-linear-gradient(90deg,#00e5ff 0 6px,transparent 6px 8px);box-shadow:0 0 10px rgba(0,229,255,.7)}
+html[data-theme=cyber] .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#00e5ff,transparent);background-size:200% 100%;animation:v2Sweep 6s linear infinite}
+/* Anime Twilight — dreamy */
+html[data-theme=anime]{--v2-ui:"Nunito","Quicksand","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Quicksand","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-r:26px;--v2-rs:16px;
+ --v2-bg:radial-gradient(1.4px 1.4px at 12% 14%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 28% 8%,#fff,transparent 60%),radial-gradient(1.6px 1.6px at 46% 18%,#ffe9f7,transparent 60%),radial-gradient(1.2px 1.2px at 63% 7%,#fff,transparent 60%),radial-gradient(1.5px 1.5px at 78% 16%,#fff,transparent 60%),radial-gradient(1.2px 1.2px at 90% 9%,#ffe9f7,transparent 60%),radial-gradient(520px 320px at 85% 20%,rgba(190,160,255,.35),transparent 70%),radial-gradient(700px 420px at 10% 95%,rgba(255,150,190,.38),transparent 65%),linear-gradient(180deg,#201a6a 0%,#3d3098 32%,#8a4aaa 66%,#d56f98 100%);
+ --v2-card-bg:linear-gradient(160deg,rgba(72,52,150,.62),rgba(46,32,110,.72));--v2-card-bd:rgba(255,190,225,.32);--v2-card-sh:0 1px 0 rgba(255,255,255,.18) inset,0 18px 40px -20px rgba(255,120,190,.6),0 0 40px -22px rgba(170,150,255,.8);
+ --v2-top:linear-gradient(180deg,rgba(40,30,110,.8),rgba(60,40,130,.7));--v2-btn:linear-gradient(135deg,#ff93c9,#a9b9ff);--v2-btn-sh:0 10px 24px -10px rgba(255,143,199,.95);--on-primary:#2a0f3a}
+html[data-theme=anime] :is(.dash-hello,.section h2,.dash-panel-title,.st-top h2){font-weight:700;text-shadow:0 2px 16px rgba(255,150,210,.55)}
+html[data-theme=anime] :is(.btn,.mini,.tab,.filter,.sc-btn,.sc-chip){border-radius:999px}
+html[data-theme=anime] .gm-bar,html[data-theme=anime] .sc-bar{border-radius:999px}html[data-theme=anime] .gm-bar i,html[data-theme=anime] .sc-bar i{border-radius:999px;box-shadow:0 0 12px rgba(255,150,210,.7)}
+/* ================= LIGHT THEMES ================= */
+html[data-theme=light]{--v2-ui:"Plus Jakarta Sans","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Plus Jakarta Sans","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-r:20px;--v2-rs:12px;
+ --v2-bg:radial-gradient(700px 400px at 0% -10%,rgba(124,92,255,.14),transparent 60%),radial-gradient(600px 360px at 100% 0%,rgba(56,140,255,.10),transparent 62%),linear-gradient(180deg,#f6f4ff,#f1eeff);
+ --v2-card-bg:linear-gradient(180deg,#fff,#fbfaff);--v2-card-bd:#e6e0fb;--v2-card-sh:0 1px 2px rgba(80,60,200,.05),0 16px 34px -22px rgba(100,80,240,.35);
+ --v2-top:rgba(255,255,255,.82);--v2-btn:linear-gradient(135deg,#6d5df6,#8f6bff);--v2-btn-sh:0 8px 20px -10px rgba(109,93,246,.8);--on-primary:#fff}
+html[data-theme=sky]{--v2-ui:"Outfit","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Outfit","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-r:22px;--v2-rs:13px;
+ --v2-bg:radial-gradient(900px 420px at 50% -12%,rgba(14,165,233,.22),transparent 65%),radial-gradient(500px 300px at 100% 100%,rgba(45,212,191,.12),transparent 65%),linear-gradient(180deg,#e6f6ff,#f3fbff 55%,#eef8fd);
+ --v2-card-bg:linear-gradient(180deg,rgba(255,255,255,.96),rgba(240,250,255,.92));--v2-card-bd:#cde6f3;--v2-card-sh:0 1px 2px rgba(2,132,199,.05),0 16px 34px -22px rgba(2,132,199,.4);
+ --v2-top:rgba(240,251,255,.86);--v2-btn:linear-gradient(135deg,#0284c7,#14b8a6);--v2-btn-sh:0 8px 20px -10px rgba(2,132,199,.8);--on-primary:#fff}
+html[data-theme=mint]{--v2-ui:"Nunito","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Nunito","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-r:18px;--v2-rs:12px;
+ --v2-bg:radial-gradient(1.5px 1.5px at 20% 30%,rgba(13,159,110,.25),transparent 60%),radial-gradient(1.5px 1.5px at 70% 60%,rgba(13,159,110,.2),transparent 60%),radial-gradient(700px 420px at 100% -8%,rgba(13,159,110,.15),transparent 62%),linear-gradient(180deg,#f0fbf6,#e8f7f0);
+ --v2-card-bg:linear-gradient(180deg,#fff,#f6fcf9);--v2-card-bd:#cfe9de;--v2-card-sh:0 1px 2px rgba(13,159,110,.06),0 14px 30px -22px rgba(13,159,110,.45);
+ --v2-top:rgba(244,252,248,.88);--v2-btn:linear-gradient(135deg,#0d9f6e,#34d399);--v2-btn-sh:0 8px 18px -10px rgba(13,159,110,.8);--on-primary:#fff}
+html[data-theme=rose]{--v2-ui:"Nunito","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Fraunces","Hind Siliguri","Noto Sans Bengali",Georgia,serif;--v2-r:20px;--v2-rs:12px;
+ --v2-bg:radial-gradient(700px 420px at 0% -8%,rgba(219,39,119,.12),transparent 60%),radial-gradient(600px 380px at 100% 100%,rgba(147,51,234,.10),transparent 65%),linear-gradient(180deg,#fff4f9,#fdeef6);
+ --v2-card-bg:linear-gradient(180deg,#fff,#fff8fc);--v2-card-bd:#f0d3e3;--v2-card-sh:0 1px 2px rgba(219,39,119,.05),0 16px 34px -22px rgba(219,39,119,.4);
+ --v2-top:rgba(255,248,252,.88);--v2-btn:linear-gradient(135deg,#db2777,#a855f7);--v2-btn-sh:0 8px 20px -10px rgba(219,39,119,.8);--on-primary:#fff}
+html[data-theme=sunset]{--v2-ui:"Outfit","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Outfit","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-r:20px;--v2-rs:12px;
+ --v2-bg:radial-gradient(900px 460px at 50% -14%,rgba(251,146,60,.30),transparent 62%),radial-gradient(500px 320px at 0% 100%,rgba(244,63,94,.10),transparent 65%),linear-gradient(180deg,#ffeedd,#fff6ef 50%,#fff3ea);
+ --v2-card-bg:linear-gradient(180deg,#fff,#fffaf5);--v2-card-bd:#f1d8c6;--v2-card-sh:0 1px 2px rgba(234,88,12,.06),0 16px 34px -22px rgba(234,88,12,.45);
+ --v2-top:rgba(255,246,238,.88);--v2-btn:linear-gradient(135deg,#ea580c,#f59e0b);--v2-btn-sh:0 8px 20px -10px rgba(234,88,12,.85);--on-primary:#fff}
+html[data-theme=sakura]{--v2-ui:"Quicksand","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-disp:"Quicksand","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--v2-r:24px;--v2-rs:15px;
+ --v2-bg:radial-gradient(10px 7px at 12% 18%,rgba(244,114,182,.28),transparent 70%),radial-gradient(9px 6px at 82% 28%,rgba(244,114,182,.25),transparent 70%),radial-gradient(8px 6px at 60% 70%,rgba(251,146,60,.18),transparent 70%),radial-gradient(700px 420px at 100% -8%,rgba(244,114,182,.22),transparent 62%),linear-gradient(180deg,#fff3f8,#fdeaf1);
+ --v2-card-bg:linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,247,251,.94));--v2-card-bd:#f4d3e2;--v2-card-sh:0 1px 2px rgba(225,29,116,.05),0 16px 34px -22px rgba(225,29,116,.4);
+ --v2-top:rgba(255,246,250,.88);--v2-btn:linear-gradient(135deg,#f06aa8,#fb9a6a);--v2-btn-sh:0 8px 20px -10px rgba(240,106,168,.9);--on-primary:#fff}
+html[data-theme=sakura] :is(.btn,.mini,.tab,.filter,.sc-btn,.sc-chip){border-radius:999px}
+/* ================= MOTION SYSTEM (independent of the progress animation engine) ================= */
+html[data-motion=subtle]{--v2-d:.22s;--v2-st:.02s}
+html[data-motion=normal]{--v2-d:.38s;--v2-st:.04s}
+html[data-motion=dynamic]{--v2-d:.55s;--v2-st:.07s}
+html[data-theme=cyber]{--v2-panel:v2Scan;--v2-modal:v2Scan}
+html[data-theme=anime],html[data-theme=sakura]{--v2-panel:v2Soft;--v2-modal:v2Soft}
+html:not([data-motion=off]) .panel.active{animation:var(--v2-panel) var(--v2-d) var(--ease,ease) both}
+html:not([data-motion=off]) .modal.show .modalbox{animation:var(--v2-modal) var(--v2-d) var(--spring,ease) both}
+html:not([data-motion=off]) :is(.panel.active:not(#schedulerPanel),.dash-home) :is(.card,.dash-stat,.stat,.dash-panel,.exam,.sc-card):nth-child(-n+8){animation:v2Up var(--v2-d) var(--ease,ease) both}
+html:not([data-motion=off]) :is(.panel.active:not(#schedulerPanel),.dash-home) :is(.card,.dash-stat,.stat,.dash-panel,.exam,.sc-card):nth-child(2){animation-delay:var(--v2-st)}
+html:not([data-motion=off]) :is(.panel.active:not(#schedulerPanel),.dash-home) :is(.card,.dash-stat,.stat,.dash-panel,.exam,.sc-card):nth-child(3){animation-delay:calc(var(--v2-st)*2)}
+html:not([data-motion=off]) :is(.panel.active:not(#schedulerPanel),.dash-home) :is(.card,.dash-stat,.stat,.dash-panel,.exam,.sc-card):nth-child(4){animation-delay:calc(var(--v2-st)*3)}
+html:not([data-motion=off]) :is(.panel.active:not(#schedulerPanel),.dash-home) :is(.card,.dash-stat,.stat,.dash-panel,.exam,.sc-card):nth-child(n+5){animation-delay:calc(var(--v2-st)*4)}
+html:not([data-motion=off]) :is(.btn,.mini,.tab,.sc-btn,.sc-chip):active{transform:scale(.96)}
+html:not([data-motion=off]) #schedulerPanel .sc-view.fresh>.card{animation:v2Up var(--v2-d) var(--ease,ease) both}
+html:not([data-motion=off]) .toast.show{animation:v2Toast var(--v2-d) var(--spring,ease) both}
+html:not([data-motion=off]).v2-theming :is(body,.card,.topbar,.btn,.modalbox,#bnav){transition:background-color .45s,color .45s,border-color .45s,box-shadow .45s!important}
+html[data-motion=dynamic] :is(.card,.dash-stat,.sc-card,.sc-sess):hover{transform:translateY(-3px)}
+html[data-motion=dynamic] :is(.card,.dash-stat,.sc-card,.sc-sess){transition:transform .25s var(--ease,ease),box-shadow .25s}
+.v2-skel{background:linear-gradient(90deg,var(--soft),color-mix(in srgb,var(--soft) 60%,var(--primary)),var(--soft));background-size:200% 100%;animation:v2Shim 1.3s linear infinite;border-radius:10px;min-height:14px}
+.v2-live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--success,#10b981);box-shadow:0 0 0 0 currentColor;animation:v2Pulse 1.8s ease-out infinite}
+#v2Fx{position:fixed;inset:0;pointer-events:none;z-index:9800;overflow:hidden}
+#v2Fx i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);background:var(--c);border-radius:var(--br,50%);opacity:0;animation:v2Burst var(--t,900ms) cubic-bezier(.2,.8,.3,1) forwards;will-change:transform,opacity}
+#v2Amb{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#v2Amb i{position:absolute;bottom:-20px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,var(--c),transparent 70%);opacity:0;animation:v2Float var(--t) linear var(--d) infinite;will-change:transform,opacity}
+html.v2-paused #v2Amb i,html.v2-paused #v2Fx i,html.v2-paused .topbar::after,html.v2-paused .v2-live-dot{animation-play-state:paused!important}
+html[data-motion=off] #v2Amb,html[data-motion=off] #v2Fx{display:none}
+@keyframes v2Up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes v2Pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes v2Scan{0%{opacity:0;clip-path:inset(0 0 100% 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes v2Soft{from{opacity:0;transform:scale(.985) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes v2Toast{from{opacity:0;transform:translate(-50%,16px) scale(.95)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes v2Shim{to{background-position:-200% 0}}
+@keyframes v2Pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--success,#10b981) 60%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+@keyframes v2Sweep{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes v2Burst{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r,0deg))}}
+@keyframes v2Float{0%{opacity:0;transform:translate3d(0,0,0)}12%{opacity:.8}88%{opacity:.5}100%{opacity:0;transform:translate3d(var(--dx),-110vh,0)}}
+/* off + reduced motion + low end: kill decorative effects (new AND legacy ambient ones; progress engine untouched) */
+html[data-motion=off] :is(.panel.active,.modal.show,.modal.show .modalbox,.toast.show,.topbar::after,.v2-skel,.v2-live-dot){animation:none!important}
+html[data-motion=off] :is(#ambientBg,#ambientBg i,#ambientBg::after,.dash-home .card,.dash-stat){animation:none!important}
+html[data-motion=off][data-theme=anime]::after{animation:none}
+@media (prefers-reduced-motion:reduce){html:not([data-motion=on-force]) :is(.panel.active,.modal.show,.modal.show .modalbox,.toast.show,.topbar::after,#v2Amb i,.v2-skel){animation:none!important}html #v2Amb,html #v2Fx{display:none}}
+@media (max-width:700px){html[data-theme=cyber] :is(.btn,.mini,.tab,.filter){clip-path:none}html[data-motion=dynamic] :is(.card,.dash-stat):hover{transform:none}}

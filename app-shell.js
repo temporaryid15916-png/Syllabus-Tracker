@@ -9,7 +9,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function g(n){try{return(0,eval)("typeof "+n+"!=='undefined'?"+n+":undefined")}catch(e){return undefined}}
 
 /* ---------- i18n (new UI + navigation labels; existing panels keep their current text) ---------- */
-var D={en:{home:"Home",syllabus:"Syllabus",focus:"Focus",community:"Community",more:"More",exams:"Exam Planner",todo:"To-Do",history:"History",insights:"Insights",notes:"Notes",revision:"Revision",reports:"Reports",settings:"Settings",language:"Language",
+var D={en:{home:"Home",scheduler:"Study Scheduler",syllabus:"Syllabus",focus:"Focus",community:"Community",more:"More",exams:"Exam Planner",todo:"To-Do",history:"History",insights:"Insights",notes:"Notes",revision:"Revision",reports:"Reports",settings:"Settings",language:"Language",
 offline:"Offline — local study tools work; Community & sync resume when you're back online.",
 streak:"Study streak",best:"Best streak",level:"Level",xp:"XP",days:"days",toNext:"XP to next level",weekly:"Weekly challenges",
 c_min:"Focus minutes this week",c_days:"Study days this week",c_ch:"Chapters completed this week",c_rev:"Revisions done this week",
@@ -20,7 +20,7 @@ obWelcome:"Welcome to Syllabus Tracker",obWelcomeP:"Track chapters, focus with P
 obSubj:"Which subjects matter most?",obSubjP:"We'll prioritise them in your daily plan. Skip to include everything.",obLoad:"Your syllabus is ready",obLoadP:"%b books and %c chapters are loaded on this device. Your progress is saved locally.",
 obGoal:"Daily study goal",obGoalP:"You can change this any time.",obDone:"You're all set!",obDoneP:"Head to Home to see your dashboard and today's plan.",
 next:"Next",back:"Back",skip:"Skip",finish:"Go to Home",skipAll:"Skip setup",min:"min"},
-bn:{home:"হোম",syllabus:"সিলেবাস",focus:"ফোকাস",community:"কমিউনিটি",more:"আরও",exams:"পরীক্ষা পরিকল্পনা",todo:"করণীয়",history:"ইতিহাস",insights:"ইনসাইট",notes:"নোট",revision:"রিভিশন",reports:"রিপোর্ট",settings:"সেটিংস",language:"ভাষা",
+bn:{home:"হোম",scheduler:"স্টাডি শিডিউলার",syllabus:"সিলেবাস",focus:"ফোকাস",community:"কমিউনিটি",more:"আরও",exams:"পরীক্ষা পরিকল্পনা",todo:"করণীয়",history:"ইতিহাস",insights:"ইনসাইট",notes:"নোট",revision:"রিভিশন",reports:"রিপোর্ট",settings:"সেটিংস",language:"ভাষা",
 offline:"অফলাইন — লোকাল স্টাডি টুল কাজ করছে; অনলাইনে ফিরলে কমিউনিটি ও সিঙ্ক চালু হবে।",
 streak:"স্টাডি স্ট্রিক",best:"সেরা স্ট্রিক",level:"লেভেল",xp:"এক্সপি",days:"দিন",toNext:"পরবর্তী লেভেলে এক্সপি",weekly:"সাপ্তাহিক চ্যালেঞ্জ",
 c_min:"এই সপ্তাহের ফোকাস মিনিট",c_days:"এই সপ্তাহে পড়ার দিন",c_ch:"এই সপ্তাহে সম্পন্ন অধ্যায়",c_rev:"এই সপ্তাহে রিভিশন",
@@ -87,8 +87,8 @@ function setLang(l){lang=l==="bn"?"bn":"en";try{LS.setItem("syllabusLang",lang)}
 window.setAppLanguage=setLang;
 
 /* ---------- navigation ---------- */
-var SECOND=["exams","todo","history","insights","notes","revision","reports","settings"];
-var ICO={exams:"🎯",todo:"✅",history:"📊",insights:"💡",notes:"📝",revision:"🔄",reports:"📈",settings:"⚙️"};
+var SECOND=["scheduler","exams","todo","history","insights","notes","revision","reports","settings"];
+var ICO={scheduler:"🗓️",exams:"🎯",todo:"✅",history:"📊",insights:"💡",notes:"📝",revision:"🔄",reports:"📈",settings:"⚙️"};
 var cur="home",fromPop=false,origSwitch=null;
 function paint(t){
   document.body.classList.toggle("is-home",t==="home");

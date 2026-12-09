@@ -1,12 +1,13 @@
 /* Syllabus Tracker service worker — versioned precache, network-first HTML with offline fallback, cached static assets. */
 const params = new URL(self.location.href).searchParams;
-const BUILD = params.get('v') || '2026-12-04-fixes-1';
+const BUILD = params.get('v') || '2026-12-09-v2';
 const CACHE_NAME = `syllabus-tracker-${BUILD}`;
 const V = encodeURIComponent(BUILD);
 const FONT_CACHE = 'syllabus-fonts-v1';
 // Same-origin files needed to run offline. Versioned URLs match the <link>/<script> tags in index.html.
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest',
   './app-shell.css?v=' + V, './app-shell.js?v=' + V,
+  './visual2.css?v=' + V, './visual2.js?v=' + V, './scheduler.css?v=' + V, './scheduler-config.js?v=' + V, './scheduler-core.js?v=' + V, './scheduler-ui.js?v=' + V, './badge-96.png',
   './icon-192.png', './icon-512.png', './icon-192.png?v=2', './favicon-32.png?v=2', './apple-touch-icon.png?v=2'];
 // Public, non-sensitive third-party static files that are safe to keep for offline use (fonts + supabase-js library).
 const SHARED_STATIC = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
@@ -154,19 +155,59 @@ self.addEventListener('periodicsync', event => {
   if (event.tag === 'syllabus-reminders') event.waitUntil(checkRemindersFromWorker());
 });
 
+// ---- Smart Study Scheduler: server-sent Web Push ---------------------------------------------
+// Payload (JSON): { title, body, tag, kind, sid, url, data }. A push is ALWAYS shown (userVisibleOnly requirement).
+self.addEventListener('push', event => {
+  let p = {};
+  try { p = event.data ? event.data.json() : {}; } catch (_) { try { p = { body: event.data.text() }; } catch (__) {} }
+  const kind = p.kind || 'reminder', sid = p.sid || '';
+  const actions = (kind === 'upcoming' || kind === 'start') && sid
+    ? [{ action: 'start', title: p.aStart || 'Start Studying' }, { action: 'snooze', title: p.aSnooze || 'Snooze' }, { action: 'open', title: p.aOpen || 'Open Routine' }] : [];
+  const opts = {
+    body: p.body || '', tag: p.tag || ('sched-' + kind + '-' + sid), renotify: true,
+    icon: swUrl('icon-192.png'), badge: swUrl('badge-96.png'), vibrate: [200, 100, 200],
+    requireInteraction: kind === 'start', data: { source: 'scheduler', kind, sid, url: p.url || './?sched=open' }
+  };
+  try { if (actions.length && 'actions' in Notification.prototype) opts.actions = actions; } catch (_) {}
+  event.waitUntil(self.registration.showNotification(p.title || 'Study Scheduler', opts));
+});
+self.addEventListener('pushsubscriptionchange', event => {
+  // Browser rotated the subscription: tell open pages to re-register it (server rows are re-validated by the app).
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => list.forEach(c => c.postMessage({ type: 'PUSH_SUB_CHANGED' }))));
+});
+
+// ---- Notification click routing --------------------------------------------------------------
+// One handler, three explicit routes (they cannot interfere because each notification carries its own marker):
+//   scheduler  (data.source === 'scheduler')            -> deep link + 'SCHED_NAV' message (Start / Snooze / Open Routine)
+//   pomodoro   (data.source === 'pomodoro' or Pomodoro tag) -> focus the app + 'pomodoro-notif-click' message
+//   anything else (study reminders etc.)                -> original behaviour: focus an open window, else open the app
+function notifKind(n) {
+  const d = (n && n.data) || {};
+  if (d.source === 'scheduler') return 'scheduler';
+  if (d.source === 'pomodoro' || (n && (n.tag === POMO_TAG || n.tag === POMO_DONE_TAG))) return 'pomodoro';
+  return 'other';
+}
 self.addEventListener('notificationclick', event => {
-  event.notification.close();
+  const n = event.notification, d = n.data || {}, kind = notifKind(n), action = event.action;
+  n.close();
   event.waitUntil((async () => {
+    let url = swUrl('./');
+    if (kind === 'scheduler') {
+      const sid = encodeURIComponent(d.sid || '');
+      url = swUrl(action === 'start' ? './?sched=start&sid=' + sid
+                : action === 'snooze' ? './?sched=snooze&sid=' + sid   // snooze needs the signed-in app: the worker cannot read the login session
+                : (d.url || './?sched=open'));
+    }
     const clientsList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of clientsList) {
       if ('focus' in client) {
         await client.focus();
+        if (kind === 'scheduler') client.postMessage({ type: 'SCHED_NAV', url });
+        else if (kind === 'pomodoro') client.postMessage({ type: 'pomodoro-notif-click', tag: n.tag || '', source: 'pomodoro' });
         return;
       }
     }
-    if (self.clients.openWindow) {
-      await self.clients.openWindow(swUrl('./'));
-    }
+    if (self.clients.openWindow) await self.clients.openWindow(url);
   })());
 });
 
