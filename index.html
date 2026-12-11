@@ -4987,6 +4987,20 @@ html.auth-gate #authGate{display:flex}
 #appLockOverlay{overflow-y:auto}
 </style>
 <link rel="stylesheet" href="./app-shell.css?v=2026-12-09-v2">
+<style id="communityFixV1">
+/* ===== COMMUNITY FIX v1: quick community switcher, visible section labels on phones ===== */
+.community-quick{display:none}
+@media (max-width:900px){
+  .community-quick{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:4px;align-items:center;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .community-quick[hidden]{display:none}
+  .community-quick::-webkit-scrollbar{display:none}
+  .cqs-label{flex:none;font-size:11px;font-weight:800;color:var(--muted)}
+  .cqs-chip{flex:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:9px 15px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:40px}
+  .cqs-chip.active{background:var(--primary);color:var(--on-primary,#fff);border-color:transparent}
+  .community-v2-tab .community-v2-tab-lb{display:inline!important;font-size:12px}
+  .community-v2-tab{padding:9px 12px}
+}
+</style>
 <style id="responsiveFixV1">
 /* ===== RESPONSIVE FIX v1: no cut-off text, dialogs above the bottom nav, safe wrapping (loaded last) ===== */
 /* 1) Never truncate important text: let it wrap instead of "…" */
@@ -5496,6 +5510,7 @@ html[data-theme="anime"] :is(input,select,textarea):focus{outline:none;border-co
         </div>
       </aside>
       <section class="community-v2-main" aria-label="Community workspace">
+        <div id="communityQuickSwitch" class="community-quick" hidden aria-label="Switch community"></div>
         <div class="card community-card community-v2-room">
           <div class="row" style="flex-wrap:wrap"><div><h2 id="communityRoomTitle">Select a Community</h2><p id="communityRoomDescription">Chat and member progress will appear here.</p></div><button type="button" id="communityLeaveButton" class="btn" onclick="communityLeave()" disabled>Leave</button></div>
           <div class="community-v2-room-meta"><span id="communityV2Presence" class="community-v2-live" hidden></span></div>
@@ -10380,7 +10395,17 @@ async function communitySignOut(){
 }
 
 /* ---------- my communities ---------- */
+function communityRenderQuickSwitch(){
+  const q=communityEl("communityQuickSwitch");if(!q)return;
+  if(!communityMemberships.length){q.hidden=true;q.innerHTML="";return;}
+  q.hidden=false;
+  q.innerHTML='<span class="cqs-label">Switch:</span>'+communityMemberships.map(m=>{
+    const c=m.communities||{},a=communityCurrent&&communitySame(communityCurrent.id,m.community_id);
+    return `<button type="button" class="cqs-chip${a?" active":""}" data-community-select="${communityEsc(m.community_id)}">${communityEsc(c.name||"Community")}</button>`;
+  }).join("");
+}
 function communityRenderMyList(){
+  try{communityRenderQuickSwitch();}catch(_e){}
   const box=communityEl("communityMyList");if(!box)return;
   if(!communityMemberships.length){box.innerHTML=communityEmptyListHTML;return;}
   box.innerHTML=communityMemberships.map(m=>{
@@ -10693,7 +10718,7 @@ async function communitySelect(id){
   if(leaveButton){leaveButton.disabled=false;leaveButton.textContent="Leave";leaveButton.title="এই Community থেকে বের হও";}
   communityRenderMyProgress(communityComputeProgress(),null,communityIsShared(uid,cid));
   communityLoadInvite(member,token);
-  await Promise.all([communityLoadMessages(cid),communityLoadMembers(cid)]);
+  try{await communityTimeout(Promise.all([communityLoadMessages(cid),communityLoadMembers(cid)]),12000,"Community load timeout");}catch(e){console.warn("Community room load slow/failed:",e);}
   if(stale()||!communitySame(communityCurrent?.id,cid))return;
   const filterId=communitySid(cid);
   // Stable-ish channel name (timestamp avoids stale socket reuse; filter still scopes events).
@@ -10803,6 +10828,8 @@ async function communityFetchMessagesFromServer(id){
 async function communityLoadMessages(id){
   const box=communityEl("communityChat");
   if(!box)return;
+  // V2 chat owns the chat box: never overwrite it with the legacy "Messages loading…" text.
+  if(window.communityV2&&communityV2.chatActive()){communityV2.chatRefreshSoon();return;}
   const uid=communityUser?.id;
   const cached=uid?communityReadMsgCache(uid,id):[];
   // Show cached chat instantly so reload never looks empty.
@@ -10869,6 +10896,7 @@ async function communitySendMessage(){
   finally{communityBusy.send=false;}
 }
 let communityPollInFlight=false;
+const communityTodayTrack=new Map();
 function communityStartPolling(){
   communityStopPolling();
   communityPollTick=0;
@@ -11032,18 +11060,33 @@ async function communityLoadMembers(id,silent){
     if(pb!==pa) return pb-pa;
     return (Number(b.today_seconds)||0) - (Number(a.today_seconds)||0);
   });
+  // "Studying now" = their today_seconds really increased recently (updated_at alone also changes on open/share/chapter tick).
+  const trackNow=Date.now();
+  rows.forEach(r=>{
+    const tk=communitySid(cid)+"|"+communitySid(r.user_id),cur=Number(r.today_seconds)||0,prev=communityTodayTrack.get(tk);
+    if(!prev)communityTodayTrack.set(tk,{sec:cur,changedAt:0});
+    else{if(cur>prev.sec)prev.changedAt=trackNow;prev.sec=cur;}
+  });
+  const isStudyingNow=uid=>{
+    if(communitySame(uid,me))return !!(typeof pomo!=="undefined"&&pomo.running&&pomo.mode==="focus");
+    const t=communityTodayTrack.get(communitySid(cid)+"|"+communitySid(uid));
+    return !!(t&&t.changedAt&&Date.now()-t.changedAt<25000);
+  };
+  const isOnlineNow=uid=>{try{return !!(window.communityV2&&communityV2.isOnline&&communityV2.isOnline(uid));}catch(_e){return false;}};
   const sharedIds=new Set(rows.map(r=>communitySid(r.user_id)));
   const label=uid=>communityEsc(communityName(uid))+(communitySame(uid,me)?" (You)":"");
     const cards=rows.map(m=>{
-    const live=communityIsLiveStudying(m.updated_at);
+    const live=isStudyingNow(m.user_id);
     const completed=Math.max(0,Number(m.completed_chapters)||0);
     const total=Math.max(0,Number(m.total_chapters)||0);
     const pct=total>0?Math.min(100,completed/total*100):0;
     const pctText=pct.toFixed(2);
 
     const liveTag=live
-      ? '<span style="color:#22f76b;font-weight:900;font-size:12px">● এখনই</span>'
-      : communityEsc(communityAgo(m.updated_at));
+      ? '<span style="color:#22f76b;font-weight:900;font-size:12px">● এখন পড়ছে</span>'
+      : (isOnlineNow(m.user_id)
+          ? '<span style="color:var(--success);font-weight:800;font-size:11px">🟢 Online</span>'
+          : communityEsc(communityAgo(m.updated_at)));
 
     return `
       <div class="community-member community-member-premium ${live?'is-live':''}"
@@ -11074,7 +11117,7 @@ async function communityLoadMembers(id,silent){
           <div class="member-today-panel">
             <div class="member-clock-icon">◷</div>
             <div class="member-today-details">
-              <strong class="m-today" data-base="${Number(m.today_seconds)||0}" data-recv="${Date.now()}" data-live="${(live||(Date.now()-Date.parse(m.updated_at||0))<40000)?1:0}">${communityEsc(communityFmt(m.today_seconds))}</strong>
+              <strong class="m-today" data-base="${Number(m.today_seconds)||0}" data-recv="${Date.now()}" data-live="${live?1:0}">${communityEsc(communityFmt(m.today_seconds))}</strong>
               <span>Today</span>
             </div>
           </div>
@@ -11082,7 +11125,7 @@ async function communityLoadMembers(id,silent){
       </div>`;
   });
     
-  const waiting=memberRows.filter(m=>!sharedIds.has(communitySid(m.user_id))).map(m=>`<div class="community-member"><strong>${label(m.user_id)}</strong><small style="color:var(--muted)">${communityEsc(m.role||"member")} · এখনো progress share করেননি</small></div>`);
+  const waiting=memberRows.filter(m=>!sharedIds.has(communitySid(m.user_id))).map(m=>`<div class="community-member"><strong>${label(m.user_id)}</strong><small style="color:var(--muted)">${communityEsc(m.role||"member")} · এখনো progress share করেননি</small>${isOnlineNow(m.user_id)?' · <span style="color:var(--success);font-weight:800">🟢 Online</span>':""}</div>`);
   const html=cards.concat(waiting).join("");
   box.innerHTML=html||'<div class="community-empty">এই Community-তে এখনো কোনো member দেখা যাচ্ছে না।</div>';
   const mine=rows.find(r=>communitySame(r.user_id,me));
@@ -11958,7 +12001,7 @@ async function loadPresence(){
 function renderPresenceChip(){
   const e=$("communityV2Presence");if(!e)return;
   let n=0;S.presence.forEach((t,k)=>{if(Date.now()-t<75000)n++;});
-  e.textContent=n>0?("● "+n+" online"):"";e.hidden=n===0;
+  e.textContent=n>0?(n+" online"):"";e.hidden=n===0;
 }
 
 /* ---------- timers ---------- */
@@ -12047,7 +12090,7 @@ function renderChat(force){
   const c=S.chat;
   if(c.editingId&&!force){c.dirty=true;return;}
   const sig=JSON.stringify([c.messages,c.reactFor,c.editingId]);
-  if(sig===c.sig&&!force)return;
+  if(sig===c.sig&&!force&&box.querySelector("[data-mid],.community-v2-state"))return;
   const prevTop=box.scrollTop,stick=c.firstRender||c.stick||nearBottom(box);
   let html="",lastDay="",lastUser=null,lastAt=0;
   if(!c.messages.length){
@@ -12845,7 +12888,7 @@ document.addEventListener("DOMContentLoaded",()=>{buildNav();paintNoRoom();updat
 window.communityV2={
   chatActive:()=>S.rpcChat===true&&ready()&&same(S.cid,communityCurrent&&communityCurrent.id),
   chatRefreshSoon:()=>{clearTimeout(S.debounce.chatSoon);S.debounce.chatSoon=setTimeout(chatRefresh,120);},
-  send:chatSend,onRoomSelected,onRoomCleanup,onRoomReset
+  send:chatSend,onRoomSelected,onRoomCleanup,onRoomReset,isOnline
 };
 })();
 
