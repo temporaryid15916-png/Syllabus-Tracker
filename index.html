@@ -4712,10 +4712,8 @@ html.dark{--pl-sh:0 1px 2px rgba(0,0,0,.35),0 8px 22px -12px rgba(0,0,0,.6);--pl
 <style id="chapterFxStyle">
 /* ===== Syllabus chapter fix + feedback animations (scoped to #syllabusPanel only) ===== */
 /* 1) Stop already-complete chapters replaying their pop animation each time the list re-renders */
-#syllabusPanel .chapter.complete .num,#syllabusPanel .status.complete{animation:none}
 /* 2) No hover/press movement on the syllabus list, so a re-render under the cursor never makes rows or cards jump */
 #syllabusPanel .subject:hover,#syllabusPanel .card.subject:hover{transform:none}
-#syllabusPanel .chapter:hover,#syllabusPanel .chapter:active{transform:none}
 /* 3) One-shot feedback, only on the chapter that was just clicked */
 @keyframes chFxSweep{0%{background-position:-120% 0}100%{background-position:220% 0}}
 @keyframes chFxPulse{0%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}100%{box-shadow:0 0 0 14px rgba(245,158,11,0)}}
