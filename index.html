@@ -6495,9 +6495,11 @@ function chapterHTML(b,c,name){
 
 function toggleChapterStatus(b,c){
     const k=chKey(b,c),s=progress[k]||"not-started";
-    if(s==="not-started"){progress[k]="in-progress";toast("🟡 In Progress");}
+    let newStatus;
+    if(s==="not-started"){progress[k]="in-progress";toast("🟡 In Progress");newStatus="in-progress";}
     else if(s==="in-progress"){
       progress[k]="complete";
+      newStatus="complete";
       trackAppEvent("chapter_marked_complete");
       toast("🟢 Complete!");
       try{ offerTodoSyncOnChapterComplete(b,c); }catch(_e){}
@@ -6517,16 +6519,24 @@ function toggleChapterStatus(b,c){
         }
       }catch(_e){}
     }
-    else {delete progress[k];toast("⚪ Not Started");}
+    else {delete progress[k];toast("⚪ Not Started");newStatus="not-started";}
     last={book:b,chapter:c};
     save(KEY.progress,progress);
     save(KEY.last,last);
     updateDashboard();
     renderSyllabus();
+    // One-shot feedback animation on the chapter that was just changed
+    try{
+      const el = document.getElementById(`ch_${slug(b)}_${c}`);
+      if(el){
+        if(newStatus==="in-progress") el.classList.add("fx-prog");
+        else if(newStatus==="complete") el.classList.add("fx-done");
+        setTimeout(()=>{ try{ el.classList.remove("fx-prog","fx-done"); }catch(_e){} }, 1100);
+      }
+    }catch(_e){}
     notifyCommunity();
     if(currentTab==="insights")renderInsights();
 }
-
 function toggleBookCollapse(b){collapsed[b]=!collapsed[b];save(KEY.collapsed,collapsed);renderSyllabus();}
 function setAllCollapse(v){Object.keys(BOOKS).forEach(b=>collapsed[b]=v);save(KEY.collapsed,collapsed);renderSyllabus();}
 function handleSearch(v){search=v;renderSyllabus();}
