@@ -6735,7 +6735,7 @@ function getAudioContext(fromGesture){
 
 let swReg=null;
 // App version — bump this string on every deploy so clients can detect updates.
-const APP_BUILD = "2026-12-09-v2";
+const APP_BUILD = "2026-12-12-v1";
 if("serviceWorker" in navigator){
     // Network-first SW + auto-activate so mobile normal refresh gets the latest HTML.
     navigator.serviceWorker.register("./sw.js?v="+APP_BUILD, {scope:"./", updateViaCache:"none"})
@@ -14597,5 +14597,6 @@ render();arm();
 <script src="./scheduler-config.js?v=2026-12-09-v2"></script>
 <script src="./scheduler-core.js?v=2026-12-09-v2"></script>
 <script src="./scheduler-ui.js?v=2026-12-09-v2"></script>
+<script src="./banner-manager.js?v=2026-12-12-v1"></script>  
 </body>
 </html>
