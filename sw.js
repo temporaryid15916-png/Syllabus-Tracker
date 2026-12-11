@@ -1,13 +1,13 @@
 /* Syllabus Tracker service worker — versioned precache, network-first HTML with offline fallback, cached static assets. */
 const params = new URL(self.location.href).searchParams;
-const BUILD = params.get('v') || '2026-12-09-v2';
+const BUILD = params.get('v') || '2026-12-12-v1';
 const CACHE_NAME = `syllabus-tracker-${BUILD}`;
 const V = encodeURIComponent(BUILD);
 const FONT_CACHE = 'syllabus-fonts-v1';
 // Same-origin files needed to run offline. Versioned URLs match the <link>/<script> tags in index.html.
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest',
   './app-shell.css?v=' + V, './app-shell.js?v=' + V,
-  './visual2.css?v=' + V, './visual2.js?v=' + V, './scheduler.css?v=' + V, './scheduler-config.js?v=' + V, './scheduler-core.js?v=' + V, './scheduler-ui.js?v=' + V, './badge-96.png',
+  './visual2.css?v=' + V, './visual2.js?v=' + V, './scheduler.css?v=' + V, './scheduler-config.js?v=' + V, './scheduler-core.js?v=' + V, './scheduler-ui.js?v=' + V, './banner-manager.js?v=' + V, './badge-96.png',
   './icon-192.png', './icon-512.png', './icon-192.png?v=2', './favicon-32.png?v=2', './apple-touch-icon.png?v=2'];
 // Public, non-sensitive third-party static files that are safe to keep for offline use (fonts + supabase-js library).
 const SHARED_STATIC = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
