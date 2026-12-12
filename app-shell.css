@@ -263,3 +263,157 @@ body.is-offline #offlineBar{display:block}
 #obOverlay .ob-opts button.on{background:var(--primary,#6366f1);border-color:transparent;color:#fff}
 #obOverlay .ob-foot{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
 #obOverlay input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border,#334155);background:transparent;color:inherit;font:inherit;box-sizing:border-box}
+
+
+/* ===== Light theme readability for shell Home cards =====
+   Previous rules forced slate/white text with !important (dark-chrome look).
+   On light themes those colors become invisible — re-map to theme tokens. */
+html[data-theme="light"] #shellHomeCards .card,
+html[data-theme="sky"] #shellHomeCards .card,
+html[data-theme="mint"] #shellHomeCards .card,
+html[data-theme="rose"] #shellHomeCards .card,
+html[data-theme="sunset"] #shellHomeCards .card,
+html[data-theme="sakura"] #shellHomeCards .card,
+html[data-theme="light"] #shellHomeCards .shell-card,
+html[data-theme="sky"] #shellHomeCards .shell-card,
+html[data-theme="mint"] #shellHomeCards .shell-card,
+html[data-theme="rose"] #shellHomeCards .shell-card,
+html[data-theme="sunset"] #shellHomeCards .shell-card,
+html[data-theme="sakura"] #shellHomeCards .shell-card{
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow, 0 8px 24px rgba(15,23,42,.08)) !important;
+  color: var(--text) !important;
+}
+html[data-theme="light"] #shellHomeCards .gm-row,
+html[data-theme="sky"] #shellHomeCards .gm-row,
+html[data-theme="mint"] #shellHomeCards .gm-row,
+html[data-theme="rose"] #shellHomeCards .gm-row,
+html[data-theme="sunset"] #shellHomeCards .gm-row,
+html[data-theme="sakura"] #shellHomeCards .gm-row{
+  background: var(--soft) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+}
+html[data-theme="light"] #shellHomeCards .gm-row > span:first-child,
+html[data-theme="sky"] #shellHomeCards .gm-row > span:first-child,
+html[data-theme="mint"] #shellHomeCards .gm-row > span:first-child,
+html[data-theme="rose"] #shellHomeCards .gm-row > span:first-child,
+html[data-theme="sunset"] #shellHomeCards .gm-row > span:first-child,
+html[data-theme="sakura"] #shellHomeCards .gm-row > span:first-child,
+html[data-theme="light"] #shellHomeCards .gm-row > b:first-child,
+html[data-theme="sky"] #shellHomeCards .gm-row > b:first-child,
+html[data-theme="mint"] #shellHomeCards .gm-row > b:first-child,
+html[data-theme="rose"] #shellHomeCards .gm-row > b:first-child,
+html[data-theme="sunset"] #shellHomeCards .gm-row > b:first-child,
+html[data-theme="sakura"] #shellHomeCards .gm-row > b:first-child{
+  color: var(--text) !important;
+}
+html[data-theme="light"] #shellHomeCards .gm-row > span:last-child,
+html[data-theme="sky"] #shellHomeCards .gm-row > span:last-child,
+html[data-theme="mint"] #shellHomeCards .gm-row > span:last-child,
+html[data-theme="rose"] #shellHomeCards .gm-row > span:last-child,
+html[data-theme="sunset"] #shellHomeCards .gm-row > span:last-child,
+html[data-theme="sakura"] #shellHomeCards .gm-row > span:last-child,
+html[data-theme="light"] #shellHomeCards .gm-row > b:last-child,
+html[data-theme="sky"] #shellHomeCards .gm-row > b:last-child,
+html[data-theme="mint"] #shellHomeCards .gm-row > b:last-child,
+html[data-theme="rose"] #shellHomeCards .gm-row > b:last-child,
+html[data-theme="sunset"] #shellHomeCards .gm-row > b:last-child,
+html[data-theme="sakura"] #shellHomeCards .gm-row > b:last-child{
+  color: var(--muted) !important;
+}
+html[data-theme="light"] #shellHomeCards .rec-item,
+html[data-theme="sky"] #shellHomeCards .rec-item,
+html[data-theme="mint"] #shellHomeCards .rec-item,
+html[data-theme="rose"] #shellHomeCards .rec-item,
+html[data-theme="sunset"] #shellHomeCards .rec-item,
+html[data-theme="sakura"] #shellHomeCards .rec-item{
+  background: var(--soft) !important;
+  border: 1px solid var(--border) !important;
+}
+html[data-theme="light"] #shellHomeCards .rec-b strong,
+html[data-theme="sky"] #shellHomeCards .rec-b strong,
+html[data-theme="mint"] #shellHomeCards .rec-b strong,
+html[data-theme="rose"] #shellHomeCards .rec-b strong,
+html[data-theme="sunset"] #shellHomeCards .rec-b strong,
+html[data-theme="sakura"] #shellHomeCards .rec-b strong{
+  color: var(--text) !important;
+}
+html[data-theme="light"] #shellHomeCards .rec-b small,
+html[data-theme="sky"] #shellHomeCards .rec-b small,
+html[data-theme="mint"] #shellHomeCards .rec-b small,
+html[data-theme="rose"] #shellHomeCards .rec-b small,
+html[data-theme="sunset"] #shellHomeCards .rec-b small,
+html[data-theme="sakura"] #shellHomeCards .rec-b small{
+  color: var(--muted) !important;
+}
+html[data-theme="light"] #shellHomeCards .rec-n,
+html[data-theme="sky"] #shellHomeCards .rec-n,
+html[data-theme="mint"] #shellHomeCards .rec-n,
+html[data-theme="rose"] #shellHomeCards .rec-n,
+html[data-theme="sunset"] #shellHomeCards .rec-n,
+html[data-theme="sakura"] #shellHomeCards .rec-n{
+  background: color-mix(in srgb, var(--primary) 14%, transparent) !important;
+  color: var(--primary) !important;
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent) !important;
+}
+html[data-theme="light"] .gm-pill,
+html[data-theme="sky"] .gm-pill,
+html[data-theme="mint"] .gm-pill,
+html[data-theme="rose"] .gm-pill,
+html[data-theme="sunset"] .gm-pill,
+html[data-theme="sakura"] .gm-pill{
+  background: var(--soft);
+  border-color: var(--border);
+}
+html[data-theme="light"] .gm-pill b,
+html[data-theme="sky"] .gm-pill b,
+html[data-theme="mint"] .gm-pill b,
+html[data-theme="rose"] .gm-pill b,
+html[data-theme="sunset"] .gm-pill b,
+html[data-theme="sakura"] .gm-pill b{
+  color: var(--text);
+}
+html[data-theme="light"] .gm-pill span,
+html[data-theme="sky"] .gm-pill span,
+html[data-theme="mint"] .gm-pill span,
+html[data-theme="rose"] .gm-pill span,
+html[data-theme="sunset"] .gm-pill span,
+html[data-theme="sakura"] .gm-pill span{
+  color: var(--muted);
+}
+html[data-theme="light"] .gm-bar,
+html[data-theme="sky"] .gm-bar,
+html[data-theme="mint"] .gm-bar,
+html[data-theme="rose"] .gm-bar,
+html[data-theme="sunset"] .gm-bar,
+html[data-theme="sakura"] .gm-bar{
+  background: color-mix(in srgb, var(--border) 80%, transparent);
+}
+html[data-theme="light"] #moreSheet,
+html[data-theme="sky"] #moreSheet,
+html[data-theme="mint"] #moreSheet,
+html[data-theme="rose"] #moreSheet,
+html[data-theme="sunset"] #moreSheet,
+html[data-theme="sakura"] #moreSheet{
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+}
+html[data-theme="light"] #moreSheet .mgrid button,
+html[data-theme="sky"] #moreSheet .mgrid button,
+html[data-theme="mint"] #moreSheet .mgrid button,
+html[data-theme="rose"] #moreSheet .mgrid button,
+html[data-theme="sunset"] #moreSheet .mgrid button,
+html[data-theme="sakura"] #moreSheet .mgrid button,
+html[data-theme="light"] #moreSheet .mlang button:not(.on),
+html[data-theme="sky"] #moreSheet .mlang button:not(.on),
+html[data-theme="mint"] #moreSheet .mlang button:not(.on),
+html[data-theme="rose"] #moreSheet .mlang button:not(.on),
+html[data-theme="sunset"] #moreSheet .mlang button:not(.on),
+html[data-theme="sakura"] #moreSheet .mlang button:not(.on){
+  color: var(--text);
+  background: var(--soft);
+  border-color: var(--border);
+}
