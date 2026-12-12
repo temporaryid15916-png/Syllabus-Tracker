@@ -5123,6 +5123,92 @@ html[data-theme="anime"] :is(input,select,textarea):focus{outline:none;border-co
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&family=Outfit:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./visual2.css?v=2026-12-12-ssc2">
 <link rel="stylesheet" href="./scheduler.css?v=2026-12-12-ssc2">
+
+<style id="lightThemeTextFix">
+/* Light themes: force readable dark text without breaking primary/danger/on-primary white text */
+html[data-theme="light"],
+html[data-theme="sky"],
+html[data-theme="mint"],
+html[data-theme="rose"],
+html[data-theme="sunset"],
+html[data-theme="sakura"]{
+  color-scheme: light;
+}
+html[data-theme="light"] body,
+html[data-theme="sky"] body,
+html[data-theme="mint"] body,
+html[data-theme="rose"] body,
+html[data-theme="sunset"] body,
+html[data-theme="sakura"] body{
+  color: var(--text);
+  background: var(--bg);
+}
+html[data-theme="light"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.panel,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
+html[data-theme="sky"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.panel,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
+html[data-theme="mint"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.panel,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
+html[data-theme="rose"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.panel,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
+html[data-theme="sunset"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.panel,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
+html[data-theme="sakura"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.panel,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card){
+  color: var(--text);
+  background: var(--card);
+  border-color: var(--border);
+}
+html[data-theme="light"] :is(h1,h2,h3,h4,.brand h1,.dash-hello,.dash-panel-title,.section h2,.subject-title,.chapter-name,.todo-title,.st-t b,.st-top h2,#stSubTitle,.value,.qval,.dash-stat-value),
+html[data-theme="sky"] :is(h1,h2,h3,h4,.brand h1,.dash-hello,.dash-panel-title,.section h2,.subject-title,.chapter-name,.todo-title,.st-t b,.st-top h2,#stSubTitle,.value,.qval,.dash-stat-value),
+html[data-theme="mint"] :is(h1,h2,h3,h4,.brand h1,.dash-hello,.dash-panel-title,.section h2,.subject-title,.chapter-name,.todo-title,.st-t b,.st-top h2,#stSubTitle,.value,.qval,.dash-stat-value),
+html[data-theme="rose"] :is(h1,h2,h3,h4,.brand h1,.dash-hello,.dash-panel-title,.section h2,.subject-title,.chapter-name,.todo-title,.st-t b,.st-top h2,#stSubTitle,.value,.qval,.dash-stat-value),
+html[data-theme="sunset"] :is(h1,h2,h3,h4,.brand h1,.dash-hello,.dash-panel-title,.section h2,.subject-title,.chapter-name,.todo-title,.st-t b,.st-top h2,#stSubTitle,.value,.qval,.dash-stat-value),
+html[data-theme="sakura"] :is(h1,h2,h3,h4,.brand h1,.dash-hello,.dash-panel-title,.section h2,.subject-title,.chapter-name,.todo-title,.st-t b,.st-top h2,#stSubTitle,.value,.qval,.dash-stat-value){
+  color: var(--text);
+}
+html[data-theme="light"] :is(.sub,.label,.muted,.st-t small,.chapter-status,.kicker + p, small),
+html[data-theme="sky"] :is(.sub,.label,.muted,.st-t small,.chapter-status,.kicker + p, small),
+html[data-theme="mint"] :is(.sub,.label,.muted,.st-t small,.chapter-status,.kicker + p, small),
+html[data-theme="rose"] :is(.sub,.label,.muted,.st-t small,.chapter-status,.kicker + p, small),
+html[data-theme="sunset"] :is(.sub,.label,.muted,.st-t small,.chapter-status,.kicker + p, small),
+html[data-theme="sakura"] :is(.sub,.label,.muted,.st-t small,.chapter-status,.kicker + p, small){
+  color: var(--muted);
+}
+html[data-theme="light"] :is(input,select,textarea,.input,.select),
+html[data-theme="sky"] :is(input,select,textarea,.input,.select),
+html[data-theme="mint"] :is(input,select,textarea,.input,.select),
+html[data-theme="rose"] :is(input,select,textarea,.input,.select),
+html[data-theme="sunset"] :is(input,select,textarea,.input,.select),
+html[data-theme="sakura"] :is(input,select,textarea,.input,.select){
+  color: var(--text);
+  background: var(--card);
+  border-color: var(--border);
+}
+html[data-theme="light"] :is(input,select,textarea,.input,.select)::placeholder,
+html[data-theme="sky"] :is(input,select,textarea,.input,.select)::placeholder,
+html[data-theme="mint"] :is(input,select,textarea,.input,.select)::placeholder,
+html[data-theme="rose"] :is(input,select,textarea,.input,.select)::placeholder,
+html[data-theme="sunset"] :is(input,select,textarea,.input,.select)::placeholder,
+html[data-theme="sakura"] :is(input,select,textarea,.input,.select)::placeholder{
+  color: var(--muted);
+  opacity: .85;
+}
+html[data-theme="light"] :is(.btn:not(.primary):not(.danger),.mini:not(.danger),.tab:not(.active),.filter:not(.active),.st-th,.st-chev),
+html[data-theme="sky"] :is(.btn:not(.primary):not(.danger),.mini:not(.danger),.tab:not(.active),.filter:not(.active),.st-th,.st-chev),
+html[data-theme="mint"] :is(.btn:not(.primary):not(.danger),.mini:not(.danger),.tab:not(.active),.filter:not(.active),.st-th,.st-chev),
+html[data-theme="rose"] :is(.btn:not(.primary):not(.danger),.mini:not(.danger),.tab:not(.active),.filter:not(.active),.st-th,.st-chev),
+html[data-theme="sunset"] :is(.btn:not(.primary):not(.danger),.mini:not(.danger),.tab:not(.active),.filter:not(.active),.st-th,.st-chev),
+html[data-theme="sakura"] :is(.btn:not(.primary):not(.danger),.mini:not(.danger),.tab:not(.active),.filter:not(.active),.st-th,.st-chev){
+  color: var(--text);
+}
+/* Keep intentional light-on-primary / light-on-danger */
+html[data-theme="light"] :is(.btn.primary,.btn.danger,.tab.active,.filter.active,.btn.st-danger),
+html[data-theme="sky"] :is(.btn.primary,.btn.danger,.tab.active,.filter.active,.btn.st-danger),
+html[data-theme="mint"] :is(.btn.primary,.btn.danger,.tab.active,.filter.active,.btn.st-danger),
+html[data-theme="rose"] :is(.btn.primary,.btn.danger,.tab.active,.filter.active,.btn.st-danger),
+html[data-theme="sunset"] :is(.btn.primary,.btn.danger,.tab.active,.filter.active,.btn.st-danger),
+html[data-theme="sakura"] :is(.btn.primary,.btn.danger,.tab.active,.filter.active,.btn.st-danger){
+  color: var(--on-primary, #fff);
+}
+/* Pomodoro overlay stays dark — do not force light text fixes inside it */
+#pomodoroOverlay, #pomodoroOverlay *{ /* intentional dark UI kept by its own rules */ }
+</style>
+
 </head>
 
 
@@ -15292,7 +15378,7 @@ async function alSubmit(){
 var G=[
  ["Personal Information","🛡️",[["👤","Display Name","Change your display name","name",0,1],["✉️","Email Address","View or update your email","email",0,1]]],
  ["Password & Security","🔐",[["🔑","Change Password","Set a new password","password",0,1],["🔁","Forgot Password / Recovery","Reset password via email","recovery",0,1],["🔒","App Lock","Lock your app with PIN","applock",1,0],["⏱️","Auto Lock","Lock automatically after inactivity","autolock",0,0]]],
- ["App Preferences","🎛️",[["🎓","Academic Level","SSC (9–10) or HSC (11–12)","aclevel",0,0],["📚","Manage Syllabus","Add, edit, reorder subjects & chapters","syllabusmgr",0,0],["🎨","Appearance","Change theme","appearance",0,0],["🔔","Notifications","Manage reminders & notifications","notifications",0,0],["🗄️","Data Management","Export or import your study data","data",0,0]]],
+ ["App Preferences","🎛️",[["🎓","Academic Level","SSC (9–10) or HSC (11–12)","aclevel",0,0],["📚","Manage Syllabus","Add, edit, reorder subjects & chapters","syllabusmgr",0,0],["🎨","Appearance","Themes & look","appearance",0,0],["🌐","Language","English / বাংলা","language",0,0],["✨","Animation intensity","Interface motion only (not progress A–P)","motion",0,0],["🎯","Study Goals","Daily and weekly study targets","goals",0,0],["🔔","Notifications","Reminders & alerts","notifications",0,0],["🗄️","Data Management","Export or import your study data","data",0,0]]],
  ["Account Management","👥",[["🖥️","Active Sessions","Manage devices","sessions",0,1],["🚪","Log Out","Sign out from this device","logout",0,1],["🗑️","Delete Account","Permanently delete your account","delete",0,1]]]];
 function render(){
   var h=$("stGroups");if(!h)return;var u=U(),c=cfg();
@@ -15328,7 +15414,7 @@ var V={
     var cur=(typeof getAcademicLevel==="function"?getAcademicLevel():"hsc");
     var hscOn=cur==="hsc", sscOn=cur==="ssc";
     return["Academic Level",
-      '<div class="st-note"><b>Choose your academic level</b><p>SSC and HSC keep completely separate progress, history, goals, notes and planners. Switching restores the other level\\'s data.</p></div>'+
+      '<div class="st-note"><b>Choose your academic level</b><p>SSC and HSC keep completely separate progress, history, goals, notes and planners. Switching restores the other level data.</p></div>'+
       '<div style="display:grid;gap:10px;margin-top:8px">'+
       '<button type="button" class="btn '+(hscOn?'primary':'')+'" data-act="set-level-hsc" style="justify-content:flex-start;text-align:left;padding:12px 14px">🎓 HSC Science (Class 11–12)'+(hscOn?'  ✓':'')+'</button>'+
       '<button type="button" class="btn '+(sscOn?'primary':'')+'" data-act="set-level-ssc" style="justify-content:flex-start;text-align:left;padding:12px 14px">📘 SSC Science (Class 9–10)'+(sscOn?'  ✓':'')+'</button>'+
@@ -15344,7 +15430,45 @@ var V={
       '</div>'+
       '<p class="st-note">Active level: <b>'+(typeof getAcademicLevel==="function"?getAcademicLevel().toUpperCase():"HSC")+'</b> · Subjects: <b>'+(typeof BOOKS!=="undefined"?Object.keys(BOOKS).length:0)+'</b></p>'];
   },
-  data:function(){return["Data Management",'<div class="st-note"><b>Export</b><p>Download all your study data as a JSON backup file.</p>'+btn("export","⬇ Export backup")+'</div><div class="st-note"><b>Import</b><p>Restore from a backup file you exported earlier.</p>'+btn("import","⬆ Import backup","")+'</div>'+(U()?'<p>☁️ Your data also syncs to your account automatically.</p>':'<p>Login to sync your data across devices.</p>')]},
+  language:function(){
+    var cur=(typeof localStorage!=="undefined"&&localStorage.getItem("syllabusLang"))||"en";
+    if(cur!=="bn")cur="en";
+    return["Language",
+      '<div class="st-note"><b>App language</b><p>Switches navigation and shell labels. Your study data is unchanged.</p></div>'+
+      '<div style="display:grid;gap:10px;margin-top:8px">'+
+      '<button type="button" class="btn '+(cur==="en"?"primary":"")+'" data-act="lang-en" style="justify-content:flex-start">🇬🇧 English'+(cur==="en"?"  ✓":"")+'</button>'+
+      '<button type="button" class="btn '+(cur==="bn"?"primary":"")+'" data-act="lang-bn" style="justify-content:flex-start">🇧🇩 বাংলা'+(cur==="bn"?"  ✓":"")+'</button>'+
+      '</div>'];
+  },
+  motion:function(){
+    var cur="normal";
+    try{ cur=localStorage.getItem("syllabusMotionV2")||"normal"; }catch(e){}
+    if(["off","subtle","normal","dynamic"].indexOf(cur)<0)cur="normal";
+    function row(id,label,desc){
+      return '<button type="button" class="btn '+(cur===id?"primary":"")+'" data-act="motion-'+id+'" style="justify-content:flex-start;text-align:left;padding:12px 14px"><b>'+label+'</b>'+(cur===id?"  ✓":"")+'<br><small style="opacity:.8">'+desc+'</small></button>';
+    }
+    return["Animation intensity",
+      '<div class="st-note"><b>Interface motion</b><p>Does not change your chapter progress animation style (A–P).</p></div>'+
+      '<div style="display:grid;gap:8px;margin-top:8px">'+
+      row("off","Off","No motion effects")+
+      row("subtle","Subtle","Light transitions")+
+      row("normal","Normal","Balanced (default)")+
+      row("dynamic","Dynamic","Full motion")+
+      '</div>'];
+  },
+  goals:function(){
+    var dg=120, wg=600;
+    try{ if(typeof goal==="number"&&goal>=10)dg=goal; else dg=Number(localStorage.getItem((typeof KEY!=="undefined"&&KEY.goal)||"dailyStudyGoal"))||120; }catch(e){}
+    try{ if(typeof weeklyGoal==="number"&&weeklyGoal>=30)wg=weeklyGoal; else wg=Number(localStorage.getItem((typeof KEY!=="undefined"&&KEY.weeklyGoal)||"syllabusWeeklyGoal"))||600; }catch(e){}
+    return["Study Goals",
+      '<div class="st-note"><b>Targets for the active academic level</b><p>SSC and HSC keep separate goals.</p></div>'+
+      '<div class="st-pad" style="display:grid;gap:12px">'+
+      '<div><label class="label">🎯 Daily goal (minutes)</label><input id="stDailyGoal" class="input" type="number" min="10" max="1440" value="'+dg+'"></div>'+
+      '<div><label class="label">📅 Weekly goal (minutes)</label><input id="stWeeklyGoal" class="input" type="number" min="30" max="10080" value="'+wg+'"></div>'+
+      btn("saveGoals","Save goals")+
+      '</div>'];
+  },
+    data:function(){return["Data Management",'<div class="st-note"><b>Export</b><p>Download all your study data as a JSON backup file.</p>'+btn("export","⬇ Export backup")+'</div><div class="st-note"><b>Import</b><p>Restore from a backup file you exported earlier.</p>'+btn("import","⬆ Import backup","")+'</div>'+(U()?'<p>☁️ Your data also syncs to your account automatically.</p>':'<p>Login to sync your data across devices.</p>')]},
  sessions:function(){var u=U(),t=u&&u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString():"—";return["Active Sessions",'<div class="st-note"><b>🖥️ This device</b><p>'+esc(devName())+' · Active now<br>Last sign-in: '+esc(t)+'</p></div><p>Lost a phone or used a shared computer? Sign out everywhere else. This device stays logged in.</p>'+btn("others","Sign out other devices")]},
  logout:function(){return["Log Out",'<p>Sign out from this device. Your study data stays saved.</p>'+btn("logout","Log out")]},
  "delete":function(){return["Delete Account",'<p style="color:var(--danger)"><b>This permanently deletes your account and community data. It cannot be undone.</b> Study data saved on this device is not erased.</p>'+fld("fDelPw","Your password","password")+fld("fDelTxt","Type DELETE to confirm","text","DELETE")+btn("del","Delete my account","st-danger")]}
@@ -15376,6 +15500,31 @@ var A={
  notif:function(){try{togglePomodoroAlert()}catch(e){say("Alerts are not available.","error")}setTimeout(function(){if(view==="notifications")open("notifications")},900)},
  rev:function(){try{openRevisionIntervalModal()}catch(e){}},
  "export":function(){try{exportBackup()}catch(e){say("Export failed.","error")}},
+ "lang-en":function(){try{if(typeof setAppLanguage==="function")setAppLanguage("en");else localStorage.setItem("syllabusLang","en");open("language");say("Language: English","ok")}catch(e){say("Could not change language.","error")}},
+ "lang-bn":function(){try{if(typeof setAppLanguage==="function")setAppLanguage("bn");else localStorage.setItem("syllabusLang","bn");open("language");say("ভাষা: বাংলা","ok")}catch(e){say("Could not change language.","error")}},
+ "motion-off":function(){try{localStorage.setItem("syllabusMotionV2","off");if(window.V2Motion&&typeof V2Motion.set==="function")V2Motion.set("off");else document.documentElement.setAttribute("data-motion","off");open("motion");say("Motion: Off","ok")}catch(e){}},
+ "motion-subtle":function(){try{localStorage.setItem("syllabusMotionV2","subtle");if(window.V2Motion&&typeof V2Motion.set==="function")V2Motion.set("subtle");else document.documentElement.setAttribute("data-motion","subtle");open("motion");say("Motion: Subtle","ok")}catch(e){}},
+ "motion-normal":function(){try{localStorage.setItem("syllabusMotionV2","normal");if(window.V2Motion&&typeof V2Motion.set==="function")V2Motion.set("normal");else document.documentElement.setAttribute("data-motion","normal");open("motion");say("Motion: Normal","ok")}catch(e){}},
+ "motion-dynamic":function(){try{localStorage.setItem("syllabusMotionV2","dynamic");if(window.V2Motion&&typeof V2Motion.set==="function")V2Motion.set("dynamic");else document.documentElement.setAttribute("data-motion","dynamic");open("motion");say("Motion: Dynamic","ok")}catch(e){}},
+ saveGoals:function(){
+   try{
+     var d=Number(($("stDailyGoal")||{}).value), w=Number(($("stWeeklyGoal")||{}).value);
+     if(!Number.isFinite(d)||d<10)return say("Daily goal must be at least 10 minutes.","error");
+     if(!Number.isFinite(w)||w<30)return say("Weekly goal must be at least 30 minutes.","error");
+     d=Math.round(d); w=Math.round(w);
+     if(typeof goal!=="undefined")goal=d;
+     if(typeof weeklyGoal!=="undefined")weeklyGoal=w;
+     var gk=(typeof KEY!=="undefined"&&KEY.goal)||"dailyStudyGoal";
+     var wk=(typeof KEY!=="undefined"&&KEY.weeklyGoal)||"syllabusWeeklyGoal";
+     localStorage.setItem(gk,String(d));
+     localStorage.setItem(wk,String(w));
+     try{var di=document.getElementById("dailyGoalInput");if(di)di.value=d;}catch(e){}
+     try{var wi=document.getElementById("weeklyGoalInput");if(wi)wi.value=w;}catch(e){}
+     try{if(typeof updateDashboard==="function")updateDashboard();}catch(e){}
+     open("goals"); say("Goals saved.","ok");
+   }catch(e){say("Could not save goals.","error")}
+ },
+
  "import":function(){var i=$("backupImportInput");if(i)i.click()},
  others:function(){var x=needAuth();if(!x)return;run("o",async function(){var r=await x.c.auth.signOut({scope:"others"});if(r.error)throw r.error;say("Signed out from all other devices.","ok")})},
  logout:function(){appConfirm("Log out from this device?","Log out").then(function(ok){if(!ok)return;run("lo",async function(){try{if(window.cloudSyncNow)await window.cloudSyncNow()}catch(e){}await communitySignOut();back();T("Logged out.")})})},
