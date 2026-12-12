@@ -4984,7 +4984,7 @@ html.auth-gate #authGate{display:flex}
 @media (max-height:520px){.al-box{gap:8px}.al-box .al-i{font-size:30px}}
 #appLockOverlay{overflow-y:auto}
 </style>
-<link rel="stylesheet" href="./app-shell.css?v=2026-12-09-v2">
+<link rel="stylesheet" href="./app-shell.css?v=2026-12-12-ssc2">
 <style id="communityFixV1">
 /* ===== COMMUNITY FIX v1: quick community switcher, visible section labels on phones ===== */
 .community-quick{display:none}
@@ -5121,8 +5121,8 @@ html[data-theme="anime"] :is(input,select,textarea):focus{outline:none;border-co
 }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&family=Outfit:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./visual2.css?v=2026-12-09-v2">
-<link rel="stylesheet" href="./scheduler.css?v=2026-12-09-v2">
+<link rel="stylesheet" href="./visual2.css?v=2026-12-12-ssc2">
+<link rel="stylesheet" href="./scheduler.css?v=2026-12-12-ssc2">
 </head>
 
 
@@ -5884,7 +5884,9 @@ html[data-theme="anime"] :is(input,select,textarea):focus{outline:none;border-co
 </footer>
 
 <script>
-const BOOKS = {
+/* ========== Dual-level Syllabus Manager (SSC + HSC) ========== */
+/* Defaults — never mutate these objects in place */
+const DEFAULT_HSC_BOOKS = {
     "Physics 1st Paper":["ভৌত জগৎ ও পরিমাপ","ভেক্টর","গতিবিদ্যা","নিউটনিয়ান বলবিদ্যা","কাজ, শক্তি ও ক্ষমতা","মহাকর্ষ ও অভিকর্ষ","পদার্থের গাঠনিক ধর্ম","পর্যায়বৃত্ত গতি","তরঙ্গ","আদর্শ গ্যাস ও গ্যাসের গতিতত্ত্ব"],
     "Physics 2nd Paper":["তাপগতিবিদ্যা","স্থির তড়িৎ","চল তড়িৎ","তড়িৎ প্রবাহের চৌম্বক ক্রিয়া","তড়িৎচৌম্বকীয় আবেশ ও পরিবর্তী প্রবাহ","জ্যামিতিক আলোকবিজ্ঞান","ভৌত আলোকবিজ্ঞান","আধুনিক পদার্থবিজ্ঞানের সূচনা","পরমাণু মডেল ও নিউক্লিয়ার পদার্থবিজ্ঞান","সেমিকন্ডাক্টর ও ইলেকট্রনিক্স","জ্যোতির্বিজ্ঞান"],
     "Chemistry 1st Paper":["ল্যাবরেটরির নিরাপদ ব্যবহার","গুণগত রসায়ন","মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন","রাসায়নিক পরিবর্তন","কর্মমুখী রসায়ন"],
@@ -5894,13 +5896,740 @@ const BOOKS = {
     "Botany":["কোষ ও এর গঠন","কোষ বিভাজন","কোষ রসায়ন","অণুজীব","শৈবাল ও ছত্রাক","ব্রায়োফাইটা ও টেরিডোফাইটা","নগ্নবীজী ও আবৃতবীজী উদ্ভিদ","টিস্যু ও টিস্যুতন্ত্র","উদ্ভিদ শারীরতত্ত্ব","উদ্ভিদ প্রজনন","জীবপ্রযুক্তি","পরিবেশ ও সংরক্ষণ"],
     "Zoology":["প্রাণীর বৈচিত্র্য ও শ্রেণিবিন্যাস","প্রাণীর পরিচিতি","পরিপাক ও শোষণ","রক্ত ও সঞ্চালন","শ্বাসক্রিয়া ও শ্বসন","বর্জ্য নিষ্কাশন","চলন ও অঙ্গচালনা","সমন্বয় ও নিয়ন্ত্রণ","মানব জীবনের ধারাবাহিকতা","মানবদেহের প্রতিরক্ষা","জিনতত্ত্ব ও বিবর্তন","প্রাণীর আচরণ"]
 };
-
-// E.B.I. = only for Pomodoro + Study History (NOT in syllabus)
-const POMO_BOOKS = {...BOOKS, "E.B.I.":["E.B.I."]};
-
-const ICONS = {
+const DEFAULT_HSC_ICONS = {
     "Physics 1st Paper":"⚛️","Physics 2nd Paper":"🔬","Chemistry 1st Paper":"🧪","Chemistry 2nd Paper":"🧫","Higher Math 1st Paper":"📐","Higher Math 2nd Paper":"📊","Botany":"🌱","Zoology":"🦎"
 };
+/* SSC Science defaults extracted exactly from StudyHub BOOKS */
+const DEFAULT_SSC_BOOKS = {
+    "পদার্থবিজ্ঞান":["ভৌত রাশি এবং পরিমাপ","গতি","বল","কাজ, শক্তি ও ক্ষমতা","পদার্থের অবস্থা ও চাপ","বস্তুর ওপর তাপের প্রভাব","তরঙ্গ ও শব্দ","আলোর প্রতিফলন","আলোর প্রতিসরণ","স্থির বিদ্যুৎ","চল বিদ্যুৎ","বিদ্যুতের চৌম্বক ক্রিয়া","আধুনিক পদার্থবিজ্ঞান ও ইলেকট্রনিক্স","জীবন বাঁচাতে পদার্থবিজ্ঞান"],
+    "রসায়ন":["রসায়নের ধারণা","পদার্থের অবস্থা","পদার্থের গঠন","পর্যায় সারণি","রাসায়নিক বন্ধন","মোলের ধারণা ও রাসায়নিক গণনা","রাসায়নিক বিক্রিয়া","রসায়ন ও শক্তি","এসিড-ক্ষার সমতা","খনিজ সম্পদ: ধাতু-অধাতু","খনিজ সম্পদ: জীবাশ্ম","আমাদের জীবনে রসায়ন"],
+    "সাধারণ গণিত":["বাস্তব সংখ্যা","সেট ও ফাংশন","বীজগাণিতিক রাশি","সূচক ও লগারিদম","একচলকবিশিষ্ট সমীকরণ","রেখা, কোণ ও ত্রিভুজ","ব্যবহারিক জ্যামিতি","বৃত্ত","ত্রিকোণমিতিক অনুপাত","দূরত্ব ও উচ্চতা","বীজগাণিতিক অনুপাত ও সমানুপাত","দুই চলকবিশিষ্ট সরল সহসমীকরণ","সসীম ধারা","অনুপাত, সদৃশতা ও প্রতিসমতা","ক্ষেত্রফল সম্পর্কিত উপপাদ্য ও সম্পাদ্য","পরিমিতি","পরিসংখ্যান"],
+    "উচ্চতর গণিত":["সেট ও ফাংশন","বীজগাণিতিক রাশি","জ্যামিতি","জ্যামিতিক অঙ্কন","সমীকরণ","অসমতা","অসীম ধারা","ত্রিকোণমিতি","সূচকীয় ও লগারিদমীয় ফাংশন","দ্বিপদী বিস্তৃতি","স্থানাঙ্ক জ্যামিতি","সমতলীয় ভেক্টর","ঘন জ্যামিতি","সম্ভাবনা"],
+    "জীববিজ্ঞান":["জীবন পাঠ","জীবকোষ ও টিস্যু","কোষ বিভাজন","জীবনীশক্তি","খাদ্য, পুষ্টি এবং পরিপাক","জীবে পরিবহন","গ্যাসীয় বিনিময়","রেচন প্রক্রিয়া","দৃঢ়তা প্রদান ও চলন","সমন্বয়","জীবের প্রজনন","জীবের বংশগতি ও বিবর্তন","জীবের পরিবেশ","জীবপ্রযুক্তি"],
+    "বাংলাদেশ ও বিশ্বপরিচয়":["পূর্ব বাংলার আন্দোলন ও জাতীয়তাবাদের উত্থান (১৯৪৭-১৯৭০)","স্বাধীন বাংলাদেশ","সৌরজগৎ ও ভূমণ্ডল","বাংলাদেশের ভূপ্রকৃতি ও জলবায়ু","বাংলাদেশের নদ-নদী ও প্রাকৃতিক সম্পদ","রাষ্ট্র, নাগরিকতা ও আইন","বাংলাদেশ সরকারের অঙ্গসমূহ ও প্রশাসন ব্যবস্থা","বাংলাদেশের গণতন্ত্র ও নির্বাচন","জাতিসংঘ ও বাংলাদেশ","টেকসই উন্নয়ন অভীষ্ট (SDG)","জাতীয় সম্পদ ও অর্থনৈতিক ব্যবস্থা","অর্থনৈতিক নির্দেশকসমূহ ও বাংলাদেশের অর্থনীতির প্রকৃতি","বাংলাদেশ সরকারের অর্থ ও ব্যাংক ব্যবস্থা","বাংলাদেশের সামাজিক পরিবর্তন","বাংলাদেশের সামাজিক সমস্যা ও এর প্রতিকার","বাংলাদেশের সাংস্কৃতিক বৈচিত্র্য"],
+    "তথ্য ও যোগাযোগ প্রযুক্তি":["তথ্য ও যোগাযোগ প্রযুক্তি এবং আমাদের বাংলাদেশ","কম্পিউটার ও কম্পিউটার ব্যবহারকারীর নিরাপত্তা","আমার শিক্ষায় ইন্টারনেট","আমার লেখালেখি ও হিসাব","মাল্টিমিডিয়া ও গ্রাফিক্স","ডাটাবেজ এর ব্যবহার"],
+    "ইসলাম ও নৈতিক শিক্ষা":["আকাইদ ও নৈতিক জীবন","শরীয়তের উৎস","ইবাদত","আখলাক","আদর্শ জীবনচরিত"]
+};
+const DEFAULT_SSC_ICONS = {
+    "পদার্থবিজ্ঞান":"⚛️","রসায়ন":"🧪","সাধারণ গণিত":"➗","উচ্চতর গণিত":"📐","জীববিজ্ঞান":"🌿","বাংলাদেশ ও বিশ্বপরিচয়":"🌏","তথ্য ও যোগাযোগ প্রযুক্তি":"💻","ইসলাম ও নৈতিক শিক্ষা":"📖"
+};
+
+/* Live globals — every feature reads these (Central Syllabus Manager) */
+let BOOKS = {};
+let ICONS = {};
+let POMO_BOOKS = {};
+
+function _cloneBooks(src){
+  const out = {};
+  Object.keys(src||{}).forEach(k=>{ out[k] = Array.isArray(src[k]) ? src[k].slice() : []; });
+  return out;
+}
+function _defaultBooksFor(level){ return level === "ssc" ? DEFAULT_SSC_BOOKS : DEFAULT_HSC_BOOKS; }
+function _defaultIconsFor(level){ return level === "ssc" ? DEFAULT_SSC_ICONS : DEFAULT_HSC_ICONS; }
+
+/* Academic level: missing → HSC (legacy existing users). Never force re-onboarding. */
+const ACADEMIC_LEVEL_KEY = "syllabusAcademicLevel";
+let academicLevel = (function(){
+  try{
+    const v = localStorage.getItem(ACADEMIC_LEVEL_KEY);
+    if(v === "ssc" || v === "hsc") return v;
+    // Existing user with data and no level → treat as HSC, stamp it idempotently
+    const hasLegacy = !!(localStorage.getItem("syllabusTracker") || localStorage.getItem("pomodoroDailyHistory") || localStorage.getItem("studentExamPlanner") || localStorage.getItem("syllabusUserName") || localStorage.getItem("dailyStudyGoal"));
+    if(hasLegacy){ try{ localStorage.setItem(ACADEMIC_LEVEL_KEY, "hsc"); }catch(_e){} return "hsc"; }
+    return null; // brand-new user — onboarding will set
+  }catch(_e){ return "hsc"; }
+})();
+function getAcademicLevel(){ return academicLevel === "ssc" ? "ssc" : "hsc"; }
+function isSSC(){ return getAcademicLevel() === "ssc"; }
+
+/* Per-level localStorage key maps. HSC keeps ALL legacy key names unchanged. */
+const LEVEL_STORAGE = {
+  hsc: {
+    progress:"syllabusTracker", last:"syllabusLastChapter", collapsed:"syllabusCollapsed",
+    history:"pomodoroDailyHistory", exams:"studentExamPlanner", goal:"dailyStudyGoal",
+    todos:"syllabusTodos", todoPlans:"syllabusTodoPlans", notes:"syllabusNotes",
+    revisions:"syllabusRevisions", weeklyGoal:"syllabusWeeklyGoal",
+    achievements:"syllabusAchievements", revisionInterval:"syllabusRevisionInterval",
+    customBooks:"syllabusCustomBooks", subjectMeta:"syllabusSubjectMeta",
+    focusSubjects:"syllabusFocusSubjects",
+    pomoState:"syllabusPomoState",
+    gamification:"syllabusGamificationV1",
+    scheduler:"syllabusSchedulerV1",
+    schedulerActive:"syllabusSchedulerActiveV1",
+    reminders:"syllabusReminders"
+  },
+  ssc: {
+    progress:"syllabusTracker_ssc", last:"syllabusLastChapter_ssc", collapsed:"syllabusCollapsed_ssc",
+    history:"pomodoroDailyHistory_ssc", exams:"studentExamPlanner_ssc", goal:"dailyStudyGoal_ssc",
+    todos:"syllabusTodos_ssc", todoPlans:"syllabusTodoPlans_ssc", notes:"syllabusNotes_ssc",
+    revisions:"syllabusRevisions_ssc", weeklyGoal:"syllabusWeeklyGoal_ssc",
+    achievements:"syllabusAchievements_ssc", revisionInterval:"syllabusRevisionInterval_ssc",
+    customBooks:"syllabusCustomBooks_ssc", subjectMeta:"syllabusSubjectMeta_ssc",
+    focusSubjects:"syllabusFocusSubjects_ssc",
+    pomoState:"syllabusPomoState_ssc",
+    gamification:"syllabusGamificationV1_ssc",
+    scheduler:"syllabusSchedulerV1_ssc",
+    schedulerActive:"syllabusSchedulerActiveV1_ssc",
+    reminders:"syllabusReminders_ssc"
+  }
+};
+function levelKeys(level){ return LEVEL_STORAGE[level === "ssc" ? "ssc" : "hsc"]; }
+function activeKeys(){ return levelKeys(getAcademicLevel()); }
+
+/* Apply active syllabus into BOOKS / ICONS / POMO_BOOKS (single source of truth) */
+function applyActiveSyllabus(){
+  const level = getAcademicLevel();
+  const keys = levelKeys(level);
+  let custom = null;
+  try{ custom = JSON.parse(localStorage.getItem(keys.customBooks)); }catch(_e){ custom = null; }
+  if(custom && typeof custom === "object" && !Array.isArray(custom) && Object.keys(custom).length){
+    BOOKS = _cloneBooks(custom);
+  } else {
+    BOOKS = _cloneBooks(_defaultBooksFor(level));
+  }
+  ICONS = Object.assign({}, _defaultIconsFor(level));
+  // subjectMeta may hold icons for custom subjects
+  let meta = null;
+  try{ meta = JSON.parse(localStorage.getItem(keys.subjectMeta)); }catch(_e){ meta = null; }
+  if(meta && typeof meta === "object"){
+    Object.keys(meta).forEach(id=>{
+      if(meta[id] && meta[id].icon) ICONS[meta[id].name || id] = meta[id].icon;
+    });
+  }
+  // Ensure every book has an icon fallback
+  Object.keys(BOOKS).forEach(b=>{ if(!ICONS[b]) ICONS[b] = "📘"; });
+  POMO_BOOKS = Object.assign({}, BOOKS, {"E.B.I.":["E.B.I."]});
+  try{ window.BOOKS = BOOKS; window.ICONS = ICONS; window.POMO_BOOKS = POMO_BOOKS; }catch(_e){}
+}
+function persistCustomBooks(){
+  const keys = activeKeys();
+  try{ localStorage.setItem(keys.customBooks, JSON.stringify(_cloneBooks(BOOKS))); }catch(_e){}
+}
+
+/* Remap book/chapter references across exams, todos, notes, revisions, focus, history, scheduler.
+   mapFn(book, chapter1) -> {book, chapter} | null (null = drop reference) */
+function _mapBookChapterRef(mapFn){
+  // exams: [{chapters:[{book,chapter}]}]
+  if(Array.isArray(exams)){
+    exams.forEach(e=>{
+      if(!e || !Array.isArray(e.chapters)) return;
+      e.chapters = e.chapters.map(ch=>{
+        if(!ch) return null;
+        const r = mapFn(ch.book, Number(ch.chapter));
+        return r ? {book:r.book, chapter:r.chapter} : null;
+      }).filter(Boolean);
+    });
+    try{ save(KEY.exams, exams); }catch(_e){}
+  }
+  // todos
+  if(Array.isArray(todos)){
+    todos.forEach(t=>{
+      if(!t || !t.book) return;
+      const r = mapFn(t.book, t.chapter != null ? Number(t.chapter) : null);
+      if(!r){ t.book=null; t.chapter=null; }
+      else { t.book=r.book; t.chapter=r.chapter; }
+    });
+    try{ save(KEY.todos, todos); }catch(_e){}
+  }
+  // todoPlans (multi-day): may contain items with book/chapter
+  if(Array.isArray(todoPlans)){
+    todoPlans.forEach(p=>{
+      if(!p) return;
+      if(Array.isArray(p.items)){
+        p.items.forEach(it=>{
+          if(!it || !it.book) return;
+          const r = mapFn(it.book, it.chapter != null ? Number(it.chapter) : null);
+          if(!r){ it.book=null; it.chapter=null; }
+          else { it.book=r.book; it.chapter=r.chapter; }
+        });
+      }
+      if(Array.isArray(p.chapters)){
+        p.chapters = p.chapters.map(ch=>{
+          if(!ch) return null;
+          const r = mapFn(ch.book, Number(ch.chapter));
+          return r ? {book:r.book, chapter:r.chapter} : null;
+        }).filter(Boolean);
+      }
+      if(p.book){
+        const r = mapFn(p.book, p.chapter != null ? Number(p.chapter) : null);
+        if(!r){ p.book=null; p.chapter=null; }
+        else { p.book=r.book; p.chapter=r.chapter; }
+      }
+    });
+    try{ save(KEY.todoPlans, todoPlans); }catch(_e){}
+  }
+  // notes: {id:{book,chapter,...}}
+  if(notes && typeof notes === "object"){
+    Object.keys(notes).forEach(id=>{
+      const n = notes[id];
+      if(!n || !n.book) return;
+      const r = mapFn(n.book, n.chapter != null ? Number(n.chapter) : null);
+      if(!r){ n.book=null; n.chapter=null; }
+      else { n.book=r.book; n.chapter=r.chapter; }
+    });
+    try{ save(KEY.notes, notes); }catch(_e){}
+  }
+  // revisions: keyed by book__chapter often
+  if(revisions && typeof revisions === "object"){
+    const next = {};
+    Object.keys(revisions).forEach(k=>{
+      const v = revisions[k];
+      if(!v) return;
+      let book = v.book, ch = v.chapter != null ? Number(v.chapter) : null;
+      if(!book && typeof k === "string" && k.indexOf("__")>0){
+        const i = k.lastIndexOf("__");
+        book = k.slice(0,i); ch = Number(k.slice(i+2));
+      }
+      if(!book){ next[k]=v; return; }
+      const r = mapFn(book, ch);
+      if(!r){
+        next["__orphan_rev__"+k] = v;
+        return;
+      }
+      const nk = r.book + "__" + r.chapter;
+      next[nk] = Object.assign({}, v, {book:r.book, chapter:r.chapter});
+    });
+    revisions = next;
+    try{ save(KEY.revisions, revisions); }catch(_e){}
+  }
+  // focus subjects (names only)
+  try{
+    const fk = activeKeys().focusSubjects;
+    let foc = [];
+    try{ foc = JSON.parse(localStorage.getItem(fk)||"[]"); }catch(_e){ foc=[]; }
+    if(Array.isArray(foc)){
+      foc = foc.map(b=>{
+        const r = mapFn(b, null);
+        return r ? r.book : null;
+      }).filter(Boolean);
+      // unique
+      foc = foc.filter((b,i,a)=>a.indexOf(b)===i);
+      localStorage.setItem(fk, JSON.stringify(foc));
+    }
+  }catch(_e){}
+  // history byBook / byChapter if present
+  if(history && typeof history === "object"){
+    Object.keys(history).forEach(day=>{
+      const h = history[day];
+      if(!h || typeof h !== "object") return;
+      if(h.byBook && typeof h.byBook === "object"){
+        const nb = {};
+        Object.keys(h.byBook).forEach(b=>{
+          const r = mapFn(b, null);
+          if(r) nb[r.book] = (nb[r.book]||0) + (Number(h.byBook[b])||0);
+          else nb["__orphan__"+b] = h.byBook[b];
+        });
+        h.byBook = nb;
+      }
+      if(h.byChapter && typeof h.byChapter === "object"){
+        const nc = {};
+        Object.keys(h.byChapter).forEach(k=>{
+          let book=k, ch=null;
+          if(k.indexOf("__")>0){ const i=k.lastIndexOf("__"); book=k.slice(0,i); ch=Number(k.slice(i+2)); }
+          const r = mapFn(book, ch);
+          if(r){
+            const nk = r.chapter != null ? (r.book+"__"+r.chapter) : r.book;
+            nc[nk] = (nc[nk]||0) + (Number(h.byChapter[k])||0);
+          } else nc["__orphan__"+k] = h.byChapter[k];
+        });
+        h.byChapter = nc;
+      }
+    });
+    try{ save(KEY.history, history); }catch(_e){}
+  }
+  // scheduler routines (level-scoped key)
+  try{
+    const sk = activeKeys().scheduler;
+    let S = null;
+    try{ S = JSON.parse(localStorage.getItem(sk)||"null"); }catch(_e){ S=null; }
+    if(S && S.routines && typeof S.routines === "object"){
+      Object.keys(S.routines).forEach(rid=>{
+        const r0 = S.routines[rid];
+        if(!r0) return;
+        const slots = r0.slots || r0.sessions || [];
+        if(Array.isArray(slots)){
+          slots.forEach(sl=>{
+            if(!sl || !sl.book) return;
+            const r = mapFn(sl.book, sl.chapter != null ? Number(sl.chapter) : null);
+            if(!r){ sl.book=null; sl.chapter=null; }
+            else { sl.book=r.book; sl.chapter=r.chapter; }
+          });
+        }
+      });
+      localStorage.setItem(sk, JSON.stringify(S));
+    }
+  }catch(_e){}
+  // pomodoro live state book/chapter
+  try{
+    if(typeof pomo !== "undefined" && pomo && pomo.book){
+      const r = mapFn(pomo.book, pomo.chapter != null ? Number(pomo.chapter) : null);
+      if(!r){ pomo.book=""; pomo.chapter=null; }
+      else { pomo.book=r.book; pomo.chapter=r.chapter; }
+      if(typeof savePomoState === "function") savePomoState();
+    }
+  }catch(_e){}
+}
+function _remapRenameSubject(oldName, newName){
+  _mapBookChapterRef(function(book, ch){
+    if(book !== oldName) return {book:book, chapter:ch};
+    return {book:newName, chapter:ch};
+  });
+}
+function _remapDeleteSubject(name){
+  _mapBookChapterRef(function(book, ch){
+    if(book === name) return null;
+    return {book:book, chapter:ch};
+  });
+}
+function _remapChapterIndex(subject, oldToNew /* {old1:new1|null} */){
+  _mapBookChapterRef(function(book, ch){
+    if(book !== subject) return {book:book, chapter:ch};
+    if(ch == null || !Number.isFinite(ch)) return {book:book, chapter:ch};
+    if(!(ch in oldToNew) || oldToNew[ch] == null) return null;
+    return {book:book, chapter:oldToNew[ch]};
+  });
+}
+
+
+/* Load level-scoped academic data into the in-memory globals used by the rest of the app */
+function loadLevelDataIntoMemory(){
+  const K = activeKeys();
+  // KEY object is updated so existing save()/load() calls keep working for the active level
+  KEY.progress = K.progress; KEY.last = K.last; KEY.collapsed = K.collapsed;
+  KEY.history = K.history; KEY.exams = K.exams; KEY.goal = K.goal;
+  KEY.todos = K.todos; KEY.todoPlans = K.todoPlans; KEY.notes = K.notes;
+  KEY.revisions = K.revisions; KEY.weeklyGoal = K.weeklyGoal;
+  KEY.achievements = K.achievements; KEY.revisionInterval = K.revisionInterval;
+
+  progress = load(KEY.progress, {});
+  last = load(KEY.last, null);
+  collapsed = load(KEY.collapsed, {});
+  history = load(KEY.history, {});
+  exams = load(KEY.exams, []);
+  goal = Number(localStorage.getItem(KEY.goal));
+  if(!goal || isNaN(goal) || goal < 10) goal = 120;
+  if(!progress||typeof progress!=="object"||Array.isArray(progress)) progress={};
+  if(!collapsed||typeof collapsed!=="object"||Array.isArray(collapsed)) collapsed={};
+  if(!history||typeof history!=="object"||Array.isArray(history)) history={};
+  if(!Array.isArray(exams)) exams=[];
+  todos = load(KEY.todos, []); if(!Array.isArray(todos)) todos=[];
+  todoPlans = load(KEY.todoPlans, []); if(!Array.isArray(todoPlans)) todoPlans=[];
+  notes = load(KEY.notes, {}); if(!notes||typeof notes!=="object"||Array.isArray(notes)) notes={};
+  revisions = load(KEY.revisions, {}); if(!revisions||typeof revisions!=="object"||Array.isArray(revisions)) revisions={};
+  weeklyGoal = Number(localStorage.getItem(KEY.weeklyGoal));
+  if(!weeklyGoal || isNaN(weeklyGoal) || weeklyGoal < 30) weeklyGoal = 600;
+  achievements = load(KEY.achievements, {}); if(!achievements||typeof achievements!=="object"||Array.isArray(achievements)) achievements={};
+  revisionIntervalDays = Number(localStorage.getItem(KEY.revisionInterval));
+  if(!revisionIntervalDays || isNaN(revisionIntervalDays) || revisionIntervalDays < 1) revisionIntervalDays = 7;
+  applyActiveSyllabus();
+}
+
+/* Persist current in-memory academic data to the active level's keys */
+function persistLevelDataFromMemory(){
+  try{
+    save(KEY.progress, progress);
+    save(KEY.last, last);
+    save(KEY.collapsed, collapsed);
+    save(KEY.history, history);
+    save(KEY.exams, exams);
+    localStorage.setItem(KEY.goal, String(goal));
+    save(KEY.todos, todos);
+    save(KEY.todoPlans, todoPlans);
+    save(KEY.notes, notes);
+    save(KEY.revisions, revisions);
+    localStorage.setItem(KEY.weeklyGoal, String(weeklyGoal));
+    save(KEY.achievements, achievements);
+    localStorage.setItem(KEY.revisionInterval, String(revisionIntervalDays));
+  }catch(_e){}
+}
+
+function setAcademicLevel(level, opts){
+  opts = opts || {};
+  const next = level === "ssc" ? "ssc" : "hsc";
+  const prev = getAcademicLevel();
+  if(next === prev && academicLevel !== null && !opts.force) return false;
+  // Persist live pomo for current level before switching
+  try{ if(typeof savePomoState === "function") savePomoState(); }catch(_e){}
+  try{ if(typeof pomo !== "undefined" && pomo && pomo.timer){ clearInterval(pomo.timer); pomo.timer=null; pomo.running=false; } }catch(_e){}
+  // Save current level data first
+  try{ persistLevelDataFromMemory(); }catch(_e){}
+  academicLevel = next;
+  try{ localStorage.setItem(ACADEMIC_LEVEL_KEY, next); }catch(_e){}
+  loadLevelDataIntoMemory();
+  // Restore level-specific pomodoro state (or clear)
+  try{
+    if(typeof pomo !== "undefined" && pomo){
+      pomo.running=false; pomo.started=false; pomo.awaitingNext=false; pomo.book=""; pomo.chapter=null;
+      pomo.remaining=Number(pomo.focus||25)*60; pomo.end=0; pomo.session=1; pomo.mode="focus";
+    }
+    if(typeof restorePomoState === "function") restorePomoState();
+    if(typeof populatePomoPickers === "function") populatePomoPickers();
+    if(typeof updatePomoDisplay === "function") updatePomoDisplay();
+  }catch(_e){}
+  // Point shell gamification + focus keys at active level
+  try{ if(typeof window.__setLevelAwareShellKeys === "function") window.__setLevelAwareShellKeys(next); }catch(_e){}
+  // Scheduler: reload from level-scoped key if bridge available
+  try{
+    if(window.SchedulerCore){
+      // temporarily swap storage key via global if core exposes reload
+      if(typeof window.SchedulerCore.reloadFromKey === "function"){
+        window.SchedulerCore.reloadFromKey(activeKeys().scheduler);
+      } else if(typeof window.SchedulerCore.refreshAll === "function"){
+        window.SchedulerCore.refreshAll();
+      }
+    }
+  }catch(_e){}
+  // Refresh UI surfaces that depend on syllabus / progress
+  try{ if(typeof renderSyllabus === "function") renderSyllabus(); }catch(_e){}
+  try{ if(typeof updateDashboard === "function") updateDashboard(); }catch(_e){}
+  try{ if(typeof renderExams === "function") renderExams(); }catch(_e){}
+  try{ if(typeof renderTodos === "function") renderTodos(); }catch(_e){}
+  try{ if(typeof renderTodoList === "function") renderTodoList(); }catch(_e){}
+  try{ if(typeof renderNotes === "function") renderNotes(); }catch(_e){}
+  try{ if(typeof renderRevision === "function") renderRevision(); }catch(_e){}
+  try{ if(typeof renderRevisions === "function") renderRevisions(); }catch(_e){}
+  try{ if(typeof notifyCommunity === "function") notifyCommunity(); }catch(_e){}
+  try{ if(typeof window.renderCards === "function") window.renderCards(true); }catch(_e){}
+  try{ if(window.SchedulerCore && typeof window.SchedulerCore.refreshAll === "function") window.SchedulerCore.refreshAll(); }catch(_e){}
+  return true;
+}
+
+/* ---------- Subject & Chapter CRUD (Central Syllabus Manager) ---------- */
+function syllabusAddSubject(name, icon){
+  name = String(name||"").trim();
+  if(!name) return {ok:false, error:"Name required"};
+  if(BOOKS[name]) return {ok:false, error:"Subject already exists"};
+  BOOKS[name] = [];
+  if(icon) ICONS[name] = icon; else if(!ICONS[name]) ICONS[name] = "📘";
+  POMO_BOOKS = Object.assign({}, BOOKS, {"E.B.I.":["E.B.I."]});
+  persistCustomBooks();
+  _syllabusNotifyChange();
+  return {ok:true};
+}
+function syllabusRenameSubject(oldName, newName){
+  oldName = String(oldName||""); newName = String(newName||"").trim();
+  if(!BOOKS[oldName]) return {ok:false, error:"Subject not found"};
+  if(!newName) return {ok:false, error:"Name required"};
+  if(newName !== oldName && BOOKS[newName]) return {ok:false, error:"Name already used"};
+  if(newName === oldName) return {ok:true};
+  const chs = BOOKS[oldName].slice();
+  const icon = ICONS[oldName];
+  // Migrate progress keys book__n
+  const prefix = oldName + "__";
+  const nextProgress = {};
+  Object.keys(progress||{}).forEach(k=>{
+    if(k.indexOf(prefix)===0){
+      nextProgress[newName + "__" + k.slice(prefix.length)] = progress[k];
+    } else nextProgress[k] = progress[k];
+  });
+  progress = nextProgress; save(KEY.progress, progress);
+  // collapsed
+  if(collapsed && collapsed[oldName] !== undefined){ collapsed[newName]=collapsed[oldName]; delete collapsed[oldName]; save(KEY.collapsed, collapsed); }
+  // last chapter pointer
+  if(last && last.book === oldName){ last = {book:newName, chapter:last.chapter}; save(KEY.last, last); }
+  delete BOOKS[oldName]; BOOKS[newName] = chs;
+  if(icon){ ICONS[newName]=icon; delete ICONS[oldName]; }
+  POMO_BOOKS = Object.assign({}, BOOKS, {"E.B.I.":["E.B.I."]});
+  try{ _remapRenameSubject(oldName, newName); }catch(_e){}
+  persistCustomBooks();
+  _syllabusNotifyChange();
+  return {ok:true};
+}
+function syllabusDeleteSubject(name){
+  name = String(name||"");
+  if(!BOOKS[name]) return {ok:false, error:"Subject not found"};
+  // Archive orphan progress under __orphaned__ prefix rather than destroy
+  const prefix = name + "__";
+  Object.keys(progress||{}).forEach(k=>{
+    if(k.indexOf(prefix)===0){
+      progress["__orphan__"+k] = progress[k];
+      delete progress[k];
+    }
+  });
+  save(KEY.progress, progress);
+  if(collapsed){ delete collapsed[name]; save(KEY.collapsed, collapsed); }
+  if(last && last.book === name){ last = null; save(KEY.last, last); }
+  delete BOOKS[name]; delete ICONS[name];
+  POMO_BOOKS = Object.assign({}, BOOKS, {"E.B.I.":["E.B.I."]});
+  try{ _remapDeleteSubject(name); }catch(_e){}
+  persistCustomBooks();
+  _syllabusNotifyChange();
+  return {ok:true};
+}
+function syllabusReorderSubjects(orderedNames){
+  if(!Array.isArray(orderedNames)) return {ok:false};
+  const next = {};
+  orderedNames.forEach(n=>{ if(BOOKS[n]) next[n] = BOOKS[n]; });
+  Object.keys(BOOKS).forEach(n=>{ if(!next[n]) next[n] = BOOKS[n]; });
+  BOOKS = next;
+  POMO_BOOKS = Object.assign({}, BOOKS, {"E.B.I.":["E.B.I."]});
+  persistCustomBooks();
+  _syllabusNotifyChange();
+  return {ok:true};
+}
+function syllabusAddChapter(subject, chapterName, atIndex){
+  subject = String(subject||""); chapterName = String(chapterName||"").trim();
+  if(!BOOKS[subject]) return {ok:false, error:"Subject not found"};
+  if(!chapterName) return {ok:false, error:"Chapter name required"};
+  const arr = BOOKS[subject];
+  const idx = (typeof atIndex === "number" && atIndex >= 0 && atIndex <= arr.length) ? atIndex : arr.length;
+  arr.splice(idx, 0, chapterName);
+  // Shift progress keys for chapters after insert point
+  const shifted = {};
+  Object.keys(progress||{}).forEach(k=>{
+    const m = k.match(/^(.*)__(\d+)$/);
+    if(!m || m[1] !== subject){ shifted[k]=progress[k]; return; }
+    const n = Number(m[2]);
+    if(n > idx) shifted[subject+"__"+(n+1)] = progress[k];
+    else shifted[k] = progress[k];
+  });
+  progress = shifted; save(KEY.progress, progress);
+  // Chapters at idx+ were shifted +1
+  const map = {};
+  for(let n=1;n<=arr.length;n++){
+    if(n <= idx) map[n] = n;
+    else if(n === idx+1) map[n] = null; // new empty slot — no old refs
+    else map[n-1] = n; // wait: old index n (before insert) for n>idx becomes n+1
+  }
+  // Rebuild properly: old length was arr.length-1 before insert
+  const mapIns = {};
+  const oldLen = arr.length - 1;
+  for(let n=1;n<=oldLen;n++){
+    mapIns[n] = n > idx ? n+1 : n;
+  }
+  try{ _remapChapterIndex(subject, mapIns); }catch(_e){}
+  persistCustomBooks();
+  _syllabusNotifyChange();
+  return {ok:true};
+}
+function syllabusRenameChapter(subject, chapterIndex1, newName){
+  subject = String(subject||""); newName = String(newName||"").trim();
+  const arr = BOOKS[subject];
+  if(!arr || chapterIndex1 < 1 || chapterIndex1 > arr.length) return {ok:false, error:"Chapter not found"};
+  if(!newName) return {ok:false, error:"Name required"};
+  arr[chapterIndex1-1] = newName;
+  persistCustomBooks();
+  _syllabusNotifyChange();
+  return {ok:true};
+}
+function syllabusDeleteChapter(subject, chapterIndex1){
+  subject = String(subject||"");
+  const arr = BOOKS[subject];
+  if(!arr || chapterIndex1 < 1 || chapterIndex1 > arr.length) return {ok:false, error:"Chapter not found"};
+  const oldKey = subject + "__" + chapterIndex1;
+  // Archive progress for deleted chapter
+  if(progress && progress[oldKey] !== undefined){
+    progress["__orphan__"+oldKey] = progress[oldKey];
+    delete progress[oldKey];
+  }
+  arr.splice(chapterIndex1-1, 1);
+  // Reindex higher chapter progress keys downward
+  const shifted = {};
+  Object.keys(progress||{}).forEach(k=>{
+    const m = k.match(/^(.*)__(\d+)$/);
+    if(!m || m[1] !== subject){ shifted[k]=progress[k]; return; }
+    const n = Number(m[2]);
+    if(n > chapterIndex1) shifted[subject+"__"+(n-1)] = progress[k];
+    else if(n < chapterIndex1) shifted[k] = progress[k];
+    // n === chapterIndex1 already archived
+  });
+  // keep orphan keys
+  Object.keys(progress||{}).forEach(k=>{ if(k.indexOf("__orphan__")===0) shifted[k]=progress[k]; });
+  progress = shifted; save(KEY.progress, progress);
+  if(last && last.book === subject && last.chapter === chapterIndex1){ last=null; save(KEY.last,last); }
+  else if(last && last.book === subject && last.chapter > chapterIndex1){ last={book:subject,chapter:last.chapter-1}; save(KEY.last,last); }
+  const mapDel = {};
+  // after delete, length is arr.length; old indices: deleted -> null, higher -> -1
+  const newLen = arr.length;
+  for(let n=1;n<=newLen+1;n++){
+    if(n === chapterIndex1) mapDel[n] = null;
+    else if(n > chapterIndex1) mapDel[n] = n-1;
+    else mapDel[n] = n;
+  }
+  try{ _remapChapterIndex(subject, mapDel); }catch(_e){}
+  persistCustomBooks();
+  _syllabusNotifyChange();
+  return {ok:true};
+}
+function syllabusReorderChapters(subject, orderedNames){
+  subject = String(subject||"");
+  if(!BOOKS[subject] || !Array.isArray(orderedNames)) return {ok:false};
+  const old = BOOKS[subject].slice();
+  // Map old index (1-based) → new index via name (first occurrence)
+  const used = {};
+  const newOrder = [];
+  orderedNames.forEach(n=>{
+    const i = old.findIndex((x,idx)=> x===n && !used[idx]);
+    if(i>=0){ used[i]=1; newOrder.push(n); }
+  });
+  old.forEach((n,i)=>{ if(!used[i]) newOrder.push(n); });
+  // Build index map old1 → new1
+  const map = {};
+  old.forEach((n,i)=>{
+    const ni = newOrder.indexOf(n);
+    // handle duplicates by consuming
+    map[i+1] = (ni>=0 ? ni+1 : i+1);
+  });
+  // Better map with unique tracking
+  const nameToNew = {};
+  newOrder.forEach((n,i)=>{ if(nameToNew[n]===undefined) nameToNew[n]=i+1; });
+  const oldToNew = {};
+  const claimed = {};
+  old.forEach((n,i)=>{
+    let base = nameToNew[n];
+    // find matching unused slot for duplicate names
+    for(let j=0;j<newOrder.length;j++){
+      if(newOrder[j]===n && !claimed[j]){ claimed[j]=1; oldToNew[i+1]=j+1; break; }
+    }
+  });
+  const shifted = {};
+  Object.keys(progress||{}).forEach(k=>{
+    const m = k.match(/^(.*)__(\d+)$/);
+    if(!m || m[1] !== subject){ shifted[k]=progress[k]; return; }
+    const n = Number(m[2]);
+    const nn = oldToNew[n] || n;
+    shifted[subject+"__"+nn] = progress[k];
+  });
+  Object.keys(progress||{}).forEach(k=>{ if(k.indexOf("__orphan__")===0) shifted[k]=progress[k]; });
+  progress = shifted; save(KEY.progress, progress);
+  BOOKS[subject] = newOrder;
+  try{ _remapChapterIndex(subject, oldToNew); }catch(_e){}
+  persistCustomBooks();
+  _syllabusNotifyChange();
+  return {ok:true};
+}
+function syllabusResetToDefault(){
+  const level = getAcademicLevel();
+  const keys = levelKeys(level);
+  try{ localStorage.removeItem(keys.customBooks); }catch(_e){}
+  applyActiveSyllabus();
+  _syllabusNotifyChange();
+  return {ok:true};
+}
+function _syllabusNotifyChange(){
+  try{ window.BOOKS = BOOKS; window.ICONS = ICONS; window.POMO_BOOKS = POMO_BOOKS; }catch(_e){}
+  try{ if(typeof renderSyllabus === "function") renderSyllabus(); }catch(_e){}
+  try{ if(typeof updateDashboard === "function") updateDashboard(); }catch(_e){}
+  try{ if(typeof fillBookFilters === "function") fillBookFilters(); }catch(_e){}
+  try{ if(typeof todoFillBooks === "function") todoFillBooks(); }catch(_e){}
+  try{ if(typeof notifyCommunity === "function") notifyCommunity(); }catch(_e){}
+  try{ if(window.SchedulerCore && typeof window.SchedulerCore.refreshAll === "function") window.SchedulerCore.refreshAll(); }catch(_e){}
+}
+
+/* Initialize syllabus from storage (before other code uses BOOKS) */
+applyActiveSyllabus();
+
+/* ---------- Syllabus Manager UI ---------- */
+function openSyllabusManager(){
+  const m = document.getElementById("syllabusManagerModal");
+  if(!m) return;
+  const lab = document.getElementById("smLevelLabel");
+  if(lab) lab.textContent = "Level: " + (getAcademicLevel()==="ssc"?"SSC (Class 9–10)":"HSC (Class 11–12)") + " · Changes apply to every feature.";
+  smRender();
+  m.classList.add("show");
+}
+function closeSyllabusManager(){
+  const m = document.getElementById("syllabusManagerModal");
+  if(m) m.classList.remove("show");
+}
+function smRender(){
+  const list = document.getElementById("smList");
+  if(!list) return;
+  const names = Object.keys(BOOKS);
+  if(!names.length){ list.innerHTML = '<p class="sub">No subjects yet. Add one.</p>'; return; }
+  list.innerHTML = names.map((b,bi)=>{
+    const chs = BOOKS[b]||[];
+    const icon = (ICONS&&ICONS[b])||"📘";
+    const chHtml = chs.map((c,ci)=>`
+      <div class="sm-ch" style="display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:var(--soft,rgba(0,0,0,.04));margin-top:4px">
+        <span style="opacity:.6;min-width:22px;font-size:12px">${ci+1}.</span>
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(c)}</span>
+        <button type="button" class="mini" title="Rename" onclick="smRenameChapter('${escAttr(b)}',${ci+1})">✏️</button>
+        <button type="button" class="mini" title="Move up" onclick="smMoveChapter('${escAttr(b)}',${ci+1},-1)" ${ci===0?"disabled":""}>↑</button>
+        <button type="button" class="mini" title="Move down" onclick="smMoveChapter('${escAttr(b)}',${ci+1},1)" ${ci===chs.length-1?"disabled":""}>↓</button>
+        <button type="button" class="mini danger" title="Delete" onclick="smDeleteChapter('${escAttr(b)}',${ci+1})">🗑️</button>
+      </div>`).join("");
+    return `<div class="sm-subj" style="border:1px solid var(--border,#ddd);border-radius:14px;padding:10px 12px;background:var(--card,#fff)">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:18px">${icon}</span>
+        <strong style="flex:1;min-width:80px">${escHtml(b)}</strong>
+        <span class="sub" style="font-size:12px">${chs.length} ch</span>
+        <button type="button" class="mini" onclick="smRenameSubject('${escAttr(b)}')">✏️</button>
+        <button type="button" class="mini" onclick="smMoveSubject(${bi},-1)" ${bi===0?"disabled":""}>↑</button>
+        <button type="button" class="mini" onclick="smMoveSubject(${bi},1)" ${bi===names.length-1?"disabled":""}>↓</button>
+        <button type="button" class="mini danger" onclick="smDeleteSubject('${escAttr(b)}')">🗑️</button>
+      </div>
+      <div style="margin-top:6px">${chHtml}
+        <button type="button" class="mini" style="margin-top:6px" onclick="smAddChapter('${escAttr(b)}')">+ Chapter</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+function escHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+function escAttr(s){ return String(s==null?"":s).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;"); }
+async function smAddSubject(){
+  const name = prompt("New subject name:");
+  if(name==null) return;
+  const r = syllabusAddSubject(name);
+  if(!r.ok){ alert(r.error||"Failed"); return; }
+  smRender();
+}
+async function smRenameSubject(oldName){
+  const name = prompt("Rename subject:", oldName);
+  if(name==null || name===oldName) return;
+  const r = syllabusRenameSubject(oldName, name);
+  if(!r.ok){ alert(r.error||"Failed"); return; }
+  smRender();
+}
+async function smDeleteSubject(name){
+  if(!confirm("Delete subject \""+name+"\" and all its chapters from the syllabus?\n(Progress is archived, not destroyed.)")) return;
+  const r = syllabusDeleteSubject(name);
+  if(!r.ok){ alert(r.error||"Failed"); return; }
+  smRender();
+}
+function smMoveSubject(idx, dir){
+  const names = Object.keys(BOOKS);
+  const j = idx + dir;
+  if(j<0||j>=names.length) return;
+  const tmp = names[idx]; names[idx]=names[j]; names[j]=tmp;
+  syllabusReorderSubjects(names);
+  smRender();
+}
+async function smAddChapter(subject){
+  const name = prompt("New chapter name for "+subject+":");
+  if(name==null) return;
+  const r = syllabusAddChapter(subject, name);
+  if(!r.ok){ alert(r.error||"Failed"); return; }
+  smRender();
+}
+async function smRenameChapter(subject, idx1){
+  const cur = (BOOKS[subject]||[])[idx1-1]||"";
+  const name = prompt("Rename chapter:", cur);
+  if(name==null || name===cur) return;
+  const r = syllabusRenameChapter(subject, idx1, name);
+  if(!r.ok){ alert(r.error||"Failed"); return; }
+  smRender();
+}
+async function smDeleteChapter(subject, idx1){
+  const cur = (BOOKS[subject]||[])[idx1-1]||"";
+  if(!confirm("Delete chapter \""+cur+"\"?\n(Progress is archived, not destroyed.)")) return;
+  const r = syllabusDeleteChapter(subject, idx1);
+  if(!r.ok){ alert(r.error||"Failed"); return; }
+  smRender();
+}
+function smMoveChapter(subject, idx1, dir){
+  const arr = (BOOKS[subject]||[]).slice();
+  const i = idx1-1, j = i+dir;
+  if(j<0||j>=arr.length) return;
+  const t = arr[i]; arr[i]=arr[j]; arr[j]=t;
+  syllabusReorderChapters(subject, arr);
+  smRender();
+}
+document.addEventListener("click", function(e){
+  const m = document.getElementById("syllabusManagerModal");
+  if(m && e.target===m) closeSyllabusManager();
+});
+
 
 const KEY = {
     progress:"syllabusTracker",theme:"syllabusTheme",last:"syllabusLastChapter",collapsed:"syllabusCollapsed",history:"pomodoroDailyHistory",exams:"studentExamPlanner",goal:"dailyStudyGoal",
@@ -5913,8 +6642,23 @@ const KEY = {
     revisionInterval:"syllabusRevisionInterval",
 };
 
+
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){try{console.warn("localStorage save failed",k,e);}catch(_e){}return false;}};
+
+/* Wire KEY to active academic level BEFORE first data load (HSC keeps legacy key names) */
+(function _wireLevelKeys(){
+  try{
+    const K = (typeof activeKeys === "function") ? activeKeys() : null;
+    if(!K) return;
+    KEY.progress=K.progress; KEY.last=K.last; KEY.collapsed=K.collapsed;
+    KEY.history=K.history; KEY.exams=K.exams; KEY.goal=K.goal;
+    KEY.todos=K.todos; KEY.todoPlans=K.todoPlans; KEY.notes=K.notes;
+    KEY.revisions=K.revisions; KEY.weeklyGoal=K.weeklyGoal;
+    KEY.achievements=K.achievements; KEY.revisionInterval=K.revisionInterval;
+  }catch(_e){}
+})();
+
 
 let progress=load(KEY.progress,{}),last=load(KEY.last,null),collapsed=load(KEY.collapsed,{}),history=load(KEY.history,{}),exams=load(KEY.exams,[]);
 let goal=Number(localStorage.getItem(KEY.goal));
@@ -6735,7 +7479,7 @@ function getAudioContext(fromGesture){
 
 let swReg=null;
 // App version — bump this string on every deploy so clients can detect updates.
-const APP_BUILD = "2026-12-12-v2";
+const APP_BUILD = "2026-12-12-ssc2";
 if("serviceWorker" in navigator){
     // Network-first SW + auto-activate so mobile normal refresh gets the latest HTML.
     navigator.serviceWorker.register("./sw.js?v="+APP_BUILD, {scope:"./", updateViaCache:"none"})
@@ -7482,9 +8226,12 @@ function updatePomoDisplay(){
     }catch(_e){}
 }
 
+function pomoStateKey(){
+  try{ return (typeof activeKeys==="function" ? activeKeys().pomoState : null) || "syllabusPomoState"; }catch(_e){ return "syllabusPomoState"; }
+}
 function savePomoState(){
     try{
-        localStorage.setItem("syllabusPomoState",JSON.stringify({
+        localStorage.setItem(pomoStateKey(),JSON.stringify({
             running:pomo.running,started:pomo.started,awaitingNext:pomo.awaitingNext,mode:pomo.mode,
             focus:pomo.focus,break:pomo.break,longBreak:pomo.longBreak,cycles:pomo.cycles,
             remaining:pomo.remaining,end:pomo.end,book:pomo.book,chapter:pomo.chapter,session:pomo.session,lastTick:lastTick
@@ -7494,7 +8241,7 @@ function savePomoState(){
 
 function restorePomoState(){
     try{
-        const st = JSON.parse(localStorage.getItem("syllabusPomoState") || "null");
+        const st = JSON.parse(localStorage.getItem(pomoStateKey()) || "null");
         if(!st) return;
 
         pomo.book = POMO_BOOKS[st.book] ? st.book : "";
@@ -9702,29 +10449,50 @@ function exportBackup(){
   try{
     flushStudySeconds(true);
     savePomoState();
+    try{ persistLevelDataFromMemory(); }catch(_e){}
+    function packLevel(level){
+      const K = levelKeys(level);
+      const get = (k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } };
+      const gs = (k)=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+      return {
+        progress: get(K.progress, {}),
+        last: get(K.last, null),
+        collapsed: get(K.collapsed, {}),
+        history: get(K.history, {}),
+        exams: get(K.exams, []),
+        goal: Number(gs(K.goal)) || 120,
+        weeklyGoal: Number(gs(K.weeklyGoal)) || 600,
+        todos: get(K.todos, []),
+        todoPlans: get(K.todoPlans, []),
+        notes: get(K.notes, {}),
+        revisions: get(K.revisions, {}),
+        achievements: get(K.achievements, {}),
+        revisionInterval: Number(gs(K.revisionInterval)) || 7,
+        reminders: get(K.reminders, []),
+        customBooks: get(K.customBooks, null),
+        subjectMeta: get(K.subjectMeta, null),
+        focusSubjects: get(K.focusSubjects, []),
+        pomoState: get(K.pomoState, null),
+        gamification: get(K.gamification, null),
+        scheduler: get(K.scheduler, null)
+      };
+    }
+    // Legacy-compatible `data` = active level (or HSC) so old restore paths still work
+    const active = getAcademicLevel();
+    const hscPack = packLevel("hsc");
+    const sscPack = packLevel("ssc");
     const payload = {
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       app: "Syllabus Tracker",
-      data: {
-        progress: load(KEY.progress, {}),
-        last: load(KEY.last, null),
-        collapsed: load(KEY.collapsed, {}),
-        history: load(KEY.history, {}),
-        exams: load(KEY.exams, []),
-        goal: Number(localStorage.getItem(KEY.goal)) || 120,
-        weeklyGoal: Number(localStorage.getItem(KEY.weeklyGoal)) || 600,
-        todos: load(KEY.todos, []),
-        todoPlans: load(KEY.todoPlans, []),
-        notes: load(KEY.notes, {}),
-        revisions: load(KEY.revisions, {}),
-        achievements: load(KEY.achievements, {}),
-        revisionInterval: Number(localStorage.getItem(KEY.revisionInterval)) || 7,
-        reminders: load("syllabusReminders", []),
-        theme: localStorage.getItem(KEY.theme) || "light",
-        progressAnim: localStorage.getItem("syllabusProgressAnim") || "A",
-        pomoState: (()=>{ try{ return JSON.parse(localStorage.getItem("syllabusPomoState")||"null"); }catch{ return null; } })()
-      }
+      academicLevel: active,
+      levels: { hsc: hscPack, ssc: sscPack },
+      data: active === "ssc" ? sscPack : hscPack,
+      // global prefs
+      theme: localStorage.getItem(KEY.theme) || localStorage.getItem("syllabusTheme") || "light",
+      progressAnim: localStorage.getItem("syllabusProgressAnim") || "A",
+      lang: localStorage.getItem("syllabusLang") || null,
+      userName: localStorage.getItem("syllabusUserName") || null
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -9747,32 +10515,63 @@ function importBackup(ev){
   reader.onload = () => {
     try{
       const raw = JSON.parse(String(reader.result||""));
-      if(!raw || typeof raw !== "object" || !raw.data || typeof raw.data !== "object"){
+      if(!raw || typeof raw !== "object"){
         toast("Invalid backup file");
         return;
       }
-      const d = raw.data;
-      // Validate types before writing — never silently overwrite with garbage
-      if(d.progress && typeof d.progress === "object" && !Array.isArray(d.progress)) save(KEY.progress, d.progress);
-      if(d.last !== undefined) save(KEY.last, d.last);
-      if(d.collapsed && typeof d.collapsed === "object") save(KEY.collapsed, d.collapsed);
-      if(d.history && typeof d.history === "object" && !Array.isArray(d.history)) save(KEY.history, d.history);
-      if(Array.isArray(d.exams)) save(KEY.exams, d.exams);
-      if(Number.isFinite(Number(d.goal)) && Number(d.goal) >= 10) localStorage.setItem(KEY.goal, String(Math.round(Number(d.goal))));
-      if(Number.isFinite(Number(d.weeklyGoal)) && Number(d.weeklyGoal) >= 30) localStorage.setItem(KEY.weeklyGoal, String(Math.round(Number(d.weeklyGoal))));
-      if(Array.isArray(d.todos)) save(KEY.todos, d.todos);
-      if(Array.isArray(d.todoPlans)) save(KEY.todoPlans, d.todoPlans);
-      if(d.notes && typeof d.notes === "object") save(KEY.notes, d.notes);
-      if(d.revisions && typeof d.revisions === "object") save(KEY.revisions, d.revisions);
-      if(d.achievements && typeof d.achievements === "object") save(KEY.achievements, d.achievements);
-      if(Array.isArray(d.reminders)) save("syllabusReminders", d.reminders);
-      if(Number.isFinite(Number(d.revisionInterval))) localStorage.setItem(KEY.revisionInterval, String(Math.max(1, Math.min(90, Math.round(Number(d.revisionInterval))))));
-      if(typeof THEME_META!=="undefined" && THEME_META[d.theme]) localStorage.setItem(KEY.theme, d.theme);
-      if(typeof d.progressAnim==="string" && /^[A-P]$/.test(d.progressAnim)) localStorage.setItem("syllabusProgressAnim", d.progressAnim);
-      if(d.pomoState && typeof d.pomoState === "object"){
-        try{ localStorage.setItem("syllabusPomoState", JSON.stringify(d.pomoState)); }catch(_e){}
+      function applyPack(level, d){
+        if(!d || typeof d !== "object") return;
+        const K = levelKeys(level);
+        const put = (k,v)=>{ try{ localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); }catch(_e){} };
+        const putNum = (k,v,min)=>{ if(Number.isFinite(Number(v)) && Number(v)>=min) try{ localStorage.setItem(k, String(Math.round(Number(v)))); }catch(_e){} };
+        if(d.progress && typeof d.progress === "object" && !Array.isArray(d.progress)) put(K.progress, d.progress);
+        if(d.last !== undefined) put(K.last, d.last);
+        if(d.collapsed && typeof d.collapsed === "object") put(K.collapsed, d.collapsed);
+        if(d.history && typeof d.history === "object" && !Array.isArray(d.history)) put(K.history, d.history);
+        if(Array.isArray(d.exams)) put(K.exams, d.exams);
+        putNum(K.goal, d.goal, 10);
+        putNum(K.weeklyGoal, d.weeklyGoal, 30);
+        if(Array.isArray(d.todos)) put(K.todos, d.todos);
+        if(Array.isArray(d.todoPlans)) put(K.todoPlans, d.todoPlans);
+        if(d.notes && typeof d.notes === "object") put(K.notes, d.notes);
+        if(d.revisions && typeof d.revisions === "object") put(K.revisions, d.revisions);
+        if(d.achievements && typeof d.achievements === "object") put(K.achievements, d.achievements);
+        putNum(K.revisionInterval, d.revisionInterval, 1);
+        if(Array.isArray(d.reminders)) put(K.reminders, d.reminders);
+        if(d.customBooks && typeof d.customBooks === "object") put(K.customBooks, d.customBooks);
+        if(d.subjectMeta && typeof d.subjectMeta === "object") put(K.subjectMeta, d.subjectMeta);
+        if(Array.isArray(d.focusSubjects)) put(K.focusSubjects, d.focusSubjects);
+        if(d.pomoState && typeof d.pomoState === "object") put(K.pomoState, d.pomoState);
+        if(d.gamification && typeof d.gamification === "object") put(K.gamification, d.gamification);
+        if(d.scheduler && typeof d.scheduler === "object") put(K.scheduler, d.scheduler);
       }
-      toast("✅ Restore complete — reloading…");
+      // v2 dual-level backup
+      if(raw.levels && typeof raw.levels === "object"){
+        if(raw.levels.hsc) applyPack("hsc", raw.levels.hsc);
+        if(raw.levels.ssc) applyPack("ssc", raw.levels.ssc);
+        if(raw.academicLevel === "ssc" || raw.academicLevel === "hsc"){
+          try{ localStorage.setItem(ACADEMIC_LEVEL_KEY, raw.academicLevel); }catch(_e){}
+        }
+      } else if(raw.data && typeof raw.data === "object"){
+        // Legacy v1 backup → apply ONLY to HSC namespace so SSC is never overwritten
+        applyPack("hsc", raw.data);
+        // Also map legacy pomoState field if nested under data
+        if(raw.data.pomoState){
+          try{ localStorage.setItem(levelKeys("hsc").pomoState, JSON.stringify(raw.data.pomoState)); }catch(_e){}
+        }
+        // theme under data (legacy)
+        if(raw.data.theme) try{ localStorage.setItem("syllabusTheme", raw.data.theme); }catch(_e){}
+        if(raw.data.progressAnim) try{ localStorage.setItem("syllabusProgressAnim", raw.data.progressAnim); }catch(_e){}
+      } else {
+        toast("Invalid backup file");
+        return;
+      }
+      // global prefs from v2
+      if(raw.theme) try{ localStorage.setItem("syllabusTheme", raw.theme); }catch(_e){}
+      if(raw.progressAnim) try{ localStorage.setItem("syllabusProgressAnim", raw.progressAnim); }catch(_e){}
+      if(raw.lang) try{ localStorage.setItem("syllabusLang", raw.lang); }catch(_e){}
+      if(raw.userName) try{ localStorage.setItem("syllabusUserName", raw.userName); }catch(_e){}
+      toast("⬆ Backup restored — reloading");
       setTimeout(()=> location.reload(), 700);
     }catch(e){
       toast("Could not read backup file");
@@ -13608,9 +14407,15 @@ if(window.__cloudSyncLoaded)return; window.__cloudSyncLoaded=true;
 var TABLE="user_app_data";
 var KEYS=["syllabusTracker","syllabusLastChapter","syllabusCollapsed","pomodoroDailyHistory","studentExamPlanner",
   "dailyStudyGoal","syllabusTodos","syllabusTodoPlans","syllabusNotes","syllabusRevisions","syllabusWeeklyGoal",
-  "syllabusAchievements","syllabusRevisionInterval","syllabusReminders","syllabusUserName","syllabusTheme","syllabusProgressAnim","syllabusPomoAlertSound"];
+  "syllabusAchievements","syllabusRevisionInterval","syllabusReminders","syllabusUserName","syllabusTheme","syllabusProgressAnim","syllabusPomoAlertSound",
+  "syllabusAcademicLevel","syllabusCustomBooks","syllabusSubjectMeta","syllabusFocusSubjects","syllabusPomoState","syllabusGamificationV1",
+  "syllabusSchedulerV1","syllabusSchedulerActiveV1",
+  "syllabusTracker_ssc","syllabusLastChapter_ssc","syllabusCollapsed_ssc","pomodoroDailyHistory_ssc","studentExamPlanner_ssc",
+  "dailyStudyGoal_ssc","syllabusTodos_ssc","syllabusTodoPlans_ssc","syllabusNotes_ssc","syllabusRevisions_ssc","syllabusWeeklyGoal_ssc",
+  "syllabusAchievements_ssc","syllabusRevisionInterval_ssc","syllabusCustomBooks_ssc","syllabusSubjectMeta_ssc","syllabusFocusSubjects_ssc",
+  "syllabusPomoState_ssc","syllabusGamificationV1_ssc","syllabusSchedulerV1_ssc","syllabusSchedulerActiveV1_ssc","syllabusReminders_ssc"];
 var KSET={}; KEYS.forEach(function(k){KSET[k]=1;});
-var MERGE={pomodoroDailyHistory:1,syllabusAchievements:1};
+var MERGE={pomodoroDailyHistory:1,syllabusAchievements:1,pomodoroDailyHistory_ssc:1,syllabusAchievements_ssc:1};
 var META_K="__cs_meta_v1", DIRTY_K="__cs_dirty_v1", UID_K="__cs_uid_v1";
 
 var LS=window.localStorage;
@@ -14487,7 +15292,7 @@ async function alSubmit(){
 var G=[
  ["Personal Information","🛡️",[["👤","Display Name","Change your display name","name",0,1],["✉️","Email Address","View or update your email","email",0,1]]],
  ["Password & Security","🔐",[["🔑","Change Password","Set a new password","password",0,1],["🔁","Forgot Password / Recovery","Reset password via email","recovery",0,1],["🔒","App Lock","Lock your app with PIN","applock",1,0],["⏱️","Auto Lock","Lock automatically after inactivity","autolock",0,0]]],
- ["App Preferences","🎛️",[["🎨","Appearance","Change theme","appearance",0,0],["🔔","Notifications","Manage reminders & notifications","notifications",0,0],["🗄️","Data Management","Export or import your study data","data",0,0]]],
+ ["App Preferences","🎛️",[["🎓","Academic Level","SSC (9–10) or HSC (11–12)","aclevel",0,0],["📚","Manage Syllabus","Add, edit, reorder subjects & chapters","syllabusmgr",0,0],["🎨","Appearance","Change theme","appearance",0,0],["🔔","Notifications","Manage reminders & notifications","notifications",0,0],["🗄️","Data Management","Export or import your study data","data",0,0]]],
  ["Account Management","👥",[["🖥️","Active Sessions","Manage devices","sessions",0,1],["🚪","Log Out","Sign out from this device","logout",0,1],["🗑️","Delete Account","Permanently delete your account","delete",0,1]]]];
 function render(){
   var h=$("stGroups");if(!h)return;var u=U(),c=cfg();
@@ -14519,7 +15324,27 @@ var V={
   return["App Lock",o]},
  appearance:function(){return["Appearance",themes()]},
  notifications:function(){return["Notifications",notif()]},
- data:function(){return["Data Management",'<div class="st-note"><b>Export</b><p>Download all your study data as a JSON backup file.</p>'+btn("export","⬇ Export backup")+'</div><div class="st-note"><b>Import</b><p>Restore from a backup file you exported earlier.</p>'+btn("import","⬆ Import backup","")+'</div>'+(U()?'<p>☁️ Your data also syncs to your account automatically.</p>':'<p>Login to sync your data across devices.</p>')]},
+ aclevel:function(){
+    var cur=(typeof getAcademicLevel==="function"?getAcademicLevel():"hsc");
+    var hscOn=cur==="hsc", sscOn=cur==="ssc";
+    return["Academic Level",
+      '<div class="st-note"><b>Choose your academic level</b><p>SSC and HSC keep completely separate progress, history, goals, notes and planners. Switching restores the other level\\'s data.</p></div>'+
+      '<div style="display:grid;gap:10px;margin-top:8px">'+
+      '<button type="button" class="btn '+(hscOn?'primary':'')+'" data-act="set-level-hsc" style="justify-content:flex-start;text-align:left;padding:12px 14px">🎓 HSC Science (Class 11–12)'+(hscOn?'  ✓':'')+'</button>'+
+      '<button type="button" class="btn '+(sscOn?'primary':'')+'" data-act="set-level-ssc" style="justify-content:flex-start;text-align:left;padding:12px 14px">📘 SSC Science (Class 9–10)'+(sscOn?'  ✓':'')+'</button>'+
+      '</div>'+
+      '<p class="st-note" style="margin-top:12px">Current: <b>'+(cur==="ssc"?"SSC":"HSC")+'</b></p>'];
+  },
+  syllabusmgr:function(){
+    return["Manage Syllabus",
+      '<div class="st-note"><b>Subjects & chapters</b><p>Changes apply everywhere — Dashboard, Focus, Planner, To-Do, Notes, Reports.</p></div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px">'+
+      '<button type="button" class="btn primary" data-act="sm-open">📚 Open Syllabus Manager</button>'+
+      '<button type="button" class="btn" data-act="sm-reset">↺ Reset to default syllabus</button>'+
+      '</div>'+
+      '<p class="st-note">Active level: <b>'+(typeof getAcademicLevel==="function"?getAcademicLevel().toUpperCase():"HSC")+'</b> · Subjects: <b>'+(typeof BOOKS!=="undefined"?Object.keys(BOOKS).length:0)+'</b></p>'];
+  },
+  data:function(){return["Data Management",'<div class="st-note"><b>Export</b><p>Download all your study data as a JSON backup file.</p>'+btn("export","⬇ Export backup")+'</div><div class="st-note"><b>Import</b><p>Restore from a backup file you exported earlier.</p>'+btn("import","⬆ Import backup","")+'</div>'+(U()?'<p>☁️ Your data also syncs to your account automatically.</p>':'<p>Login to sync your data across devices.</p>')]},
  sessions:function(){var u=U(),t=u&&u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString():"—";return["Active Sessions",'<div class="st-note"><b>🖥️ This device</b><p>'+esc(devName())+' · Active now<br>Last sign-in: '+esc(t)+'</p></div><p>Lost a phone or used a shared computer? Sign out everywhere else. This device stays logged in.</p>'+btn("others","Sign out other devices")]},
  logout:function(){return["Log Out",'<p>Sign out from this device. Your study data stays saved.</p>'+btn("logout","Log out")]},
  "delete":function(){return["Delete Account",'<p style="color:var(--danger)"><b>This permanently deletes your account and community data. It cannot be undone.</b> Study data saved on this device is not erased.</p>'+fld("fDelPw","Your password","password")+fld("fDelTxt","Type DELETE to confirm","text","DELETE")+btn("del","Delete my account","st-danger")]}
@@ -14558,7 +15383,28 @@ var A={
   run("d",async function(){if(!await appConfirm("Delete your account permanently? This cannot be undone.","Delete"))return;var r=await x.c.auth.signInWithPassword({email:x.u.email,password:pw});if(r.error)return say("Password is wrong.","error");
    r=await x.c.rpc("delete_my_account");
    if(r.error)return say(/function|schema cache|find|404/i.test(r.error.message||"")?"Account deletion is not set up on the server yet. Run delete-account.sql once in the Supabase SQL Editor.":errT(r.error),"error");
-   try{await communitySignOut()}catch(e){}back();say("Your account has been deleted.","ok")})}
+   try{await communitySignOut()}catch(e){}back();say("Your account has been deleted.","ok")})},
+ "set-level-hsc":function(){
+   if(typeof getAcademicLevel==="function" && getAcademicLevel()==="hsc"){say("Already on HSC.","ok");return;}
+   appConfirm("Switch to HSC (Class 11–12)? Your SSC data stays saved and will return if you switch back.","Switch to HSC").then(function(ok){
+     if(!ok)return;
+     try{ setAcademicLevel("hsc"); open("aclevel"); say("Switched to HSC. Data restored.","ok"); }catch(e){ say("Switch failed.","error"); }
+   });
+ },
+ "set-level-ssc":function(){
+   if(typeof getAcademicLevel==="function" && getAcademicLevel()==="ssc"){say("Already on SSC.","ok");return;}
+   appConfirm("Switch to SSC (Class 9–10)? Your HSC data stays saved and will return if you switch back.","Switch to SSC").then(function(ok){
+     if(!ok)return;
+     try{ setAcademicLevel("ssc"); open("aclevel"); say("Switched to SSC. Separate syllabus loaded.","ok"); }catch(e){ say("Switch failed.","error"); }
+   });
+ },
+ "sm-open":function(){ try{ if(typeof openSyllabusManager==="function") openSyllabusManager(); }catch(e){ say("Could not open manager.","error"); } },
+ "sm-reset":function(){
+   appConfirm("Reset subjects & chapters to the default syllabus for this level? Progress statuses stay, but removed custom chapters become archived.","Reset syllabus").then(function(ok){
+     if(!ok)return;
+     try{ syllabusResetToDefault(); open("syllabusmgr"); say("Syllabus reset to defaults.","ok"); }catch(e){ say("Reset failed.","error"); }
+   });
+ }
 };
 document.addEventListener("click",function(e){
   var p=e.target.closest&&e.target.closest("#settingsPanel");if(!p)return;
@@ -14592,12 +15438,29 @@ if(root.classList.contains("app-locked")){mode="pin";alUI();setTimeout(function(
 render();arm();
 })();
 </script>
-<script src="./app-shell.js?v=2026-12-09-v2"></script>
-<script src="./visual2.js?v=2026-12-09-v2"></script>
-<script src="./scheduler-config.js?v=2026-12-09-v2"></script>
-<script src="./scheduler-core.js?v=2026-12-09-v2"></script>
-<script src="./scheduler-ui.js?v=2026-12-09-v2"></script>
+
+<!-- Syllabus Manager Modal (SSC/HSC subject & chapter CRUD) -->
+<div id="syllabusManagerModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="smTitle">
+  <div class="card modalbox" style="max-width:560px;max-height:90vh;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <h3 id="smTitle" style="margin:0">📚 Manage Syllabus</h3>
+      <button type="button" class="btn" onclick="closeSyllabusManager()">✕</button>
+    </div>
+    <p class="sub" id="smLevelLabel" style="margin:6px 0 10px"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button type="button" class="btn primary" onclick="smAddSubject()">+ Add Subject</button>
+      <button type="button" class="btn" onclick="syllabusResetToDefault();smRender();">↺ Defaults</button>
+    </div>
+    <div id="smList" style="overflow:auto;flex:1;min-height:180px;max-height:55vh;display:grid;gap:10px"></div>
+  </div>
+</div>
+
+<script src="./app-shell.js?v=2026-12-12-ssc2"></script>
+<script src="./visual2.js?v=2026-12-12-ssc2"></script>
+<script src="./scheduler-config.js?v=2026-12-12-ssc2"></script>
+<script src="./scheduler-core.js?v=2026-12-12-ssc2"></script>
+<script src="./scheduler-ui.js?v=2026-12-12-ssc2"></script>
 <script src="./banner-manager.js?v=2026-12-12-v1"></script>
-<script src="./single-session.js?v=2026-12-12-v2"></script>  
+<script src="./single-session.js?v=2026-12-12-ssc2"></script>  
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* Syllabus Tracker service worker — versioned precache, network-first HTML with offline fallback, cached static assets. */
 const params = new URL(self.location.href).searchParams;
-const BUILD = params.get('v') || '2026-12-12-v2';
+const BUILD = params.get('v') || '2026-12-12-ssc2';
 const CACHE_NAME = `syllabus-tracker-${BUILD}`;
 const V = encodeURIComponent(BUILD);
 const FONT_CACHE = 'syllabus-fonts-v1';

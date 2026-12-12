@@ -146,7 +146,22 @@ function bestStreak(){var ks=Object.keys(hist()).filter(function(k){return secOf
   ks.forEach(function(k){var d=PLD(k);if(!d)return;r=(p&&Math.round((d-p)/864e5)===1)?r+1:1;if(r>b)b=r;p=d});return b}
 function weekStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
 var GK="syllabusGamificationV1";
-function GS(){var x=rd(GK,{});if(!x||typeof x!=="object"||Array.isArray(x))x={};x.completions=x.completions&&typeof x.completions==="object"?x.completions:{};x.goalDays=x.goalDays&&typeof x.goalDays==="object"?x.goalDays:{};return x}
+var FK="syllabusFocusSubjects";
+function levelShellKeys(){
+  try{
+    var lv=(typeof getAcademicLevel==="function"?getAcademicLevel():null)||localStorage.getItem("syllabusAcademicLevel")||"hsc";
+    if(lv==="ssc") return {gk:"syllabusGamificationV1_ssc", fk:"syllabusFocusSubjects_ssc"};
+  }catch(e){}
+  return {gk:"syllabusGamificationV1", fk:"syllabusFocusSubjects"};
+}
+function syncShellKeys(){var k=levelShellKeys();GK=k.gk;FK=k.fk;}
+syncShellKeys();
+window.__setLevelAwareShellKeys=function(level){
+  if(level==="ssc"){GK="syllabusGamificationV1_ssc";FK="syllabusFocusSubjects_ssc";}
+  else {GK="syllabusGamificationV1";FK="syllabusFocusSubjects";}
+  try{scheduleCards();}catch(e){}
+};
+function GS(){syncShellKeys();var x=rd(GK,{});if(!x||typeof x!=="object"||Array.isArray(x))x={};x.completions=x.completions&&typeof x.completions==="object"?x.completions:{};x.goalDays=x.goalDays&&typeof x.goalDays==="object"?x.goalDays:{};return x}
 function lvl(xp){var L=1;while(xp>=100*L*(L+1)/2)L++;return{L:L,base:100*(L-1)*L/2,next:100*L*(L+1)/2}}
 /* XP is derived from persisted study data, so refreshes, repeated events and multiple tabs can never double-award it. */
 function calc(){
@@ -171,7 +186,7 @@ function toast(m){try{if(typeof window.toast==="function")window.toast(m)}catch(
 /* ---------- recommendations (deterministic, from real data only) ---------- */
 function chName(b,c){var B=g("BOOKS")||{};return B[b]&&B[b][c-1]}
 function recs(){
-  var B=g("BOOKS")||{},prog=g("progress")||{},ex=g("exams")||[],last=g("last"),foc=rd("syllabusFocusSubjects",[]),td=tdy(),tdD=PLD(td),ek={};
+  var B=g("BOOKS")||{},prog=g("progress")||{},ex=g("exams")||[],last=g("last"),foc=rd((syncShellKeys(),FK),[]),td=tdy(),tdD=PLD(td),ek={};
   ex.forEach(function(e){var d=e&&e.date&&PLD(e.date);if(!d||d<tdD)return;var n=Math.round((d-tdD)/864e5);
     (e.chapters||[]).forEach(function(x){var k=typeof x==="string"?x:(x&&x.book?x.book+"__"+x.chapter:"");if(k&&(!ek[k]||n<ek[k].n))ek[k]={n:n,name:e.name}})});
   var out=[];
@@ -226,7 +241,8 @@ function scheduleCards(){if(pend)return;pend=requestAnimationFrame(function(){pe
 var OK="syllabusOnboardingV1";
 function hasData(){
   var p=rd("syllabusTracker",{}),h=rd("pomodoroDailyHistory",{}),e=rd("studentExamPlanner",[]);
-  return Object.keys(p||{}).length||Object.keys(h||{}).length||(e&&e.length)||LS.getItem("syllabusUserName")||LS.getItem("dailyStudyGoal")||LS.getItem("syllabusLastChapter")||rd("syllabusTodos",[]).length||LS.getItem("syllabusNotes");
+  var p2=rd("syllabusTracker_ssc",{}),h2=rd("pomodoroDailyHistory_ssc",{});
+  return Object.keys(p||{}).length||Object.keys(h||{}).length||(e&&e.length)||LS.getItem("syllabusUserName")||LS.getItem("dailyStudyGoal")||LS.getItem("syllabusLastChapter")||rd("syllabusTodos",[]).length||LS.getItem("syllabusNotes")||Object.keys(p2||{}).length||Object.keys(h2||{}).length||LS.getItem("syllabusAcademicLevel");
 }
 function maybeOnboard(){
   if(rd(OK,null)||$("obOverlay"))return;
@@ -235,33 +251,60 @@ function maybeOnboard(){
   runOnboarding();
 }
 function runOnboarding(){
-  var B=g("BOOKS")||{},names=Object.keys(B),total=names.reduce(function(a,b){return a+B[b].length},0),step=0,sel=[],goal=null,nm="",ov=document.createElement("div");
+  var levelPick=null,B=g("BOOKS")||{},names=Object.keys(B),total=names.reduce(function(a,b){return a+B[b].length},0),step=0,sel=[],goal=null,nm="",ov=document.createElement("div");
   ov.id="obOverlay";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");document.body.appendChild(ov);
+  function refreshBooks(){
+    B=g("BOOKS")||{};names=Object.keys(B);total=names.reduce(function(a,b){return a+B[b].length},0);sel=sel.filter(function(s){return names.indexOf(s)>-1});
+  }
   function finish(skipped){
+    if(!levelPick){levelPick="hsc"}
+    try{ if(typeof setAcademicLevel==="function") setAcademicLevel(levelPick,{force:true}); else try{LS.setItem("syllabusAcademicLevel",levelPick)}catch(e){} }catch(e){}
+    refreshBooks();
     if(nm&&!LS.getItem("syllabusUserName"))try{LS.setItem("syllabusUserName",nm)}catch(e){}
-    if(sel.length)wr("syllabusFocusSubjects",sel);
-    if(goal){try{LS.setItem("dailyStudyGoal",String(goal))}catch(e){}try{(0,eval)("goal="+goal)}catch(e){}}
-    wr(OK,{done:true,skipped:!!skipped,at:Date.now()});ov.remove();go("home");
+    if(sel.length){
+      try{
+        var fk = (levelPick==="ssc") ? "syllabusFocusSubjects_ssc" : "syllabusFocusSubjects";
+        wr(fk, sel);
+        // also write generic for shell cards if HSC
+        if(levelPick!=="ssc") wr("syllabusFocusSubjects",sel);
+      }catch(e){}
+    }
+    if(goal){try{
+      var gk = (levelPick==="ssc") ? "dailyStudyGoal_ssc" : "dailyStudyGoal";
+      LS.setItem(gk,String(goal));
+      if(levelPick!=="ssc") LS.setItem("dailyStudyGoal",String(goal));
+      try{(0,eval)("goal="+goal)}catch(e){}
+    }catch(e){}}
+    wr(OK,{done:true,skipped:!!skipped,level:levelPick,at:Date.now()});ov.remove();go("home");
     try{if(typeof window.updateDashboard==="function")window.updateDashboard()}catch(e){}
   }
   function draw(){
-    var h='<div class="ob"><div class="ob-dots">'+[0,1,2,3,4].map(function(i){return'<i class="'+(i<=step?"on":"")+'"></i>'}).join("")+'</div>';
+    var h='<div class="ob"><div class="ob-dots">'+[0,1,2,3,4,5].map(function(i){return'<i class="'+(i<=step?"on":"")+'"></i>'}).join("")+'</div>';
     if(step===0)h+='<h2>👋 '+esc(T("obWelcome"))+'</h2><p>'+esc(T("obWelcomeP"))+'</p><input id="obName" maxlength="32" placeholder="'+esc(T("obName"))+'" value="'+esc(nm)+'">';
-    if(step===1)h+='<h2>'+esc(T("obSubj"))+'</h2><p>'+esc(T("obSubjP"))+'</p><div class="ob-opts">'+names.map(function(b,i){return'<button type="button" data-s="'+i+'" class="'+(sel.indexOf(b)>-1?"on":"")+'">'+esc((g("ICONS")||{})[b]||"")+" "+esc(b)+'</button>'}).join("")+'</div>';
-    if(step===2)h+='<h2>📚 '+esc(T("obLoad"))+'</h2><p>'+esc(T("obLoadP").replace("%b",names.length).replace("%c",total))+'</p>';
-    if(step===3)h+='<h2>🎯 '+esc(T("obGoal"))+'</h2><p>'+esc(T("obGoalP"))+'</p><div class="ob-opts">'+[60,120,180,240].map(function(m){return'<button type="button" data-g="'+m+'" class="'+(goal===m?"on":"")+'">'+m+' '+esc(T("min"))+'</button>'}).join("")+'</div>';
-    if(step===4)h+='<h2>🎉 '+esc(T("obDone"))+'</h2><p>'+esc(T("obDoneP"))+'</p>';
+    if(step===1)h+='<h2>🎓 Academic Level</h2><p>Select SSC (Class 9–10) or HSC (Class 11–12). You can change this later in Settings.</p><div class="ob-opts"><button type="button" data-level="hsc" class="'+(levelPick==="hsc"?"on":"")+'">🎓 HSC Science (11–12)</button><button type="button" data-level="ssc" class="'+(levelPick==="ssc"?"on":"")+'">📘 SSC Science (9–10)</button></div>';
+    if(step===2){refreshBooks();h+='<h2>'+esc(T("obSubj"))+'</h2><p>'+esc(T("obSubjP"))+'</p><div class="ob-opts">'+names.map(function(b,i){return'<button type="button" data-s="'+i+'" class="'+(sel.indexOf(b)>-1?"on":"")+'">'+esc((g("ICONS")||{})[b]||"")+" "+esc(b)+'</button>'}).join("")+'</div>';}
+    if(step===3){refreshBooks();h+='<h2>📚 '+esc(T("obLoad"))+'</h2><p>'+esc(T("obLoadP").replace("%b",names.length).replace("%c",total))+'</p>';}
+    if(step===4)h+='<h2>🎯 '+esc(T("obGoal"))+'</h2><p>'+esc(T("obGoalP"))+'</p><div class="ob-opts">'+[60,120,180,240].map(function(m){return'<button type="button" data-g="'+m+'" class="'+(goal===m?"on":"")+'">'+m+' '+esc(T("min"))+'</button>'}).join("")+'</div>';
+    if(step===5)h+='<h2>🎉 '+esc(T("obDone"))+'</h2><p>'+esc(T("obDoneP"))+'</p>';
     h+='<div class="ob-foot"><button type="button" class="btn" data-a="'+(step?"back":"skipall")+'">'+esc(T(step?"back":"skipAll"))+'</button><span>'+(step>0&&step<4?'<button type="button" class="btn" data-a="skip">'+esc(T("skip"))+'</button> ':"")+'<button type="button" class="btn primary" data-a="next">'+esc(T(step===4?"finish":"next"))+'</button></span></div>'+
      '<div class="mlang" style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button type="button" class="mini" data-l="en">English</button><button type="button" class="mini" data-l="bn">বাংলা</button></div></div>';
     ov.innerHTML=h;
   }
   ov.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var n=$("obName");if(n)nm=n.value.trim().slice(0,32);
     if(b.dataset.l){setLang(b.dataset.l);draw();return}
+    if(b.dataset.level){
+      levelPick=b.dataset.level==="ssc"?"ssc":"hsc";
+      try{ if(typeof setAcademicLevel==="function") setAcademicLevel(levelPick,{force:true}); else LS.setItem("syllabusAcademicLevel",levelPick); }catch(e){}
+      refreshBooks(); draw(); return;
+    }
     if(b.dataset.s!=null){var s=names[b.dataset.s],i=sel.indexOf(s);i>-1?sel.splice(i,1):sel.push(s);draw();return}
     if(b.dataset.g){goal=Number(b.dataset.g);draw();return}
-    var a=b.dataset.a;if(a==="skipall")return finish(true);if(a==="back"){step--;draw()}
-    if(a==="skip"){if(step===1)sel=[];if(step===3)goal=null;step++;draw()}
-    if(a==="next"){if(step===4)return finish(false);step++;draw()}});
+    var a=b.dataset.a;if(a==="skipall")return finish(true);if(a==="back"){step=Math.max(0,step-1);draw()}
+    if(a==="skip"){if(step===1){levelPick=levelPick||"hsc";try{if(typeof setAcademicLevel==="function")setAcademicLevel(levelPick,{force:true})}catch(e){}} if(step===2)sel=[];if(step===4)goal=null;step++;draw()}
+    if(a==="next"){
+      if(step===1 && !levelPick){levelPick="hsc";try{if(typeof setAcademicLevel==="function")setAcademicLevel("hsc",{force:true})}catch(e){}}
+      if(step===5)return finish(false);step++;draw()
+    }});
   draw();
 }
 
@@ -273,7 +316,7 @@ function init(){
   var ud=window.updateDashboard;if(typeof ud==="function")window.updateDashboard=function(){var r=ud.apply(this,arguments);scheduleCards();return r};
   var tc=window.toggleChapterStatus;if(typeof tc==="function")window.toggleChapterStatus=function(b,c){var r=tc.apply(this,arguments);try{var G=GS(),k=b+"__"+c;if((g("progress")||{})[k]==="complete"&&!G.completions[k]){G.completions[k]=new Date().toISOString();wr(GK,G)}}catch(e){}return r};
   window.addEventListener("popstate",function(e){var t=e.state&&e.state.shellTab;if(t){fromPop=true;try{window.switchTab(t)}finally{fromPop=false}}});
-  window.addEventListener("storage",function(e){if(e.key&&/^(syllabusTracker|pomodoroDailyHistory|syllabusGamificationV1)$/.test(e.key))scheduleCards()});
+  window.addEventListener("storage",function(e){if(e.key&&/^(syllabusTracker|pomodoroDailyHistory|syllabusGamificationV1|syllabusTracker_ssc|pomodoroDailyHistory_ssc|syllabusGamificationV1_ssc)$/.test(e.key))scheduleCards()});
   var q=new URLSearchParams(location.search),start=LS.getItem("syllabusNavTab")||"home";
   if(start!=="home"&&!$(start+"Panel"))start="home";
   try{window.history.replaceState({shellTab:start},"")}catch(e){}

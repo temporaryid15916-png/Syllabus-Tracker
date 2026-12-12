@@ -2,6 +2,15 @@
    New localStorage keys only: syllabusSchedulerV1 (data+outbox), syllabusSchedulerActiveV1 (live Pomodoro link), syllabusSchedulerDeviceV1. */
 (function(){"use strict";
 var LS=localStorage,DH=6*3600*1000,SK="syllabusSchedulerV1",AK="syllabusSchedulerActiveV1",DK="syllabusSchedulerDeviceV1";
+function _levelSchedKeys(){
+  try{
+    var lv=(typeof getAcademicLevel==="function"?getAcademicLevel():null)||LS.getItem("syllabusAcademicLevel")||"hsc";
+    if(lv==="ssc") return {sk:"syllabusSchedulerV1_ssc", ak:"syllabusSchedulerActiveV1_ssc"};
+  }catch(e){}
+  return {sk:"syllabusSchedulerV1", ak:"syllabusSchedulerActiveV1"};
+}
+function _applySchedKeys(){var k=_levelSchedKeys();SK=k.sk;AK=k.ak;}
+_applySchedKeys();
 function g(n){try{return(0,eval)("typeof "+n+"!=='undefined'?"+n+":undefined")}catch(e){return undefined}}
 function uuid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)})}
 /* ---------- time (Asia/Dhaka, fixed UTC+6, no DST; all storage is UTC ms/ISO) ---------- */
@@ -21,8 +30,8 @@ function mondayOf(k){return addDays(k,-((dow(k)+6)%7))}
 /* ---------- store ---------- */
 var S=null,listeners=[],saveT=null;
 function blank(){return{v:1,routines:{},sessions:{},settings:{early:10,daily:true,dailyTime:"07:00",recoveryH:48,notif:true},outbox:[],lastPull:null,tpl:[]}}
-function load(){try{S=JSON.parse(LS.getItem(SK))}catch(e){S=null}if(!S||typeof S!=="object"||!S.routines)S=blank();S.outbox=S.outbox||[];S.tpl=S.tpl||[];S.settings=Object.assign(blank().settings,S.settings||{})}
-function persist(){try{LS.setItem(SK,JSON.stringify(S))}catch(e){}}
+function load(){_applySchedKeys();try{S=JSON.parse(LS.getItem(SK))}catch(e){S=null}if(!S||typeof S!=="object"||!S.routines)S=blank();S.outbox=S.outbox||[];S.tpl=S.tpl||[];S.settings=Object.assign(blank().settings,S.settings||{})}
+function persist(){_applySchedKeys();try{LS.setItem(SK,JSON.stringify(S))}catch(e){}}
 function emit(){clearTimeout(saveT);saveT=setTimeout(persist,60);listeners.forEach(function(f){try{f()}catch(e){}})}
 function onChange(f){listeners.push(f)}
 function enq(k,id,op){S.outbox=S.outbox.filter(function(o){return!(o.k===k&&o.id===id)});S.outbox.push({k:k,id:id,op:op,t:Date.now()})}
@@ -221,7 +230,7 @@ async function snooze(sid,min){var r=await client().rpc("snooze_study_session",{
 /* ---------- boot ---------- */
 load();
 window.SchedCore={get S(){return S},sync:sync,uuid:uuid,todayKey:todayKey,nowMin:nowMin,addDays:addDays,dow:dow,diffDays:diffDays,toMin:toMin,fromMin:fromMin,utcMs:utcMs,mondayOf:mondayOf,dhaka:dhaka,ymd:ymd,msToParts:msToParts,
- BOOKS:BOOKS,chName:chName,chState:chState,newRoutine:newRoutine,saveRoutine:saveRoutine,deleteRoutine:deleteRoutine,setRoutineStatus:setRoutineStatus,duplicateRoutine:duplicateRoutine,generate:generate,refreshAll:refreshAll,sessionsOf:sessionsOf,
+ BOOKS:BOOKS,chName:chName,chState:chState,newRoutine:newRoutine,saveRoutine:saveRoutine,deleteRoutine:deleteRoutine,setRoutineStatus:setRoutineStatus,duplicateRoutine:duplicateRoutine,generate:generate,refreshAll:refreshAll,sessionsOf:sessionsOf,reloadFromKey:function(k){if(k)SK=k;_applySchedKeys();load();try{if(typeof refreshAll==="function")refreshAll();}catch(e){}},
  conflicts:conflicts,findFree:findFree,moveSession:moveSession,setStatus:setStatus,reconcile:reconcile,dispStatus:dispStatus,allSessions:allSessions,editSession:editSession,deleteSession:deleteSession,copyDay:copyDay,
  chSecTotal:chSecTotal,activeRec:activeRec,setActive:setActive,measured:measured,startSession:startSession,bank:bank,finishActive:finishActive,
  syncNow:syncNow,saveSettings:saveSettings,pushStatus:pushStatus,enablePush:enablePush,disablePush:disablePush,testPush:testPush,revalidatePush:revalidatePush,snooze:snooze,onChange:onChange,emit:emit,persist:persist,reload:load,resetAll:function(){S=blank();persist();emit()},sRow:sRow,rRow:rRow,sFrom:sFrom};
