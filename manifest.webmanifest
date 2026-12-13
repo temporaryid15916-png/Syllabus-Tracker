@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "Syllabus Tracker",
-  "short_name": "Syllabus",
+  "short_name": "Syllabus-Tracker",
   "description": "Syllabus, study time and community progress tracker",
   "start_url": "./",
   "scope": "./",
