@@ -4984,7 +4984,7 @@ html.auth-gate #authGate{display:flex}
 @media (max-height:520px){.al-box{gap:8px}.al-box .al-i{font-size:30px}}
 #appLockOverlay{overflow-y:auto}
 </style>
-<link rel="stylesheet" href="./app-shell.css?v=2026-12-12-ssc2">
+<link rel="stylesheet" href="./app-shell.css?v=2026-12-13-ssc3">
 <style id="communityFixV1">
 /* ===== COMMUNITY FIX v1: quick community switcher, visible section labels on phones ===== */
 .community-quick{display:none}
@@ -5121,8 +5121,8 @@ html[data-theme="anime"] :is(input,select,textarea):focus{outline:none;border-co
 }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&family=Outfit:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./visual2.css?v=2026-12-12-ssc2">
-<link rel="stylesheet" href="./scheduler.css?v=2026-12-12-ssc2">
+<link rel="stylesheet" href="./visual2.css?v=2026-12-13-ssc3">
+<link rel="stylesheet" href="./scheduler.css?v=2026-12-13-ssc3">
 
 <style id="lightThemeTextFix">
 /* Light themes: force readable dark text without breaking primary/danger/on-primary white text */
@@ -5207,6 +5207,33 @@ html[data-theme="sakura"] :is(.btn.primary,.btn.danger,.tab.active,.filter.activ
 }
 /* Pomodoro overlay stays dark — do not force light text fixes inside it */
 #pomodoroOverlay, #pomodoroOverlay *{ /* intentional dark UI kept by its own rules */ }
+</style>
+
+<style id="lightThemeTextFix2">
+/* White Mode (light themes) text-visibility fixes. Scoped ONLY to the 6 light themes, so dark themes are untouched.
+   Theme colours/accents/gradients are kept; only text/background pairs that ended up white-on-white or pale-on-pale are repaired. */
+
+/* 1) Danger buttons: visual2.css "html[data-theme] .btn:not(.primary)" (higher specificity) replaced the red gradient with the
+      light chip colour while the text stayed white -> invisible Focus/Pomodoro header button and modal confirm buttons. Restore the gradient. */
+:is(html[data-theme="light"],html[data-theme="sky"],html[data-theme="mint"],html[data-theme="rose"],html[data-theme="sunset"],html[data-theme="sakura"]) .btn.danger:not(.primary),
+:is(html[data-theme="light"],html[data-theme="sky"],html[data-theme="mint"],html[data-theme="rose"],html[data-theme="sunset"],html[data-theme="sakura"]) .btn.danger:not(.primary):hover{background:linear-gradient(135deg,#f43f5e,#be123c);border-color:transparent;color:#fff}
+
+/* 2) Text nested inside selected / primary / danger controls must follow the control's own (white) text,
+      not the generic "small / .sub / .label -> --muted" rule above (e.g. selected option in Settings > Animation intensity). */
+:is(html[data-theme="light"],html[data-theme="sky"],html[data-theme="mint"],html[data-theme="rose"],html[data-theme="sunset"],html[data-theme="sakura"]) :is(.btn.primary,.btn.danger,.tab.active,.filter.active,.btn.st-danger) :is(.sub,.label,.muted,.st-t small,.chapter-status,small){color:inherit}
+
+/* 3) Pomodoro screen: hard-coded dark-UI colours (clock fill, Full/Close/Reset/Skip/Preview buttons, "Session cycle", alert button). */
+:is(html[data-theme="light"],html[data-theme="sky"],html[data-theme="mint"],html[data-theme="rose"],html[data-theme="sunset"],html[data-theme="sakura"]) .pomo-clock{color:var(--text);-webkit-text-fill-color:var(--text)}
+:is(html[data-theme="light"],html[data-theme="sky"],html[data-theme="mint"],html[data-theme="rose"],html[data-theme="sunset"],html[data-theme="sakura"]) #pomodoroOverlay .btn[style*="#e2e8f0"]{background:var(--soft)!important;color:var(--text)!important;border-color:var(--border)!important}
+:is(html[data-theme="light"],html[data-theme="sky"],html[data-theme="mint"],html[data-theme="rose"],html[data-theme="sunset"],html[data-theme="sakura"]) #pomodoroOverlay div[style*="#94a3b8"]{color:var(--muted)!important}
+:is(html[data-theme="light"],html[data-theme="sky"],html[data-theme="mint"],html[data-theme="rose"],html[data-theme="sunset"],html[data-theme="sakura"]) #pomoAlertBtn{--warning:#b45309;--success:#047857;background:var(--soft)!important}
+
+/* 4) Status colours used as TEXT (success / warning / danger) are too pale on white cards (2.1-2.5:1).
+      Darker shades are applied per element via local custom properties, so progress bars, fills and every other use of the tokens are unchanged. */
+:is(html[data-theme="light"],html[data-theme="sky"],html[data-theme="mint"],html[data-theme="rose"],html[data-theme="sunset"],html[data-theme="sakura"]) :is(.badge-pct,.st-badge,.chapter-status,.todo-pri,.todo-overdue-badge,.stat .value,.community-status,.community-v2-live,.community-v2-err,.community-v2-count,.community-v2-chip,.community-v2-flag,.community-v2 .member-ago span,.sc-sync,.sc-kv .ok,.sc-kv .bad,.sc-chip){--success:#047857;--warning:#b45309;--danger:#be123c}
+
+/* 5) Accent-coloured chapter-picker book titles (e.g. Mint green on its soft-green row) need slightly more contrast; same hue, just deeper. */
+:is(html[data-theme="light"],html[data-theme="sky"],html[data-theme="mint"],html[data-theme="rose"],html[data-theme="sunset"],html[data-theme="sakura"]) .chapter-picker-book-title{color:color-mix(in srgb,var(--primary) 78%,#000)}
 </style>
 
 </head>
@@ -7565,7 +7592,7 @@ function getAudioContext(fromGesture){
 
 let swReg=null;
 // App version — bump this string on every deploy so clients can detect updates.
-const APP_BUILD = "2026-12-12-ssc2";
+const APP_BUILD = "2026-12-13-ssc3";
 if("serviceWorker" in navigator){
     // Network-first SW + auto-activate so mobile normal refresh gets the latest HTML.
     navigator.serviceWorker.register("./sw.js?v="+APP_BUILD, {scope:"./", updateViaCache:"none"})
@@ -15604,12 +15631,12 @@ render();arm();
   </div>
 </div>
 
-<script src="./app-shell.js?v=2026-12-12-ssc2"></script>
-<script src="./visual2.js?v=2026-12-12-ssc2"></script>
-<script src="./scheduler-config.js?v=2026-12-12-ssc2"></script>
-<script src="./scheduler-core.js?v=2026-12-12-ssc2"></script>
-<script src="./scheduler-ui.js?v=2026-12-12-ssc2"></script>
+<script src="./app-shell.js?v=2026-12-13-ssc3"></script>
+<script src="./visual2.js?v=2026-12-13-ssc3"></script>
+<script src="./scheduler-config.js?v=2026-12-13-ssc3"></script>
+<script src="./scheduler-core.js?v=2026-12-13-ssc3"></script>
+<script src="./scheduler-ui.js?v=2026-12-13-ssc3"></script>
 <script src="./banner-manager.js?v=2026-12-12-v1"></script>
-<script src="./single-session.js?v=2026-12-12-ssc2"></script>  
+<script src="./single-session.js?v=2026-12-13-ssc3"></script>  
 </body>
 </html>
