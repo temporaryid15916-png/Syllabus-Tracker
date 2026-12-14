@@ -160,7 +160,9 @@ var lastTab=null;var rq=0;function queue(){if(rq)return;rq=requestAnimationFrame
 /* ---------- Home card ---------- */
 function homeCard(){
   var host=$("dashHome");if(!host)return;var el=$("schedHomeCard");
-  if(!el){el=document.createElement("section");el.id="schedHomeCard";el.className="sc-home";var anchor=$("shellHomeCards");anchor&&anchor.parentNode===host?host.insertBefore(el,anchor):host.appendChild(el)}
+  /* Always keep Today's Routine at the bottom of the Home dashboard. */
+  if(!el){el=document.createElement("section");el.id="schedHomeCard";el.className="sc-home";host.appendChild(el)}
+  else if(el.parentNode===host&&el!==host.lastElementChild){host.appendChild(el)}
   var L=daySessions(C.todayKey()).filter(function(s){return s.status!=="rescheduled"&&s.status!=="skipped"}),m=sums(L),nx=L.filter(function(s){return s.status==="scheduled"||s.status==="in_progress"})[0];
   el.innerHTML='<div class="card sc-homec"><div class="sc-row"><h3 class="dash-panel-title" style="margin:0">🗓️ '+esc(t("todayRoutine"))+'</h3><button class="mini" data-hc="open">'+esc(t("open"))+'</button></div>'+
    (L.length?'<div class="sc-bar" style="margin:10px 0 6px"><i style="width:'+m.pct+'%"></i></div><div class="sc-meta">'+digits(m.dn)+'/'+digits(m.tot)+' · '+esc(t("planned"))+' '+hm(m.pl)+'</div>'+(nx?'<div class="sc-next" style="--sc:'+color(nx.book)+'"><b>'+esc(t("nextUp"))+' · '+esc(fmtT(nx.time))+'</b> '+esc(nx.book)+' — '+esc(nx.ch_name)+'<button class="mini" data-hc="start" data-sid="'+nx.id+'">▶</button></div>':'<p class="sub" style="margin:8px 0 0">'+esc(t("allDone"))+'</p>'):'<p class="sub" style="margin:8px 0 0">'+esc(t("none2"))+'</p><button class="btn" style="margin-top:8px" data-hc="new">'+t("add")+'</button>')+'</div>';

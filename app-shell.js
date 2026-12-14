@@ -190,18 +190,12 @@ var GK="syllabusGamificationV1";
 function xpOf(){return Number(GS().xp)||0}
 function lvlOf(){var x=xpOf();return Math.max(1,Math.floor(Math.sqrt(x/50))+1)}
 function xpNext(){var l=lvlOf();return l*l*50}
-function renderCards(force){
-  var host=$("shellHomeCards");if(!host){host=document.createElement("div");host.id="shellHomeCards";
-    var dh=$("dashHome");if(dh)dh.insertBefore(host,dh.firstChild);else return}
-  if(!force&&host.dataset.ok==="1")return;
-  var st=curStreak(),bs=bestStreak(),xp=xpOf(),lv=lvlOf(),nx=xpNext();
-  var html='<div class="shell-card gm-card"><div class="gm-row"><span>🔥 '+esc(T("streak"))+'</span><b>'+st+' '+esc(T("days"))+'</b></div>'+
-    '<div class="gm-row"><span>🏆 '+esc(T("best"))+'</span><b>'+bs+' '+esc(T("days"))+'</b></div>'+
-    '<div class="gm-row"><span>⭐ '+esc(T("level"))+' '+lv+'</span><b>'+xp+' '+esc(T("xp"))+'</b></div>'+
-    '<div class="gm-row"><span>'+esc(T("toNext"))+'</span><b>'+Math.max(0,nx-xp)+'</b></div></div>';
-  host.innerHTML=html;host.dataset.ok="1";
+function renderCards(){
+  /* Streak / XP shell card removed from Home (greetings area stays clean). */
+  var host=$("shellHomeCards");if(host&&host.parentNode)host.parentNode.removeChild(host);
 }
-function scheduleCards(){var h=$("shellHomeCards");if(h)h.dataset.ok="0";if(cur==="home")renderCards(true)}
+function scheduleCards(){renderCards()}
+window.renderCards=renderCards;
 
 /* ================================================================
    PREMIUM WELCOME SCREEN + GUIDED TOUR + HELP CENTER
