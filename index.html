@@ -5998,7 +5998,7 @@ html[data-theme="sakura"] :is(.btn.primary,.btn.danger,.tab.active,.filter.activ
 <footer>
   <div>©turabi_alam</div>
   <div style="margin-top:3px">Study • Track • Complete</div>
-  <div style="margin-top:3px">Made with ❤️ for HSC Students</div>
+  <div style="margin-top:3px">Made with ❤️ for Students</div>
   <div style="margin-top:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
     <button class="mini" onclick="exportBackup()" title="Download all local data as JSON">⬇ Backup</button>
     <button class="mini" onclick="document.getElementById('backupImportInput').click()" title="Restore from a backup file">⬆ Restore</button>
@@ -15098,7 +15098,7 @@ function downloadPdf(){
 
   var footer=function(){
     var f="0.6 w 0.8 0.8 0.85 RG 40 60 m 555 60 l S\n0.4 g\n";
-    [["©turabi_alam",46],["Study • Track • Complete",36],["Made with love for HSC Students",26]].forEach(function(r){
+    [["©turabi_alam",46],["Study • Track • Complete",36],["Made with love for Students",26]].forEach(function(r){
       var t=clean(r[0]),w=t.length*8*0.5;
       f+="BT /F1 8 Tf "+(297.5-w/2).toFixed(1)+" "+r[1]+" Td ("+t+") Tj ET\n";
     });
