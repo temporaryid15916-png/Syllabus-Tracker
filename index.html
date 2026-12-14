@@ -3766,11 +3766,11 @@ button.btn, button.mini, button.tab, button.filter {
     color .14s ease,
     box-shadow .14s ease,
     opacity .14s ease !important;
-  will-change: transform;
 }
 .btn:hover, .mini:hover, .tab:hover, .filter:hover {
   transform: translateY(-1px) !important;
   filter: none !important;
+  will-change: transform; /* promoted only while interacted with (was permanent on ~290 buttons = ~290 GPU layers) */
 }
 .btn.primary:hover, .btn.danger:hover {
   filter: none !important;
@@ -4988,7 +4988,7 @@ html.auth-gate #authGate{display:flex}
 @media (max-height:520px){.al-box{gap:8px}.al-box .al-i{font-size:30px}}
 #appLockOverlay{overflow-y:auto}
 </style>
-<link rel="stylesheet" href="./app-shell.css?v=2026-12-13-ssc3">
+<link rel="stylesheet" href="./app-shell.css?v=2026-12-14-ssc4">
 <style id="communityFixV1">
 /* ===== COMMUNITY FIX v1: quick community switcher, visible section labels on phones ===== */
 .community-quick{display:none}
@@ -5125,8 +5125,8 @@ html[data-theme="anime"] :is(input,select,textarea):focus{outline:none;border-co
 }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&family=Outfit:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./visual2.css?v=2026-12-13-ssc3">
-<link rel="stylesheet" href="./scheduler.css?v=2026-12-13-ssc3">
+<link rel="stylesheet" href="./visual2.css?v=2026-12-14-ssc4">
+<link rel="stylesheet" href="./scheduler.css?v=2026-12-14-ssc4">
 
 <style id="lightThemeTextFix">
 /* Light themes: force readable dark text without breaking primary/danger/on-primary white text */
@@ -7103,6 +7103,48 @@ function saveUserName(){
   }catch(_e){}
 }
 
+/* Idempotent HTML update used by the periodic dashboard refresh: identical markup touches nothing; otherwise only the nodes that
+   actually differ are patched, so unchanged elements (and their CSS transitions/animations) are never destroyed and recreated. */
+function patchMark(n){
+    if(n.nodeType===3){n.__s=n.nodeValue;return n;}
+    Array.from(n.childNodes).forEach(patchMark);return n;
+}
+function patchClone(n){return patchMark(n.cloneNode(true));}
+function patchChildren(dst,src){
+    const a=dst.childNodes,b=src.childNodes;
+    for(let i=0;i<b.length;i++){
+        const n=b[i],o=a[i];
+        if(!o){dst.appendChild(patchClone(n));continue;}
+        if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName){dst.replaceChild(patchClone(n),o);continue;}
+        if(n.nodeType!==1){
+            // Text is replaced (not edited in place): the language translator caches the original text per node and would revert an in-place edit.
+            if(n.nodeType===3&&(o.__s!==undefined?o.__s!==n.nodeValue:o.nodeValue!==n.nodeValue))dst.replaceChild(patchClone(n),o);
+            else if(n.nodeType!==3&&o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;
+            continue;
+        }
+        Array.from(o.attributes).forEach(at=>{if(!n.hasAttribute(at.name)&&at.name.indexOf("data-i18n-")!==0)o.removeAttribute(at.name);});
+        Array.from(n.attributes).forEach(at=>{
+            const nm=at.name;
+            if(nm==="title"||nm==="placeholder"){
+                // translator-owned attributes: compare with the last source value, and drop its cached original when the source changes
+                const k="__a_"+nm;if(o[k]===at.value)return;o[k]=at.value;
+                o.removeAttribute("data-i18n-"+nm+"-original");o.setAttribute(nm,at.value);return;
+            }
+            if(o.getAttribute(nm)!==at.value)o.setAttribute(nm,at.value);
+        });
+        patchChildren(o,n);
+    }
+    while(a.length>b.length)dst.removeChild(dst.lastChild);
+}
+function domSet(el,html){
+    if(!el)return;
+    try{const t=document.createElement("template");t.innerHTML=html;patchChildren(el,t.content);}
+    catch(_e){el.innerHTML=html;}
+}
+window.__domSet=domSet;
+/* Text write that does nothing when the text is unchanged (remembers the last source text so a translated node isn't rewritten every tick). */
+function putTxt(el,v){if(!el)return;v=String(v);if(el.__v===v&&el.firstChild)return;el.__v=v;if(el.textContent!==v)el.textContent=v;}
+
 function updateDashboard(){
     let total=0,done=0,inp=0;
     Object.entries(BOOKS).forEach(([b,arr])=>{
@@ -7118,7 +7160,7 @@ function updateDashboard(){
     const sec=Number(history[today()]?.totalSeconds||0) + Math.round(pendingStudySeconds);
     const goalVal=Math.min(100,(sec/(goal*60)*100));
 
-    const setTxt=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+    const setTxt=(id,v)=>{const el=document.getElementById(id);if(el){const t=String(v);if(el.textContent!==t)el.textContent=t;}};
     setTxt("statTotal", total);
     setTxt("statCompleted", done);
     setTxt("statInProgress", inp);
@@ -7167,30 +7209,30 @@ function updateDashboard(){
       let uname="";
       try{ uname=(localStorage.getItem("syllabusUserName")||"").trim(); }catch(_e){}
       const gEl=document.getElementById("welcomeGreeting");
-      if(gEl) gEl.textContent = uname ? (greet+", "+uname) : greet;
+      if(gEl) putTxt(gEl, uname ? (greet+", "+uname) : greet);
       const dEl=document.getElementById("welcomeDate");
       if(dEl){
         const now=new Date();
         const narrow=typeof window.matchMedia==="function"&&window.matchMedia("(max-width:560px)").matches;
-        dEl.textContent=now.toLocaleDateString("en-US", narrow
+        putTxt(dEl, now.toLocaleDateString("en-US", narrow
           ? {weekday:"short",month:"short",day:"numeric"}
-          : {weekday:"short",month:"short",day:"numeric",year:"numeric"});
+          : {weekday:"short",month:"short",day:"numeric",year:"numeric"}));
       }
       const hEl=document.getElementById("welcomeHint");
       if(hEl){
-        if(nearestName) hEl.textContent=`🎯 ${nearestName} in ${nearestDays} day${nearestDays===1?"":"s"} — stay focused!`;
-        else if(done===0) hEl.textContent="Keep going! Start your first chapter today.";
-        else if(pctVal>=100) hEl.textContent="Syllabus complete — time for revision! 🎉";
-        else if(streak>=7) hEl.textContent=`${streak}-day streak is amazing! Keep the momentum.`;
-        else hEl.textContent="Keep going! Your hard work will pay off.";
+        if(nearestName) putTxt(hEl,`🎯 ${nearestName} in ${nearestDays} day${nearestDays===1?"":"s"} — stay focused!`);
+        else if(done===0) putTxt(hEl,"Keep going! Start your first chapter today.");
+        else if(pctVal>=100) putTxt(hEl,"Syllabus complete — time for revision! 🎉");
+        else if(streak>=7) putTxt(hEl,`${streak}-day streak is amazing! Keep the momentum.`);
+        else putTxt(hEl,"Keep going! Your hard work will pay off.");
       }
       const at=document.getElementById("dashAchieveTitle");
       const as=document.getElementById("dashAchieveSub");
       if(at&&as){
-        if(streak>=12){ at.textContent="You're building consistency!"; as.textContent=streak+" days study streak is amazing!"; }
-        else if(done>=10){ at.textContent="Solid progress!"; as.textContent=done+" chapters completed — keep pushing."; }
-        else if(done>=1){ at.textContent="Great start!"; as.textContent="Every chapter counts. Stay consistent."; }
-        else { at.textContent="Ready to begin?"; as.textContent="Start studying to unlock achievements."; }
+        if(streak>=12){ putTxt(at,"You're building consistency!"); putTxt(as,streak+" days study streak is amazing!"); }
+        else if(done>=10){ putTxt(at,"Solid progress!"); putTxt(as,done+" chapters completed — keep pushing."); }
+        else if(done>=1){ putTxt(at,"Great start!"); putTxt(as,"Every chapter counts. Stay consistent."); }
+        else { putTxt(at,"Ready to begin?"); putTxt(as,"Start studying to unlock achievements."); }
       }
     }catch(_e){}
 
@@ -7208,14 +7250,14 @@ function renderDashSubjects(){
     const pct=arr.length?(done/arr.length*100):0;
     return {b, done, total:arr.length, pct, icon:ICONS[b]||"📘"};
   }).sort((a,b)=>b.pct-a.pct);
-  box.innerHTML=rows.map(r=>`<div class="dash-subj-row">
+  domSet(box,rows.map(r=>`<div class="dash-subj-row">
     <div class="dash-subj-icon">${r.icon}</div>
     <div><div class="dash-subj-name">${esc(r.b)}</div>
       <div class="dash-subj-meta">${r.done} / ${r.total} chapters</div>
       <div class="progress" style="height:5px;margin-top:4px"><div class="fill" style="width:${r.pct}%"></div></div>
     </div>
     <div class="dash-subj-pct">${fmtPct(r.pct)}</div>
-  </div>`).join("");
+  </div>`).join(""));
 }
 
 function renderDashTodos(){
@@ -7227,12 +7269,12 @@ function renderDashTodos(){
     if(b.status==="complete"&&a.status!=="complete") return -1;
     return 0;
   }).slice(0,5);
-  if(!list.length){ box.innerHTML='<div class="community-empty" style="padding:12px">No tasks for today — add from To-Do</div>'; return; }
-  box.innerHTML=list.map(t=>`<div class="dash-todo-item ${t.status==="complete"?"done":""}">
+  if(!list.length){ domSet(box,'<div class="community-empty" style="padding:12px">No tasks for today — add from To-Do</div>'); return; }
+  domSet(box,list.map(t=>`<div class="dash-todo-item ${t.status==="complete"?"done":""}">
     <div class="dash-todo-check"></div>
     <div class="dash-todo-title">${esc(t.title||"Task")}</div>
     <div class="dash-todo-time">${t.priority==="high"?"🔴":t.priority==="low"?"🟢":"🟡"}</div>
-  </div>`).join("");
+  </div>`).join(""));
 }
 
 function renderDashWeek(){
@@ -7248,18 +7290,18 @@ function renderDashWeek(){
   }
   const max=Math.max(1, ...vals.map(v=>v.sec));
   if(heat){
-    heat.innerHTML=`<div></div>${vals.map(v=>`<div style="text-align:center">${v.label[0]}</div>`).join("")}`+
+    domSet(heat,`<div></div>${vals.map(v=>`<div style="text-align:center">${v.label[0]}</div>`).join("")}`+
       `<div style="font-size:9px;align-self:center">Act</div>`+
       vals.map(v=>{
         const lvl=v.sec<=0?0:v.sec<max*0.25?1:v.sec<max*0.5?2:v.sec<max*0.75?3:4;
         return `<div class="dash-heat-cell l${lvl}" title="${v.key}: ${fmt(v.sec)}"></div>`;
-      }).join("");
+      }).join(""));
   }
   if(bars){
-    bars.innerHTML=vals.map(v=>{
+    domSet(bars,vals.map(v=>{
       const h=Math.max(4, Math.round((v.sec/max)*100));
       return `<div class="dash-bar-col"><div class="dash-bar" style="height:${h}%"></div><div class="dash-bar-label">${v.label}</div></div>`;
-    }).join("");
+    }).join(""));
   }
 }
 
@@ -7285,13 +7327,13 @@ function updateContinue(){
     if(!e)return;
     if(!continueTarget){e.style.display="none";return;}
     e.style.display="block";
-    const r=document.getElementById("continueReason"); if(r) r.textContent=continueTarget.reason;
-    const t=document.getElementById("continueTitle"); if(t) t.textContent=BOOKS[continueTarget.book][continueTarget.chapter-1];
-    const s=document.getElementById("continueSub"); if(s) s.textContent=`${continueTarget.book} · Chapter ${continueTarget.chapter}`;
+    const r=document.getElementById("continueReason"); if(r) putTxt(r,continueTarget.reason);
+    const t=document.getElementById("continueTitle"); if(t) putTxt(t,BOOKS[continueTarget.book][continueTarget.chapter-1]);
+    const s=document.getElementById("continueSub"); if(s) putTxt(s,`${continueTarget.book} · Chapter ${continueTarget.chapter}`);
     const cf=document.getElementById("continueFill");
     if(cf){
       const st=progress[chKey(continueTarget.book,continueTarget.chapter)]||"not-started";
-      cf.style.width=st==="complete"?"100%":st==="in-progress"?"50%":"10%";
+      const w=st==="complete"?"100%":st==="in-progress"?"50%":"10%";if(cf.style.width!==w)cf.style.width=w;
     }
 }
 
@@ -7614,7 +7656,7 @@ function getAudioContext(fromGesture){
 
 let swReg=null;
 // App version — bump this string on every deploy so clients can detect updates.
-const APP_BUILD = "2026-12-13-ssc3";
+const APP_BUILD = "2026-12-14-ssc4";
 if("serviceWorker" in navigator){
     // Network-first SW + auto-activate so mobile normal refresh gets the latest HTML.
     navigator.serviceWorker.register("./sw.js?v="+APP_BUILD, {scope:"./", updateViaCache:"none"})
@@ -8196,7 +8238,7 @@ function updatePomoDisplay(){
     let timeStr=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
 
     const clockEl = document.getElementById("pomoClock");
-    if(clockEl) clockEl.textContent=timeStr;
+    if(clockEl) putTxt(clockEl,timeStr);
 
     const isLongBreak = pomo.mode==="break" && pomo.cycles>0 && (pomo.session % pomo.cycles === 0);
     const breakMinsNow = isLongBreak ? (pomo.longBreak||15) : (pomo.break||5);
@@ -8204,27 +8246,27 @@ function updatePomoDisplay(){
     const pctDone = Math.max(0,Math.min(100,(total-remaining)/Math.max(1,total)*100));
 
     const progFill = document.getElementById("pomoProgressFill");
-    if(progFill) progFill.style.width=pctDone+"%";
+    if(progFill){const w=pctDone+"%";if(progFill.style.width!==w)progFill.style.width=w;}
 
     const ring=document.getElementById("pomoRing");
-    if(ring) ring.style.setProperty("--pomo-pct", pctDone.toFixed(2));
+    if(ring){const v=pctDone.toFixed(2);if(ring.style.getPropertyValue("--pomo-pct")!==v)ring.style.setProperty("--pomo-pct", v);}
 
     const tagEl = document.getElementById("pomoSessionTag");
-    if(tagEl) tagEl.textContent=`${pomo.mode==="focus"?"🍅 Focus":(isLongBreak?"☕ Long Break":"☕ Break")} · Session ${pomo.session}`;
+    if(tagEl) putTxt(tagEl,`${pomo.mode==="focus"?"🍅 Focus":(isLongBreak?"☕ Long Break":"☕ Break")} · Session ${pomo.session}`);
 
     const modeLbl=document.getElementById("pomoModeLabel");
-    if(modeLbl) modeLbl.textContent = pomo.mode==="focus" ? "FOCUS SESSION" : (isLongBreak ? "LONG BREAK" : "SHORT BREAK");
+    if(modeLbl) putTxt(modeLbl, pomo.mode==="focus" ? "FOCUS SESSION" : (isLongBreak ? "LONG BREAK" : "SHORT BREAK"));
 
     const enc=document.getElementById("pomoEncourage");
     if(enc){
-      if(pomo.running && pomo.mode==="focus") enc.textContent="Your hard work will pay off 💜";
-      else if(pomo.mode==="break") enc.textContent="Rest well. Next focus is coming ☕";
-      else if(pomo.awaitingNext) enc.textContent="Ready for the next session?";
-      else enc.textContent="You can do it! 🚀";
+      if(pomo.running && pomo.mode==="focus") putTxt(enc,"Your hard work will pay off 💜");
+      else if(pomo.mode==="break") putTxt(enc,"Rest well. Next focus is coming ☕");
+      else if(pomo.awaitingNext) putTxt(enc,"Ready for the next session?");
+      else putTxt(enc,"You can do it! 🚀");
     }
 
     const startBtn = document.getElementById("pomoStartBtn");
-    if(startBtn) startBtn.textContent=pomo.running?"⏸ Pause":(pomo.awaitingNext?"▶ Start Next":"▶ Start");
+    if(startBtn) putTxt(startBtn,pomo.running?"⏸ Pause":(pomo.awaitingNext?"▶ Start Next":"▶ Start"));
 
     const modeLabel=pomo.mode==="focus"?"Focus":"Break";
     const modeIcon=pomo.mode==="focus"?"🍅":"☕";
@@ -8232,38 +8274,36 @@ function updatePomoDisplay(){
     const headerBtn=document.getElementById("pomoHeaderBtn");
     if(headerBtn){
         if(pomo.running){
-            headerBtn.textContent=`${modeIcon} ${modeLabel} ${timeStr}`;
-            headerBtn.classList.add("pomo-active-pulse");
+            putTxt(headerBtn,`${modeIcon} ${modeLabel} ${timeStr}`);
+            if(!headerBtn.classList.contains("pomo-active-pulse"))headerBtn.classList.add("pomo-active-pulse");
         }else if(pomo.started && pomo.remaining>0){
-            headerBtn.textContent=`⏸ ${modeLabel} ${timeStr}`;
-            headerBtn.classList.remove("pomo-active-pulse");
+            putTxt(headerBtn,`⏸ ${modeLabel} ${timeStr}`);
+            if(headerBtn.classList.contains("pomo-active-pulse"))headerBtn.classList.remove("pomo-active-pulse");
         }else{
-            headerBtn.textContent="🍅 Pomodoro";
-            headerBtn.classList.remove("pomo-active-pulse");
+            putTxt(headerBtn,"🍅 Pomodoro");
+            if(headerBtn.classList.contains("pomo-active-pulse"))headerBtn.classList.remove("pomo-active-pulse");
         }
     }
     const floating=document.getElementById("pomoFloatingTimer");
     if(floating){
         if(pomo.running || (pomo.started && pomo.remaining>0)){
-            floating.classList.add("show");
-            floating.classList.toggle("running",pomo.running);
-            floating.classList.toggle("break",pomo.mode==="break");
-            floating.classList.toggle("paused",!pomo.running);
-            floating.textContent=pomo.running
+            const fc=(n,on)=>{if(floating.classList.contains(n)!==on)floating.classList.toggle(n,on);};
+            fc("show",true);fc("running",!!pomo.running);fc("break",pomo.mode==="break");fc("paused",!pomo.running);
+            putTxt(floating,pomo.running
                 ? `${modeIcon} ${modeLabel} · ${timeStr}`
-                : `⏸ ${modeLabel} · ${timeStr}`;
-        }else{
+                : `⏸ ${modeLabel} · ${timeStr}`);
+        }else if(floating.classList.contains("show")||floating.classList.contains("running")||floating.classList.contains("break")||floating.classList.contains("paused")){
             floating.classList.remove("show","running","break","paused");
         }
     }
 
     if(pomo.running){
-        document.title=`(${timeStr}) ${modeIcon} ${modeLabel} • Syllabus Tracker`;
+        const dt=`(${timeStr}) ${modeIcon} ${modeLabel} • Syllabus Tracker`;if(document.title!==dt)document.title=dt;
         updateBackgroundPomodoroNotification();
     }else if(pomo.started && pomo.remaining>0){
-        document.title=`⏸ ${timeStr} • Syllabus Tracker`;
+        const dt=`⏸ ${timeStr} • Syllabus Tracker`;if(document.title!==dt)document.title=dt;
     }else{
-        document.title="Syllabus Tracker";
+        if(document.title!=="Syllabus Tracker")document.title="Syllabus Tracker";
     }
 
     // Side stats + timeline (best-effort; never breaks timer)
@@ -8277,7 +8317,7 @@ function updatePomoDisplay(){
 
       const setTxt=(id,v)=>{
         const el=document.getElementById(id);
-        if(el) el.textContent=v;
+        if(el) putTxt(el,v);
       };
 
       setTxt("pomoSessionsToday", String(sess));
@@ -8288,13 +8328,13 @@ function updatePomoDisplay(){
       setTxt("pomoStatGoal", goalPctText);
 
       const side=document.getElementById("pomoSideRing");
-      if(side) side.style.setProperty("--side-pct", goalPct.toFixed(2));
+      if(side){const v=goalPct.toFixed(2);if(side.style.getPropertyValue("--side-pct")!==v)side.style.setProperty("--side-pct", v);}
 
       const sideT=document.getElementById("pomoSideRingText");
-      if(sideT) sideT.textContent = goalPctText;
+      if(sideT) putTxt(sideT,goalPctText);
 
       const gChip=document.getElementById("pomoGoalChip");
-      if(gChip) gChip.textContent = `🎯 Goal ${goalPctText} · ${sess} sessions`;
+      if(gChip) putTxt(gChip,`🎯 Goal ${goalPctText} · ${sess} sessions`);
 
       // streak
       let streak=0;
@@ -8320,7 +8360,7 @@ function updatePomoDisplay(){
           html += `<span class="pomo-dot ${cls}" title="Focus ${i+1}"></span>`;
           if(i<cycles-1) html += `<span style="flex:1;height:2px;background:rgba(148,163,184,.2);min-width:8px"></span>`;
         }
-        tl.innerHTML=html;
+        domSet(tl,html);
       }
 
      // last 7 days study history bar chart (Box 2)
@@ -8340,7 +8380,7 @@ function updatePomoDisplay(){
           rows.push({ label: i===0 ? "Today" : labels[dd.getDay()], sec: v, key: k });
         }
         setTxt("pomoLast7Total", "Total: " + (typeof fmt==="function" ? fmt(sumSec) : Math.round(sumSec/60)+"m"));
-        b7.innerHTML=rows.map(r=>{
+        domSet(b7,rows.map(r=>{
           const hPct=r.sec>0 ? Math.max(8, Math.round((r.sec/maxSec)*100)) : 4;
           const shortLbl=r.sec>=3600 ? (r.sec/3600).toFixed(1)+"h" : (r.sec>=60 ? Math.round(r.sec/60)+"m" : (r.sec>0 ? r.sec+"s" : "0m"));
           return `<div class="pomo-7d-col" title="${r.key}: ${typeof fmt==="function" ? fmt(r.sec) : r.sec+"s"}">` +
@@ -8348,15 +8388,15 @@ function updatePomoDisplay(){
             `<div class="pomo-7d-track"><div class="pomo-7d-bar" style="height:${hPct}%"></div></div>` +
             `<div class="pomo-7d-lbl">${r.label}</div>` +
           `</div>`;
-        }).join("");
+        }).join(""));
       }
 
       const extra=document.getElementById("pomoMotivationExtra");
       if(extra){
         if(pomo.book && pomo.chapter){
           const ch=POMO_BOOKS[pomo.book]?.[pomo.chapter-1]||("Chapter "+pomo.chapter);
-          extra.textContent = pomo.book + " · " + ch;
-        } else extra.textContent="Select a chapter and press Start.";
+          putTxt(extra, pomo.book + " · " + ch);
+        } else putTxt(extra,"Select a chapter and press Start.");
       }
     }catch(_e){}
 }
@@ -14363,11 +14403,12 @@ AV.unshift({k:"A",n:"Pixel wave",d:"A wave of tiny pixels rises and ripples ever
     PIX.ripples.forEach(function(r){var age=(now-r.at)/1000;if(age<0)return;var d=Math.abs(cI-edge)-age*42;rip+=Math.exp(-d*d/10)*Math.max(0,1-age/1.8)});
     var hgt=Math.max(1,Math.min(rows,wv*rows*0.9+rip*rows));
     var rgb=pixRGB(cols>1?cI/(cols-1):0),colr="rgb("+rgb[0]+","+rgb[1]+","+rgb[2]+")";
+    c.fillStyle=on?colr:LT; /* identical for every cell in the column: set once, not ~17x */
     for(var r2=0;r2<rows;r2++){
       var fb=rows-1-r2,lit=fb<hgt;
       var a=lit?(on?0.6+0.4*(1-fb/rows):0.15):(on?0.14:0.05);
       if(lit&&fb>=Math.floor(hgt)-1&&!RM)a=Math.min(1,a+0.15);
-      c.globalAlpha=a;c.fillStyle=on?colr:LT;
+      c.globalAlpha=a;
       c.fillRect(ox+cI*step,oy+r2*step,size,size);
     }
   }
@@ -14393,8 +14434,12 @@ function draw(now){
   try{v.f(ctx,W,H,RM?3:(now-PIX.t0)/1000,PIX.shown*100,dt,AN.st)}catch(e){}
   ctx.restore();
 }
+var LASTDRAW=0;
 function loop(now){
-  PIX.raf=0;draw(now);
+  PIX.raf=0;
+  /* The slow ambient wave looks identical at ~30fps and halves main-thread work; progress changes and ripples keep full frame rate. */
+  if(!RM&&PIX.ripples.length===0&&Math.abs(PIX.p-PIX.shown)<=0.0005&&now-LASTDRAW<30){kick();return;}
+  LASTDRAW=now;draw(now);
   if(!RM||Math.abs(PIX.p-PIX.shown)>0.0005)kick();
 }
 function kick(){
@@ -15654,12 +15699,12 @@ render();arm();
   </div>
 </div>
 
-<script src="./app-shell.js?v=2026-12-13-ssc3"></script>
-<script src="./visual2.js?v=2026-12-13-ssc3"></script>
-<script src="./scheduler-config.js?v=2026-12-13-ssc3"></script>
-<script src="./scheduler-core.js?v=2026-12-13-ssc3"></script>
-<script src="./scheduler-ui.js?v=2026-12-13-ssc3"></script>
+<script src="./app-shell.js?v=2026-12-14-ssc4"></script>
+<script src="./visual2.js?v=2026-12-14-ssc4"></script>
+<script src="./scheduler-config.js?v=2026-12-14-ssc4"></script>
+<script src="./scheduler-core.js?v=2026-12-14-ssc4"></script>
+<script src="./scheduler-ui.js?v=2026-12-14-ssc4"></script>
 <script src="./banner-manager.js?v=2026-12-12-v1"></script>
-<script src="./single-session.js?v=2026-12-13-ssc3"></script>  
+<script src="./single-session.js?v=2026-12-14-ssc4"></script>  
 </body>
 </html>
