@@ -4988,7 +4988,7 @@ html.auth-gate #authGate{display:flex}
 @media (max-height:520px){.al-box{gap:8px}.al-box .al-i{font-size:30px}}
 #appLockOverlay{overflow-y:auto}
 </style>
-<link rel="stylesheet" href="./app-shell.css?v=2026-12-14-onboard1">
+<link rel="stylesheet" href="./app-shell.css?v=2026-12-14-onboard2">
 <style id="communityFixV1">
 /* ===== COMMUNITY FIX v1: quick community switcher, visible section labels on phones ===== */
 .community-quick{display:none}
@@ -7656,7 +7656,7 @@ function getAudioContext(fromGesture){
 
 let swReg=null;
 // App version — bump this string on every deploy so clients can detect updates.
-const APP_BUILD = "2026-12-14-onboard1";
+const APP_BUILD = "2026-12-14-onboard2";
 if("serviceWorker" in navigator){
     // Network-first SW + auto-activate so mobile normal refresh gets the latest HTML.
     navigator.serviceWorker.register("./sw.js?v="+APP_BUILD, {scope:"./", updateViaCache:"none"})
@@ -15699,11 +15699,11 @@ render();arm();
   </div>
 </div>
 
-<script src="./app-shell.js?v=2026-12-14-onboard1"></script>
+<script src="./app-shell.js?v=2026-12-14-onboard2"></script>
 <script src="./visual2.js?v=2026-12-14-ssc4"></script>
 <script src="./scheduler-config.js?v=2026-12-14-ssc4"></script>
 <script src="./scheduler-core.js?v=2026-12-14-ssc4"></script>
-<script src="./scheduler-ui.js?v=2026-12-14-ssc4"></script>
+<script src="./scheduler-ui.js?v=2026-12-14-onboard2"></script>
 <script src="./banner-manager.js?v=2026-12-12-v1"></script>
 <script src="./single-session.js?v=2026-12-14-ssc4"></script>  
 </body>
