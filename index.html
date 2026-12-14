@@ -4974,7 +4974,14 @@ html.auth-gate #authGate{display:flex}
 .st-top h2{min-width:0;overflow-wrap:anywhere}
 .st-t small{display:block;overflow-wrap:anywhere}
 @media (min-width:900px){
- #settingsPanel #stGroups{grid-template-columns:1fr 1fr;align-items:start;gap:16px}
+ /* Two balanced columns without empty holes under short cards */
+ #settingsPanel #stGroups{
+  display:block;column-count:2;column-gap:16px;
+ }
+ #settingsPanel #stGroups > .st-card{
+  break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;
+  margin:0 0 16px;display:inline-block;width:100%;
+ }
  #settingsPanel .st-wrap{max-width:980px}
 }
 @media (max-width:480px){
@@ -7656,7 +7663,7 @@ function getAudioContext(fromGesture){
 
 let swReg=null;
 // App version — bump this string on every deploy so clients can detect updates.
-const APP_BUILD = "2026-12-14-onboard2";
+const APP_BUILD = "2026-12-14-onboard3";
 if("serviceWorker" in navigator){
     // Network-first SW + auto-activate so mobile normal refresh gets the latest HTML.
     navigator.serviceWorker.register("./sw.js?v="+APP_BUILD, {scope:"./", updateViaCache:"none"})
@@ -15473,6 +15480,7 @@ async function alSubmit(){
 var G=[
  ["Personal Information","🛡️",[["👤","Display Name","Change your display name","name",0,1],["✉️","Email Address","View or update your email","email",0,1]]],
  ["Password & Security","🔐",[["🔑","Change Password","Set a new password","password",0,1],["🔁","Forgot Password / Recovery","Reset password via email","recovery",0,1],["🔒","App Lock","Lock your app with PIN","applock",1,0],["⏱️","Auto Lock","Lock automatically after inactivity","autolock",0,0]]],
+ ["Help & Guide","❓",[["📖","Help Center","How to use the app — guides & FAQ","helpcenter",0,0],["🎬","Replay Introduction","Welcome screen and guided tour again","helpreplay",0,0],["📲","Installation Guide","Install on Android, Windows, iPhone","helpinstall",0,0]]],
  ["App Preferences","🎛️",[["🎓","Academic Level","SSC (9–10) or HSC (11–12)","aclevel",0,0],["📚","Manage Syllabus","Add, edit, reorder subjects & chapters","syllabusmgr",0,0],["🎨","Appearance","Themes & look","appearance",0,0],["🌐","Language","English / বাংলা","language",0,0],["✨","Animation intensity","Interface motion only (not progress A–P)","motion",0,0],["🎯","Study Goals","Daily and weekly study targets","goals",0,0],["🔔","Notifications","Reminders & alerts","notifications",0,0],["🗄️","Data Management","Export or import your study data","data",0,0]]],
  ["Account Management","👥",[["🖥️","Active Sessions","Manage devices","sessions",0,1],["🚪","Log Out","Sign out from this device","logout",0,1],["🗑️","Delete Account","Permanently delete your account","delete",0,1]]]];
 function render(){
@@ -15568,7 +15576,11 @@ var V={
  logout:function(){return["Log Out",'<p>Sign out from this device. Your study data stays saved.</p>'+btn("logout","Log out")]},
  "delete":function(){return["Delete Account",'<p style="color:var(--danger)"><b>This permanently deletes your account and community data. It cannot be undone.</b> Study data saved on this device is not erased.</p>'+fld("fDelPw","Your password","password")+fld("fDelTxt","Type DELETE to confirm","text","DELETE")+btn("del","Delete my account","st-danger")]}
 };
-function open(k){var f=V[k];if(!f)return;var u=U();if(!u&&G.some(function(g){return g[2].some(function(r){return r[3]===k&&r[5]})}))return say("Please login first.","error");
+function open(k){
+  if(k==="helpcenter"){try{if(typeof window.openHelpCenter==="function")window.openHelpCenter()}catch(e){}return}
+  if(k==="helpreplay"){try{if(typeof window.replayIntroduction==="function")window.replayIntroduction()}catch(e){}return}
+  if(k==="helpinstall"){try{if(typeof window.openHelpCenter==="function")window.openHelpCenter({view:"cat",cat:"in"})}catch(e){}return}
+  var f=V[k];if(!f)return;var u=U();if(!u&&G.some(function(g){return g[2].some(function(r){return r[3]===k&&r[5]})}))return say("Please login first.","error");
   var r=f();view=k;unsay();$("stSubTitle").textContent=r[0];$("stSubBody").innerHTML='<div class="st-pad">'+r[1]+'</div>';$("stHome").hidden=true;$("stSub").hidden=false;try{$("settingsPanel").scrollIntoView({block:"start"})}catch(e){}}
 var A={
  back:back,
