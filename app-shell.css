@@ -8,17 +8,17 @@ body.is-offline #offlineBar{display:block}
   .topbar .tabs.top-nav{display:none!important}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9000;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--glass,rgba(15,23,42,.92));border-top:1px solid var(--border,#334155);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-  #bnav button{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--muted,#94a3b8);font:inherit;font-size:11px;font-weight:700;border-radius:14px;cursor:pointer;transition:color .15s,background .15s}
+  #bnav button{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--muted,#94a3b8);font:inherit;font-size:11px;font-weight:700;border-radius:12px;cursor:pointer;transition:color .15s,background .15s}
   #bnav button .bi{font-size:20px;line-height:1;transition:transform .15s}
   #bnav button.on{color:var(--primary,#6366f1);background:color-mix(in srgb,var(--primary,#6366f1) 14%,transparent)}
   #bnav button.on .bi{transform:translateY(-1px) scale(1.08)}
   #moreScrim.open{display:block;position:fixed;inset:0;z-index:9001;background:rgba(0,0,0,.45)}
-  #moreSheet.open{display:block;position:fixed;left:0;right:0;bottom:0;z-index:9002;padding:14px 14px calc(84px + env(safe-area-inset-bottom,0px));background:var(--card,#111827);color:var(--text,#fff);border-radius:22px 22px 0 0;border-top:1px solid var(--border,#334155);max-height:80vh;overflow:auto;animation:shUp .2s ease-out}
+  #moreSheet.open{display:block;position:fixed;left:0;right:0;bottom:0;z-index:9002;padding:14px 14px calc(84px + env(safe-area-inset-bottom,0px));background:var(--card,#111827);color:var(--text,#fff);border-radius:18px 18px 0 0;border-top:1px solid var(--border,#334155);max-height:80vh;overflow:auto;animation:shUp .2s ease-out}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 }
 @keyframes shUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 #moreSheet .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-#moreSheet .mgrid button,#moreSheet .mlang button{min-height:64px;border:1px solid var(--border,#334155);background:var(--card2,transparent);color:inherit;border-radius:14px;font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+#moreSheet .mgrid button,#moreSheet .mlang button{min-height:64px;border:1px solid var(--border,#334155);background:var(--card2,transparent);color:inherit;border-radius:12px;font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
 #moreSheet .mlang{display:flex;gap:8px;margin-top:12px}
 #moreSheet .mlang button{flex:1;min-height:44px;flex-direction:row}
 #moreSheet .mlang button.on{background:var(--primary,#6366f1);color:#fff}
@@ -41,7 +41,7 @@ body.is-offline #offlineBar{display:block}
   flex:1 1 110px;
   min-width:0;
   padding:12px 14px;
-  border-radius:14px;
+  border-radius:12px;
   border:1px solid rgba(255,255,255,0.07);
   background:rgba(255,255,255,0.025);
   text-align:center;
