@@ -417,3 +417,178 @@ html[data-theme="sakura"] #moreSheet .mlang button:not(.on){
   background: var(--soft);
   border-color: var(--border);
 }
+
+/* ==========================================================================
+   Welcome Screen · Guided Tour · Help Center
+   ========================================================================== */
+#welcomeScreen{
+  position:fixed;inset:0;z-index:10060;
+  background:var(--bg,#07070e);color:var(--text,#eef1ff);
+  display:flex;align-items:center;justify-content:center;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+  overflow:auto;opacity:0;transition:opacity .28s ease;
+}
+#welcomeScreen.in{opacity:1}
+#welcomeScreen .ws-card{
+  width:100%;max-width:520px;margin:auto;
+  background:var(--card,#0f1226);
+  border:1px solid var(--border,rgba(129,140,248,.16));
+  border-radius:20px;padding:28px 22px 22px;
+  box-shadow:0 20px 50px rgba(0,0,0,.25);
+}
+#welcomeScreen .ws-badge{
+  display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;
+  padding:6px 12px;border-radius:999px;
+  background:color-mix(in srgb,var(--primary,#8b93ff) 16%,transparent);
+  color:var(--primary,#8b93ff);margin-bottom:14px;
+}
+#welcomeScreen .ws-title{font-size:1.65rem;line-height:1.25;margin:0 0 8px;font-weight:800}
+#welcomeScreen .ws-tag{margin:0 0 18px;color:var(--muted,#9aa3c7);font-size:.98rem;line-height:1.45}
+#welcomeScreen .ws-feats{display:grid;gap:10px;margin-bottom:22px}
+#welcomeScreen .ws-feat{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:12px 12px;border-radius:14px;
+  background:var(--soft,#171a35);border:1px solid var(--border,rgba(129,140,248,.12));
+}
+#welcomeScreen .ws-ico{font-size:22px;line-height:1;flex-shrink:0;width:28px;text-align:center}
+#welcomeScreen .ws-feat b{display:block;font-size:.92rem;margin-bottom:2px}
+#welcomeScreen .ws-feat small{display:block;color:var(--muted,#9aa3c7);font-size:.8rem;line-height:1.35}
+#welcomeScreen .ws-actions{display:grid;gap:10px}
+#welcomeScreen .ws-actions .btn{
+  min-height:48px;border-radius:14px;font-weight:700;font-size:.95rem;
+  border:1px solid var(--border,#334155);background:transparent;color:inherit;cursor:pointer;
+}
+#welcomeScreen .ws-actions .btn.primary{
+  background:var(--primary,#6366f1);border-color:transparent;color:var(--on-primary,#fff);
+}
+#welcomeScreen .ws-lang{display:flex;gap:8px;justify-content:center;margin-top:16px}
+#welcomeScreen .ws-lang button{
+  min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--border,#334155);
+  background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+}
+#welcomeScreen .ws-lang button.on{background:var(--primary,#6366f1);border-color:transparent;color:#fff}
+
+/* Tour spotlight + tooltip */
+body.tour-active #bnav{z-index:10040}
+#tourSpot{
+  position:absolute;z-index:10045;pointer-events:none;
+  border-radius:16px;
+  box-shadow:0 0 0 9999px rgba(0,0,0,.55);
+  border:2px solid var(--primary,#8b93ff);
+  transition:top .2s,left .2s,width .2s,height .2s;
+}
+.tour-hl{position:relative;z-index:10046 !important}
+#tourTip{
+  position:absolute;z-index:10050;
+  background:var(--card,#0f1226);color:var(--text,#eef1ff);
+  border:1px solid var(--border,rgba(129,140,248,.2));
+  border-radius:16px;padding:16px 16px 14px;
+  box-shadow:0 16px 40px rgba(0,0,0,.35);
+  opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;
+  max-width:calc(100vw - 24px);
+}
+#tourTip.in{opacity:1;transform:none}
+#tourTip .tt-prog{font-size:12px;font-weight:700;color:var(--primary,#8b93ff);margin-bottom:8px}
+#tourTip h3{margin:0 0 6px;font-size:1.05rem}
+#tourTip p{margin:0 0 14px;color:var(--muted,#9aa3c7);font-size:.9rem;line-height:1.45}
+#tourTip .tt-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#tourTip .tt-nav{display:flex;gap:8px}
+#tourTip .btn{
+  min-height:40px;padding:0 14px;border-radius:12px;font-weight:700;font-size:.88rem;
+  border:1px solid var(--border,#334155);background:transparent;color:inherit;cursor:pointer;
+}
+#tourTip .btn.primary{background:var(--primary,#6366f1);border-color:transparent;color:var(--on-primary,#fff)}
+
+/* Help Center */
+body.hc-open{overflow:hidden}
+#hcRoot{position:fixed;inset:0;z-index:10070;display:none}
+#hcRoot.open{display:block}
+#hcRoot .hc-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+#hcRoot .hc-panel{
+  position:absolute;left:50%;top:0;transform:translateX(-50%);
+  width:100%;max-width:640px;height:100%;
+  background:var(--bg,#07070e);color:var(--text,#eef1ff);
+  display:flex;flex-direction:column;
+  box-shadow:0 0 40px rgba(0,0,0,.4);
+}
+#hcRoot .hc-head{
+  padding:max(12px,env(safe-area-inset-top)) 16px 12px;
+  border-bottom:1px solid var(--border,rgba(129,140,248,.14));
+  background:var(--card,#0f1226);
+}
+#hcRoot .hc-head-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#hcRoot .hc-head h2{flex:1;margin:0;font-size:1.15rem}
+#hcRoot .hc-iconbtn{
+  width:40px;height:40px;border-radius:12px;border:1px solid var(--border,#334155);
+  background:transparent;color:inherit;font-size:16px;cursor:pointer;
+}
+#hcRoot .hc-langs{display:flex;gap:6px}
+#hcRoot .hc-langs button{
+  min-width:40px;height:36px;border-radius:10px;border:1px solid var(--border,#334155);
+  background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:700;cursor:pointer;
+}
+#hcRoot .hc-langs button.on{background:var(--primary,#6366f1);border-color:transparent;color:#fff}
+#hcRoot .hc-search{
+  width:100%;box-sizing:border-box;min-height:44px;padding:10px 14px;border-radius:12px;
+  border:1px solid var(--border,#334155);background:var(--soft,#171a35);color:inherit;font:inherit;font-size:16px;
+}
+#hcRoot .hc-body{flex:1;overflow:auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom))}
+#hcRoot .hc-quick{margin-bottom:14px}
+#hcRoot .hc-quickbtn{
+  width:100%;min-height:46px;border-radius:12px;border:1px solid var(--border,#334155);
+  background:color-mix(in srgb,var(--primary,#6366f1) 12%,var(--card,#0f1226));
+  color:inherit;font:inherit;font-weight:700;cursor:pointer;
+}
+#hcRoot .hc-cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#hcRoot .hc-cat{
+  text-align:left;padding:14px;border-radius:14px;
+  border:1px solid var(--border,rgba(129,140,248,.14));
+  background:var(--card,#0f1226);color:inherit;font:inherit;cursor:pointer;
+  display:flex;flex-direction:column;gap:4px;
+}
+#hcRoot .hc-cat span{font-weight:700;font-size:.92rem}
+#hcRoot .hc-cat small{color:var(--muted,#9aa3c7);font-size:.78rem}
+#hcRoot .hc-list{display:grid;gap:8px}
+#hcRoot .hc-item{
+  text-align:left;padding:14px;border-radius:14px;
+  border:1px solid var(--border,rgba(129,140,248,.12));
+  background:var(--card,#0f1226);color:inherit;font:inherit;cursor:pointer;
+  display:grid;gap:4px;
+}
+#hcRoot .hc-item b{font-size:.95rem}
+#hcRoot .hc-item small{color:var(--muted,#9aa3c7);font-size:.8rem;line-height:1.35}
+#hcRoot .hc-back{
+  border:0;background:none;color:var(--primary,#8b93ff);font:inherit;font-weight:700;
+  padding:0 0 12px;cursor:pointer;
+}
+#hcRoot .hc-cat-title{margin:0 0 12px;font-size:1.05rem}
+#hcRoot .hc-article h3{margin:0 0 12px;font-size:1.2rem}
+#hcRoot .hc-content{color:var(--muted,#9aa3c7);font-size:.95rem;line-height:1.55}
+#hcRoot .hc-empty{color:var(--muted,#9aa3c7);text-align:center;padding:28px 10px}
+
+@media (min-width:761px){
+  #hcRoot .hc-panel{top:24px;height:calc(100% - 48px);border-radius:18px;border:1px solid var(--border,rgba(129,140,248,.16))}
+  #welcomeScreen .ws-card{padding:32px 28px 24px}
+}
+
+/* Light-theme readability for new overlays */
+html[data-theme="light"] #welcomeScreen .ws-card,
+html[data-theme="sky"] #welcomeScreen .ws-card,
+html[data-theme="mint"] #welcomeScreen .ws-card,
+html[data-theme="rose"] #welcomeScreen .ws-card,
+html[data-theme="sunset"] #welcomeScreen .ws-card,
+html[data-theme="sakura"] #welcomeScreen .ws-card,
+html[data-theme="light"] #tourTip,
+html[data-theme="sky"] #tourTip,
+html[data-theme="mint"] #tourTip,
+html[data-theme="rose"] #tourTip,
+html[data-theme="sunset"] #tourTip,
+html[data-theme="sakura"] #tourTip,
+html[data-theme="light"] #hcRoot .hc-panel,
+html[data-theme="sky"] #hcRoot .hc-panel,
+html[data-theme="mint"] #hcRoot .hc-panel,
+html[data-theme="rose"] #hcRoot .hc-panel,
+html[data-theme="sunset"] #hcRoot .hc-panel,
+html[data-theme="sakura"] #hcRoot .hc-panel{
+  background:var(--card);color:var(--text);
+}
