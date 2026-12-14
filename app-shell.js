@@ -232,7 +232,7 @@ function renderCards(force){
   var R=recs();
   h+='<div class="card shell-card"><h3 class="dash-panel-title" style="margin:0 0 4px">📋 '+esc(T("recTitle"))+'</h3><p class="sub" style="margin:0 0 6px">'+(left>0?left+' '+esc(T("goalLeft")):esc(T("goalDone")))+'</p>'+
    (R.length?R.map(function(r,i){return'<div class="rec-item"><span class="rec-n">'+(i+1)+'</span><div class="rec-b"><strong>'+esc(chName(r.b,r.c))+'</strong><small>'+esc(r.b)+' · '+esc(r.why)+'</small></div><div class="rec-act"><button class="mini" data-o="'+i+'">'+esc(T("open"))+'</button><button class="mini" data-f="'+i+'">🍅</button></div></div>'}).join(""):'<p class="sub">'+esc(T("recEmpty"))+'</p>')+'</div>';
-  box.innerHTML=h;box._r=R;
+  if(typeof window.__domSet==="function")window.__domSet(box,h);else box.innerHTML=h;box._r=R;
   if(!box._bound){box._bound=1;box.addEventListener("click",function(e){var b=e.target.closest("button[data-o],button[data-f]");if(!b)return;var i=b.dataset.o!=null?b.dataset.o:b.dataset.f,r=box._r[i];if(r)window.shellOpenChapter(r.b,r.c,b.dataset.f!=null)})}
 }
 function scheduleCards(){if(pend)return;pend=requestAnimationFrame(function(){pend=0;renderCards(false)})}
