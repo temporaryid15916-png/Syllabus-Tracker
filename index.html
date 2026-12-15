@@ -4995,7 +4995,7 @@ html.auth-gate #authGate{display:flex}
 @media (max-height:520px){.al-box{gap:8px}.al-box .al-i{font-size:30px}}
 #appLockOverlay{overflow-y:auto}
 </style>
-<link rel="stylesheet" href="./app-shell.css?v=2026-12-14-onboard2">
+<link rel="stylesheet" href="./app-shell.css?v=2026-12-14-onboard3">
 <style id="communityFixV1">
 /* ===== COMMUNITY FIX v1: quick community switcher, visible section labels on phones ===== */
 .community-quick{display:none}
@@ -5132,8 +5132,8 @@ html[data-theme="anime"] :is(input,select,textarea):focus{outline:none;border-co
 }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&family=Outfit:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./visual2.css?v=2026-12-14-ssc4">
-<link rel="stylesheet" href="./scheduler.css?v=2026-12-14-ssc4">
+<link rel="stylesheet" href="./visual2.css?v=2026-12-14-onboard3">
+<link rel="stylesheet" href="./scheduler.css?v=2026-12-14-onboard3">
 
 <style id="lightThemeTextFix">
 /* Light themes: force readable dark text without breaking primary/danger/on-primary white text */
@@ -6690,6 +6690,8 @@ function smRender(){
   }).join("");
 }
 function escHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+/* Safe JS string literal for inline handlers written inside single-quoted HTML attributes. */
+function jsArg(v){ return JSON.stringify(v==null?"":v).replace(/</g,"\\u003c").replace(/&/g,"\\u0026").replace(/'/g,"\\u0027"); }
 function escAttr(s){ return String(s==null?"":s).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;"); }
 async function smAddSubject(){
   const name = prompt("New subject name:");
@@ -7258,7 +7260,7 @@ function renderDashSubjects(){
     return {b, done, total:arr.length, pct, icon:ICONS[b]||"📘"};
   }).sort((a,b)=>b.pct-a.pct);
   domSet(box,rows.map(r=>`<div class="dash-subj-row">
-    <div class="dash-subj-icon">${r.icon}</div>
+    <div class="dash-subj-icon">${esc(r.icon)}</div>
     <div><div class="dash-subj-name">${esc(r.b)}</div>
       <div class="dash-subj-meta">${r.done} / ${r.total} chapters</div>
       <div class="progress" style="height:5px;margin-top:4px"><div class="fill" style="width:${r.pct}%"></div></div>
@@ -7391,14 +7393,14 @@ function renderSyllabus(){
         let col=!!collapsed[b] && !q; // respect collapse even with status filter; only force-expand while searching
         const card=document.createElement("div");
         card.className="card subject"+(col?" collapsed":"");
-        card.innerHTML=`<div class="subject-head" onclick='toggleBookCollapse(${JSON.stringify(b)})'><div class="subject-icon">${ICONS[b]}</div><div class="subject-info"><div class="subject-title"><span>${b}</span><span class="badge-pct">${pct}</span></div><div class="subject-meta">${done} complete · ${inp} in progress · ${arr.length} total</div></div><div class="subject-progress"><div class="smallrow"><span>${done}/${arr.length}</span><span>${pct}</span></div><div class="smallbar"><i style="width:${rawPct}%"></i></div></div><div class="chev">▼</div></div><div class="subject-body"><div class="chapters">${visible.map(c=>chapterHTML(b,c,arr[c-1])).join("")}</div></div>`;
+        card.innerHTML=`<div class="subject-head" onclick='toggleBookCollapse(${jsArg(b)})'><div class="subject-icon">${esc(ICONS[b])}</div><div class="subject-info"><div class="subject-title"><span>${esc(b)}</span><span class="badge-pct">${pct}</span></div><div class="subject-meta">${done} complete · ${inp} in progress · ${arr.length} total</div></div><div class="subject-progress"><div class="smallrow"><span>${done}/${arr.length}</span><span>${pct}</span></div><div class="smallbar"><i style="width:${rawPct}%"></i></div></div><div class="chev">▼</div></div><div class="subject-body"><div class="chapters">${visible.map(c=>chapterHTML(b,c,arr[c-1])).join("")}</div></div>`;
         box.appendChild(card);
     });
 }
 
 function chapterHTML(b,c,name){
     const s=progress[chKey(b,c)]||"not-started",cls=s==="complete"?"complete":s==="in-progress"?"in-progress":"",text=s==="complete"?"✓ Complete":s==="in-progress"?"🟡 In Progress":"⚪ Not Started";
-    return `<div id="ch_${slug(b)}_${c}" class="chapter ${cls}"><div class="num">${String(c).padStart(2,"0")}</div><div class="chapter-main"><div class="chapter-name">${esc(name)}</div><div class="chapter-status">${text}</div></div><div class="tools"><button class="mini" onclick='openPomodoroFor(${JSON.stringify(b)},${c})'>🍅 Focus</button><button class="mini status ${cls}" onclick='toggleChapterStatus(${JSON.stringify(b)},${c})'>${text}</button></div></div>`;
+    return `<div id="ch_${slug(b)}_${c}" class="chapter ${cls}"><div class="num">${String(c).padStart(2,"0")}</div><div class="chapter-main"><div class="chapter-name">${esc(name)}</div><div class="chapter-status">${text}</div></div><div class="tools"><button class="mini" onclick='openPomodoroFor(${jsArg(b)},${c})'>🍅 Focus</button><button class="mini status ${cls}" onclick='toggleChapterStatus(${jsArg(b)},${c})'>${text}</button></div></div>`;
 }
 
 function toggleChapterStatus(b,c){
@@ -7495,7 +7497,7 @@ function renderExams(){
 const todayStart = parseLocalDate(today());
 const daysLeft = (parsedDate && todayStart) ? Math.round((parsedDate.getTime() - todayStart.getTime()) / 86400000) : null;
 const daysText = (daysLeft != null && !isNaN(daysLeft)) ? ` · ${Math.max(0, daysLeft)} d left` : "";
-d.innerHTML=`<div class="row"><div><h3>${esc(e.name)}</h3><div class="date">📅 ${esc(e.date||"")}${daysText}</div></div><span class="filter">${(e.chapters||[]).length} chapters</span></div><div style="margin:10px 0 4px;font-size:11px;font-weight:800;display:flex;justify-content:space-between"><span>Preparation</span><strong style="color:var(--primary)">${done}/${chapters.length} (${p})</strong></div><div class="progress"><div class="fill" style="width:${raw}%"></div></div><div class="exam-actions"><button class="btn primary" onclick='openExamDetail(${JSON.stringify(e.id)})'>View Chapters</button><button class="btn" onclick='editExam(${JSON.stringify(e.id)})'>Edit</button><button class="btn" style="color:var(--danger)" onclick='openDeleteExamModal(${JSON.stringify(e.id)})'>Delete</button></div>`;
+d.innerHTML=`<div class="row"><div><h3>${esc(e.name)}</h3><div class="date">📅 ${esc(e.date||"")}${daysText}</div></div><span class="filter">${(e.chapters||[]).length} chapters</span></div><div style="margin:10px 0 4px;font-size:11px;font-weight:800;display:flex;justify-content:space-between"><span>Preparation</span><strong style="color:var(--primary)">${done}/${chapters.length} (${p})</strong></div><div class="progress"><div class="fill" style="width:${raw}%"></div></div><div class="exam-actions"><button class="btn primary" onclick='openExamDetail(${jsArg(e.id)})'>View Chapters</button><button class="btn" onclick='editExam(${jsArg(e.id)})'>Edit</button><button class="btn" style="color:var(--danger)" onclick='openDeleteExamModal(${jsArg(e.id)})'>Delete</button></div>`;
         box.appendChild(d);
     });
 }
@@ -7513,7 +7515,7 @@ function renderExamDetail(){
     document.getElementById("examListView").style.display="none";
     const v=document.getElementById("examDetailView");
     v.style.display="block";
-    v.innerHTML=`<div class="card section"><button class="filter" onclick="closeExamDetail()">← Back</button><div class="row" style="margin-top:10px"><div><h2>${esc(e.name)}</h2><p>📅 ${esc(e.date||"")}</p></div><div style="text-align:right"><b style="font-size:26px;color:var(--primary)">${p}</b><p>${done} / ${chapters.length} completed</p></div></div><div class="progress" style="margin:12px 0"><div class="fill" style="width:${raw}%"></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" onclick="startPomodoroForExam()">🍅 Study Next Chapter</button><button class="btn" onclick='editExam(${JSON.stringify(e.id)})'>✏️ Edit</button><button class="btn" style="color:var(--danger)" onclick='openDeleteExamModal(${JSON.stringify(e.id)})'>🗑️ Delete</button></div></div><div class="card section"><h2>Exam Chapters</h2><p>Synced with your main syllabus.</p><div class="list">${chapters.map(c=>{let d=progress[chKey(c.book,c.chapter)]==="complete",n=BOOKS[c.book]?.[c.chapter-1];if(!n)return "";return `<div class="chapter ${d?"complete":""}"><button class="mini ${d?"status complete":""}" onclick='toggleExamChapterDone(${JSON.stringify(c.book)},${c.chapter})'>${d?"✓":"○"}</button><div class="chapter-main"><div class="chapter-name">${esc(n)}</div><div class="chapter-status">${c.book} · Chapter ${c.chapter}</div></div><button class="mini" onclick='openPomodoroFor(${JSON.stringify(c.book)},${c.chapter})'>🍅 Study</button></div>`}).join("")}</div></div>`;
+    v.innerHTML=`<div class="card section"><button class="filter" onclick="closeExamDetail()">← Back</button><div class="row" style="margin-top:10px"><div><h2>${esc(e.name)}</h2><p>📅 ${esc(e.date||"")}</p></div><div style="text-align:right"><b style="font-size:26px;color:var(--primary)">${p}</b><p>${done} / ${chapters.length} completed</p></div></div><div class="progress" style="margin:12px 0"><div class="fill" style="width:${raw}%"></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" onclick="startPomodoroForExam()">🍅 Study Next Chapter</button><button class="btn" onclick='editExam(${jsArg(e.id)})'>✏️ Edit</button><button class="btn" style="color:var(--danger)" onclick='openDeleteExamModal(${jsArg(e.id)})'>🗑️ Delete</button></div></div><div class="card section"><h2>Exam Chapters</h2><p>Synced with your main syllabus.</p><div class="list">${chapters.map(c=>{let d=progress[chKey(c.book,c.chapter)]==="complete",n=BOOKS[c.book]?.[c.chapter-1];if(!n)return "";return `<div class="chapter ${d?"complete":""}"><button class="mini ${d?"status complete":""}" onclick='toggleExamChapterDone(${jsArg(c.book)},${c.chapter})'>${d?"✓":"○"}</button><div class="chapter-main"><div class="chapter-name">${esc(n)}</div><div class="chapter-status">${c.book} · Chapter ${c.chapter}</div></div><button class="mini" onclick='openPomodoroFor(${jsArg(c.book)},${c.chapter})'>🍅 Study</button></div>`}).join("")}</div></div>`;
 }
 
 function openExamModal(){
@@ -7536,7 +7538,7 @@ function populateExamPicker(selected=[]){
             const ch=i+1, checked=set.has(chKey(b,ch))?"checked":"";
             return `<label class="chapter-picker-item"><input type="checkbox" data-book="${bookAttr}" data-ch="${ch}" ${checked} onchange="updateExamPickMeta()"><span class="chapter-picker-num">${String(ch).padStart(2,"0")}</span><span class="chapter-picker-name">${esc(n)}</span></label>`;
         }).join("");
-        return `<div class="chapter-picker-book"><div class="chapter-picker-book-title"><span class="chapter-picker-book-icon">${icon}</span><span>${esc(b)}</span></div><div class="chapter-picker-actions"><button type="button" onclick='examPickerSelectBook(${JSON.stringify(b)},true)'>All</button><button type="button" onclick='examPickerSelectBook(${JSON.stringify(b)},false)'>None</button></div></div>${rows}`;
+        return `<div class="chapter-picker-book"><div class="chapter-picker-book-title"><span class="chapter-picker-book-icon">${icon}</span><span>${esc(b)}</span></div><div class="chapter-picker-actions"><button type="button" onclick='examPickerSelectBook(${jsArg(b)},true)'>All</button><button type="button" onclick='examPickerSelectBook(${jsArg(b)},false)'>None</button></div></div>${rows}`;
     }).join("");
     updateExamPickMeta();
 }
@@ -8148,7 +8150,7 @@ function onPomoSoundChange(val){
 function populatePomoPickers(){
     const b=document.getElementById("pomoBookSelect");
     let bHtml = `<option value="" ${!pomo.book ? "selected disabled" : "disabled"}>-- Select Subject --</option>`;
-    bHtml += Object.keys(POMO_BOOKS).map(x=>`<option value="${x}" ${x===pomo.book?"selected":""}>${x}</option>`).join("");
+    bHtml += Object.keys(POMO_BOOKS).map(x=>`<option value="${esc(x)}" ${x===pomo.book?"selected":""}>${esc(x)}</option>`).join("");
     b.innerHTML = bHtml;
     b.disabled = !!pomo.started;
 
@@ -8158,7 +8160,7 @@ function populatePomoPickers(){
         s.disabled = true;
     } else {
         let sHtml = `<option value="" ${!pomo.chapter ? "selected disabled" : "disabled"}>-- Select Chapter --</option>`;
-        sHtml += POMO_BOOKS[pomo.book].map((n,i)=>`<option value="${i+1}" ${pomo.chapter===(i+1)?"selected":""}>${i+1}. ${n}</option>`).join("");
+        sHtml += POMO_BOOKS[pomo.book].map((n,i)=>`<option value="${i+1}" ${pomo.chapter===(i+1)?"selected":""}>${i+1}. ${esc(n)}</option>`).join("");
         s.innerHTML = sHtml;
         s.disabled = !!pomo.started;
     }
@@ -8183,7 +8185,7 @@ function handlePomoBookChange(b){
         s.disabled = true;
     } else {
         let sHtml = `<option value="" selected disabled>-- Select Chapter --</option>`;
-        sHtml += POMO_BOOKS[pomo.book].map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join("");
+        sHtml += POMO_BOOKS[pomo.book].map((n,i)=>`<option value="${i+1}">${i+1}. ${esc(n)}</option>`).join("");
         s.innerHTML = sHtml;
         s.disabled = false;
     }
@@ -8484,6 +8486,7 @@ function restorePomoState(){
                     pomo.timer = setInterval(pomoTick, 250);
                 } else {
                     // Focus session finished while app was closed. Automatically transition to break!
+                    try{ const dk=formatDateKey(new Date(phaseEnd)); history[dk]??={totalSeconds:0,sessions:0,byBook:{},byChapter:{}}; history[dk].sessions=(Number(history[dk].sessions)||0)+1; save(KEY.history,history); }catch(_e){}
                     const breakEnd = phaseEnd + durationFor("break", session);
                     if(now < breakEnd){
                         // Break is currently active!
@@ -8739,8 +8742,10 @@ function handlePomoFinish(){
         pomo.running = true;
         pomo.started = true;
         pomo.awaitingNext = false;
-        lastTick = phaseEnd;
-        pomo.end = phaseEnd + pomo.remaining * 1000;
+        // Woke from sleep after the whole break already elapsed: start the break now instead of chaining a stale phase.
+        const anchor = (Date.now() - phaseEnd >= breakMins * 60000) ? Date.now() : phaseEnd;
+        lastTick = anchor;
+        pomo.end = anchor + pomo.remaining * 1000;
         pomo.timer = setInterval(pomoTick, 250);
 
                playAlertSound();
@@ -8763,8 +8768,10 @@ function handlePomoFinish(){
         pomo.running = true;
         pomo.started = true;
         pomo.awaitingNext = false;
-        lastTick = phaseEnd;
-        pomo.end = phaseEnd + pomo.remaining * 1000;
+        // Break ended while the device was away: begin focus now so away-time is never credited as study time.
+        const anchor = (Date.now() - phaseEnd > 5000) ? Date.now() : phaseEnd;
+        lastTick = anchor;
+        pomo.end = anchor + pomo.remaining * 1000;
         pomo.timer = setInterval(pomoTick, 250);
 
               playAlertSound();
@@ -8968,6 +8975,7 @@ document.addEventListener("visibilitychange",()=>{
         }
         lastTick = pomo.end;
         flushStudySeconds(true);
+        try{ const dk=formatDateKey(new Date(pomo.end)); history[dk]??={totalSeconds:0,sessions:0,byBook:{},byChapter:{}}; history[dk].sessions=(Number(history[dk].sessions)||0)+1; save(KEY.history,history); }catch(_e){}
 
         const useLong = (pomo.cycles > 0) && (pomo.session % pomo.cycles === 0);
         const breakMins = useLong ? (pomo.longBreak || 15) : (pomo.break || 5);
@@ -9259,7 +9267,7 @@ function renderInsights() {
             queueBox.innerHTML = `<div class="community-empty" style="grid-column:1/-1">All chapters have been completed! Great job 🎉</div>`;
         } else {
             queueBox.innerHTML = queue.slice(0, 6).map(q => `
-                <div class="queue" onclick='openPomodoroFor(${JSON.stringify(q.book)},${q.chapter})' style="cursor:pointer">
+                <div class="queue" onclick='openPomodoroFor(${jsArg(q.book)},${q.chapter})' style="cursor:pointer">
                     <span class="tag">${esc(q.book)}</span>
                     <h4>Ch ${q.chapter}: ${esc(q.name)}</h4>
                     <p>🍅 ${q.status}</p>
@@ -9510,7 +9518,7 @@ function renderTodoList(){
         ${t.notes ? `<div class="todo-notes">${esc(t.notes)}</div>` : ""}
       </div>
       <div class="todo-actions">
-        ${t.book && t.chapter ? `<button class="mini" onclick='openPomodoroFor(${JSON.stringify(t.book)},${Number(t.chapter)})'>🍅 Focus</button>` : ""}
+        ${t.book && t.chapter ? `<button class="mini" onclick='openPomodoroFor(${jsArg(t.book)},${Number(t.chapter)})'>🍅 Focus</button>` : ""}
         <button class="mini" onclick="editTodo('${esc(t.id)}')">Edit</button>
         <button class="mini" onclick="rescheduleTodo('${esc(t.id)}')">Reschedule</button>
         <button class="mini" style="color:var(--danger)" onclick="deleteTodo('${esc(t.id)}')">Delete</button>
@@ -9572,7 +9580,7 @@ function todoMultiFillChapters(){
       const ch = i+1;
       return `<label class="chapter-picker-item"><input type="checkbox" data-book="${bookAttr}" data-ch="${ch}" onchange="updateTodoMultiPickMeta()"><span class="chapter-picker-num">${String(ch).padStart(2,"0")}</span><span class="chapter-picker-name">${esc(n)}</span></label>`;
     }).join("");
-    return `<div class="chapter-picker-book"><div class="chapter-picker-book-title"><span class="chapter-picker-book-icon">${icon}</span><span>${esc(b)}</span></div><div class="chapter-picker-actions"><button type="button" onclick='todoMultiSelectBook(${JSON.stringify(b)},true)'>All</button><button type="button" onclick='todoMultiSelectBook(${JSON.stringify(b)},false)'>None</button></div></div>${rows}`;
+    return `<div class="chapter-picker-book"><div class="chapter-picker-book-title"><span class="chapter-picker-book-icon">${icon}</span><span>${esc(b)}</span></div><div class="chapter-picker-actions"><button type="button" onclick='todoMultiSelectBook(${jsArg(b)},true)'>All</button><button type="button" onclick='todoMultiSelectBook(${jsArg(b)},false)'>None</button></div></div>${rows}`;
   }).join("");
   updateTodoMultiPickMeta();
 }
@@ -9984,7 +9992,7 @@ function renderRevision(){
         ${r.status!=="done"?`<button class="mini" data-rev-done="${kAttr}">✓ Done</button>`:""}
         <button class="mini" data-rev-reschedule="${kAttr}">Reschedule</button>
         <button class="mini" style="color:var(--danger)" data-rev-remove="${kAttr}">Remove</button>
-        <button class="mini" onclick='openPomodoroFor(${JSON.stringify(r.book)},${Number(r.chapter)||0})'>🍅 Study</button>
+        <button class="mini" onclick='openPomodoroFor(${jsArg(r.book)},${Number(r.chapter)||0})'>🍅 Study</button>
       </div>
     </div>`;
   }).join("");
@@ -10723,7 +10731,7 @@ function importBackup(ev){
         if(d.customBooks && typeof d.customBooks === "object") put(K.customBooks, d.customBooks);
         if(d.subjectMeta && typeof d.subjectMeta === "object") put(K.subjectMeta, d.subjectMeta);
         if(Array.isArray(d.focusSubjects)) put(K.focusSubjects, d.focusSubjects);
-        if(d.pomoState && typeof d.pomoState === "object") put(K.pomoState, d.pomoState);
+        if(d.pomoState && typeof d.pomoState === "object") put(K.pomoState, Object.assign({}, d.pomoState, {running:false}));
         if(d.gamification && typeof d.gamification === "object") put(K.gamification, d.gamification);
         if(d.scheduler && typeof d.scheduler === "object") put(K.scheduler, d.scheduler);
       }
@@ -10781,7 +10789,7 @@ document.addEventListener("keydown", (e)=>{
 
 function init(){
     const sel=document.getElementById("bookSelectFilter");
-    sel.innerHTML=`<option value="all">📚 All Subjects</option>`+Object.keys(BOOKS).map(b=>`<option>${b}</option>`).join("");
+    sel.innerHTML=`<option value="all">📚 All Subjects</option>`+Object.keys(BOOKS).map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join("");
     setAppTheme(localStorage.getItem(KEY.theme)||"dark");
     restorePomoState();
     populatePomoPickers();
@@ -14724,12 +14732,15 @@ async function pushNow(){
   var ks=Object.keys(dirty).filter(function(k){return KSET[k]===1;});
   if(!ks.length){return;}
   pushing=true; setState("syncing");
+  var snap={}; ks.forEach(function(k){snap[k]=meta[k];});
   try{
     var rows=ks.map(function(k){return {user_id:uid,key:k,value:rawGet(k),updated_at:meta[k]||Date.now()};});
     var r=await client.from(TABLE).upsert(rows,{onConflict:"user_id,key"});
     if(r.error)throw r.error;
-    ks.forEach(function(k){delete dirty[k];}); saveDirty();
+    /* keep the flag for keys edited while the request was in flight, and push them again */
+    ks.forEach(function(k){if(meta[k]===snap[k])delete dirty[k];}); saveDirty();
     lastSyncAt=Date.now(); setState("ok");
+    if(Object.keys(dirty).length)schedulePush(1500);
   }catch(e){
     setState(navigator.onLine===false?"offline":"error",e&&e.message);
     schedulePush(15000);
@@ -15329,7 +15340,7 @@ function onClick(e){
   else if(a==="save")saveForm();
   else if(a==="edit"){var r=list.filter(function(x){return x.id===id;})[0]; if(r)renderForm(r);}
   else if(a==="toggle"){list.forEach(function(x){if(x.id===id){x.enabled=!x.enabled;markPast(x);if(x.enabled)ensurePermission().then(renderList);}}); if(save()){renderList();mirror();}}
-  else if(a==="del"){appConfirm("এই reminder মুছে ফেলবে?","মুছে ফেলো").then(function(ok){if(ok){list=list.filter(function(x){return x.id!==id;}); if(save())renderList();}});}
+  else if(a==="del"){appConfirm("এই reminder মুছে ফেলবে?","মুছে ফেলো").then(function(ok){if(ok){list=list.filter(function(x){return x.id!==id;}); if(save()){renderList();mirror();}}});}
   else if(a==="test"){ensurePermission().then(function(){fire({id:"test",title:"Test reminder",message:"Notification ঠিকমতো কাজ করছে।"},"t"+Date.now());});}
 }
 function init(){
@@ -15705,18 +15716,18 @@ render();arm();
     <p class="sub" id="smLevelLabel" style="margin:6px 0 10px"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
       <button type="button" class="btn primary" onclick="smAddSubject()">+ Add Subject</button>
-      <button type="button" class="btn" onclick="syllabusResetToDefault();smRender();">↺ Defaults</button>
+      <button type="button" class="btn" onclick="appConfirm('Reset subjects &amp; chapters to the default syllabus? Custom subjects and chapters will be removed.','Reset syllabus').then(function(ok){if(ok){syllabusResetToDefault();smRender();}})">↺ Defaults</button>
     </div>
     <div id="smList" style="overflow:auto;flex:1;min-height:180px;max-height:55vh;display:grid;gap:10px"></div>
   </div>
 </div>
 
-<script src="./app-shell.js?v=2026-12-14-onboard2"></script>
-<script src="./visual2.js?v=2026-12-14-ssc4"></script>
-<script src="./scheduler-config.js?v=2026-12-14-ssc4"></script>
-<script src="./scheduler-core.js?v=2026-12-14-ssc4"></script>
-<script src="./scheduler-ui.js?v=2026-12-14-onboard2"></script>
-<script src="./banner-manager.js?v=2026-12-12-v1"></script>
-<script src="./single-session.js?v=2026-12-14-ssc4"></script>  
+<script src="./app-shell.js?v=2026-12-14-onboard3"></script>
+<script src="./visual2.js?v=2026-12-14-onboard3"></script>
+<script src="./scheduler-config.js?v=2026-12-14-onboard3"></script>
+<script src="./scheduler-core.js?v=2026-12-14-onboard3"></script>
+<script src="./scheduler-ui.js?v=2026-12-14-onboard3"></script>
+<script src="./banner-manager.js?v=2026-12-14-onboard3"></script>
+<script src="./single-session.js?v=2026-12-14-onboard3"></script>  
 </body>
 </html>
