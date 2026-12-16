@@ -15,7 +15,7 @@ html[data-theme] .btn:not(.primary){border-radius:var(--v2-rs);background:var(--
 html[data-theme] :is(input,select,textarea):focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 24%,transparent)}
 html[data-theme] :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]){border-radius:var(--v2-rs)}
 html[data-theme] #bnav{background:var(--v2-top);border-top:1px solid var(--v2-card-bd)}
-html[data-theme] #moreSheet{background:var(--v2-card-bg);border:1px solid var(--v2-card-bd)}
+html[data-theme] #moreSheet{background:var(--v2-card-bg);background-color:var(--bg,#0b1020);border:1px solid var(--v2-card-bd)}
 html[data-theme] .gm-bar i{background:var(--v2-btn)}
 html[data-theme] *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--primary) 45%,transparent) transparent}
 html[data-theme] ::-webkit-scrollbar{width:8px;height:8px}html[data-theme] ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--primary) 40%,transparent);border-radius:8px}
