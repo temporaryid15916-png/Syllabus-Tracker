@@ -1,4 +1,4 @@
-/* Syllabus Tracker — shell layer. Loaded after the main app scripts; reads app globals, never renames them.
+/* Syllabus Tracker — shell layer. Loaded after the main app scripts; reads app globals, never renames them. 
    New localStorage keys only: syllabusLang, syllabusNavTab, syllabusOnboardingV1, syllabusFocusSubjects, syllabusGamificationV1,
    syllabusTourV1, syllabusHelpV1. Protected keys (syllabusTracker, syllabusTheme, syllabusLastChapter, syllabusCollapsed,
    pomodoroDailyHistory, studentExamPlanner, dailyStudyGoal, syllabusPomoState) are never modified. */
