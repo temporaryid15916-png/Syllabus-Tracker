@@ -597,3 +597,4 @@ html[data-theme="sakura"] #hcRoot .hc-panel{
 /* Navigation line icons (bottom bar, More sheet, desktop tabs) share one style and follow the text colour */
 .ico{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #moreSheet .mgrid .ico{width:22px;height:22px;margin:0 auto 2px}
+ 
