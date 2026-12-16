@@ -3879,7 +3879,6 @@ body {
 .community-v2-avatar,
 .community-v2-notif-ic,
 .chapter-picker-book-icon,
-.num,
 .chev {
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", "Segoe UI Symbol", sans-serif !important;
   font-style: normal !important;
@@ -4207,9 +4206,11 @@ body {
 
 /* --- Top nav: modern segmented pills --- */
 .topbar .tabs.top-nav {
-  max-width: 1100px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 4px 14px 12px !important;
+  padding: 4px 18px 12px !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
   display: flex;
   flex-wrap: nowrap;
   gap: 6px !important;
@@ -4221,6 +4222,9 @@ body {
   box-shadow: none !important;
 }
 .topbar .tabs.top-nav::-webkit-scrollbar { display: none; }
+/* safe centring: centred when everything fits, still scrollable from the start when it does not */
+.topbar .tabs.top-nav > .tab:first-child { margin-left: auto; }
+.topbar .tabs.top-nav > .tab:last-child { margin-right: auto; }
 
 .topbar .tabs.top-nav .tab {
   display: inline-flex !important;
@@ -4259,6 +4263,10 @@ body {
   line-height: 1;
   background: color-mix(in srgb, var(--primary) 12%, transparent);
   flex: none;
+}
+.topbar .tabs.top-nav .tab .tab-ico .ico {
+  width: 15px;
+  height: 15px;
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Android Emoji", sans-serif !important;
 }
 .topbar .tabs.top-nav .tab.active .tab-ico {
@@ -4766,6 +4774,7 @@ img,svg,canvas,video{max-width:100%}
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted,#888) 45%,transparent) transparent}
 @media (pointer:coarse){
   .btn,button.btn,.tab,.filter{min-height:40px}
+  .mini{min-height:36px}
   input,select,textarea{font-size:max(16px,1em)} /* prevents iOS/Android zoom-on-focus */
 }
 @media (max-width:480px){
@@ -4781,6 +4790,8 @@ html {
   hanging-punctuation: first last;
 }
 body {
+  min-height: 100vh;
+  min-height: 100dvh;
   font-family: "Plus Jakarta Sans", "Hind Siliguri", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
   font-optical-sizing: auto;
   font-synthesis: none;
@@ -4995,7 +5006,7 @@ html.auth-gate #authGate{display:flex}
 @media (max-height:520px){.al-box{gap:8px}.al-box .al-i{font-size:30px}}
 #appLockOverlay{overflow-y:auto}
 </style>
-<link rel="stylesheet" href="./app-shell.css?v=2026-12-14-onboard3">
+<link rel="stylesheet" href="./app-shell.css?v=2026-12-16-polish1">
 <style id="communityFixV1">
 /* ===== COMMUNITY FIX v1: quick community switcher, visible section labels on phones ===== */
 .community-quick{display:none}
@@ -5132,8 +5143,8 @@ html[data-theme="anime"] :is(input,select,textarea):focus{outline:none;border-co
 }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&family=Outfit:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./visual2.css?v=2026-12-14-onboard3">
-<link rel="stylesheet" href="./scheduler.css?v=2026-12-14-onboard3">
+<link rel="stylesheet" href="./visual2.css?v=2026-12-16-polish1">
+<link rel="stylesheet" href="./scheduler.css?v=2026-12-16-polish1">
 
 <style id="lightThemeTextFix">
 /* Light themes: force readable dark text without breaking primary/danger/on-primary white text */
@@ -5154,12 +5165,12 @@ html[data-theme="sakura"] body{
   color: var(--text);
   background: var(--bg);
 }
-html[data-theme="light"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.panel,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
-html[data-theme="sky"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.panel,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
-html[data-theme="mint"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.panel,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
-html[data-theme="rose"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.panel,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
-html[data-theme="sunset"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.panel,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
-html[data-theme="sakura"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.panel,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card){
+html[data-theme="light"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
+html[data-theme="sky"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
+html[data-theme="mint"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
+html[data-theme="rose"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
+html[data-theme="sunset"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card),
+html[data-theme="sakura"] :is(.card,.stat,.dash-panel,.dash-stat,.subject,.chapter,.modalbox,.st-card,.st-row,.st-pad,.st-note,.section,.todo-task,.exam,.note-card,.rev-item,.sc-card,#moreSheet,#shellHomeCards .card,#shellHomeCards .shell-card){
   color: var(--text);
   background: var(--card);
   border-color: var(--border);
@@ -5269,17 +5280,17 @@ html[data-theme="sakura"] :is(.btn.primary,.btn.danger,.tab.active,.filter.activ
     </div>
   </div>
   <nav class="tabs top-nav" role="tablist" aria-label="Main sections">
-    <button class="tab active" data-tab="syllabus" onclick="goToSection('syllabus')" role="tab"><span class="tab-ico" aria-hidden="true">📚</span><span class="tab-lbl">Syllabus</span></button>
-    <button class="tab" data-tab="exams" onclick="goToSection('exams')" role="tab"><span class="tab-ico" aria-hidden="true">🎯</span><span class="tab-lbl">Exam Planner</span></button>
-    <button class="tab" data-tab="todo" onclick="goToSection('todo')" role="tab"><span class="tab-ico" aria-hidden="true">✅</span><span class="tab-lbl">To-Do</span></button>
-    <button class="tab" data-tab="history" onclick="goToSection('history')" role="tab"><span class="tab-ico" aria-hidden="true">📊</span><span class="tab-lbl">History</span></button>
-    <button class="tab" data-tab="insights" onclick="goToSection('insights')" role="tab"><span class="tab-ico" aria-hidden="true">💡</span><span class="tab-lbl">Insights</span></button>
-    <button class="tab" data-tab="notes" onclick="goToSection('notes')" role="tab"><span class="tab-ico" aria-hidden="true">📝</span><span class="tab-lbl">Notes</span></button>
-    <button class="tab" data-tab="revision" onclick="goToSection('revision')" role="tab"><span class="tab-ico" aria-hidden="true">🔄</span><span class="tab-lbl">Revision</span></button>
-    <button class="tab" data-tab="reports" onclick="goToSection('reports')" role="tab"><span class="tab-ico" aria-hidden="true">📈</span><span class="tab-lbl">Reports</span></button>
-    <button class="tab" data-tab="scheduler" onclick="goToSection('scheduler')" role="tab"><span class="tab-ico" aria-hidden="true">🗓️</span><span class="tab-lbl">Scheduler</span></button>
-    <button class="tab" data-tab="community" onclick="goToSection('community')" role="tab"><span class="tab-ico" aria-hidden="true">👥</span><span class="tab-lbl">Community</span></button>
-    <button class="tab" data-tab="settings" onclick="goToSection('settings')" role="tab"><span class="tab-ico" aria-hidden="true">⚙️</span><span class="tab-lbl">Settings</span></button>
+    <button class="tab active" data-tab="syllabus" onclick="goToSection('syllabus')" role="tab"><span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 4.5H8a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2.5z"/><path d="M21.5 4.5H16a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h6.5z"/></svg></span><span class="tab-lbl">Syllabus</span></button>
+    <button class="tab" data-tab="exams" onclick="goToSection('exams')" role="tab"><span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span class="tab-lbl">Exam Planner</span></button>
+    <button class="tab" data-tab="todo" onclick="goToSection('todo')" role="tab"><span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="m8.5 12.3 2.5 2.5 4.5-5"/></svg></span><span class="tab-lbl">To-Do</span></button>
+    <button class="tab" data-tab="history" onclick="goToSection('history')" role="tab"><span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 21V11M12 21V4M19 21v-8"/></svg></span><span class="tab-lbl">History</span></button>
+    <button class="tab" data-tab="insights" onclick="goToSection('insights')" role="tab"><span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.7 11.8c.7.5 1.2 1.3 1.2 2.2h5c0-.9.5-1.7 1.2-2.2A6.5 6.5 0 0 0 12 2.5z"/></svg></span><span class="tab-lbl">Insights</span></button>
+    <button class="tab" data-tab="notes" onclick="goToSection('notes')" role="tab"><span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="tab-lbl">Notes</span></button>
+    <button class="tab" data-tab="revision" onclick="goToSection('revision')" role="tab"><span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 0 0-14.5-4.2L3.5 9"/><path d="M3.5 4v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.2l2-2.2"/><path d="M20.5 20v-5h-5"/></svg></span><span class="tab-lbl">Revision</span></button>
+    <button class="tab" data-tab="reports" onclick="goToSection('reports')" role="tab"><span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span class="tab-lbl">Reports</span></button>
+    <button class="tab" data-tab="scheduler" onclick="goToSection('scheduler')" role="tab"><span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span><span class="tab-lbl">Scheduler</span></button>
+    <button class="tab" data-tab="community" onclick="goToSection('community')" role="tab"><span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3a6.5 6.5 0 0 1 3.5 6.2"/></svg></span><span class="tab-lbl">Community</span></button>
+    <button class="tab" data-tab="settings" onclick="goToSection('settings')" role="tab"><span class="tab-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg></span><span class="tab-lbl">Settings</span></button>
   </nav>
 </header>
 
@@ -5418,7 +5429,7 @@ html[data-theme="sakura"] :is(.btn.primary,.btn.danger,.tab.active,.filter.activ
 <section id="todoPanel" class="panel">
   <div class="card section" style="margin-bottom:12px">
     <div class="row" style="flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:flex-start">
-      <div style="min-width:0;flex:1">
+      <div style="min-width:0;flex:1 1 220px">
         <h2 style="font-size:17px;margin:0">📋 To-Do List</h2>
         <p class="sub" style="margin-top:3px">Daily tasks, multi-day plans & progress tracking</p>
       </div>
@@ -7665,7 +7676,7 @@ function getAudioContext(fromGesture){
 
 let swReg=null;
 // App version — bump this string on every deploy so clients can detect updates.
-const APP_BUILD = "2026-12-14-onboard3";
+const APP_BUILD = "2026-12-16-polish1";
 if("serviceWorker" in navigator){
     // Network-first SW + auto-activate so mobile normal refresh gets the latest HTML.
     navigator.serviceWorker.register("./sw.js?v="+APP_BUILD, {scope:"./", updateViaCache:"none"})
@@ -15722,12 +15733,12 @@ render();arm();
   </div>
 </div>
 
-<script src="./app-shell.js?v=2026-12-14-onboard3"></script>
-<script src="./visual2.js?v=2026-12-14-onboard3"></script>
-<script src="./scheduler-config.js?v=2026-12-14-onboard3"></script>
-<script src="./scheduler-core.js?v=2026-12-14-onboard3"></script>
-<script src="./scheduler-ui.js?v=2026-12-14-onboard3"></script>
-<script src="./banner-manager.js?v=2026-12-14-onboard3"></script>
-<script src="./single-session.js?v=2026-12-14-onboard3"></script>  
+<script src="./app-shell.js?v=2026-12-16-polish1"></script>
+<script src="./visual2.js?v=2026-12-16-polish1"></script>
+<script src="./scheduler-config.js?v=2026-12-16-polish1"></script>
+<script src="./scheduler-core.js?v=2026-12-16-polish1"></script>
+<script src="./scheduler-ui.js?v=2026-12-16-polish1"></script>
+<script src="./banner-manager.js?v=2026-12-16-polish1"></script>
+<script src="./single-session.js?v=2026-12-16-polish1"></script>  
 </body>
 </html>
