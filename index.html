@@ -15504,11 +15504,43 @@ async function alSubmit(){
   if(mode==="pw"){var cl=C(),u=U();if(!cl||!u)return;var r=await cl.auth.signInWithPassword({email:u.email,password:v});if(r.error){m.textContent="Wrong password.";$("alPin").value="";return}noLock();unlock();T("App Lock removed.");render();return}
   var h=await hash(v,c.salt,c.alg);if(h===c.pin){unlock();return}
   fails++;$("alPin").value="";if(fails>=5){until=Date.now()+30000;fails=0;m.textContent="Too many attempts. Wait 30s."}else m.textContent="Wrong PIN. "+(5-fails)+" attempt(s) left."}
+/* ---------- PWA direct install (Settings) ---------- */
+var __stDeferredPrompt = null;
+var __stInstallReady = false;
+function __stIsStandalone(){
+  try{
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+    if (window.navigator && navigator.standalone === true) return true;
+  }catch(e){}
+  return false;
+}
+function __stIsIos(){
+  try{ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }catch(e){ return false; }
+}
+function __stLangBn(){
+  try{ return (localStorage.getItem("syllabusLang") || "en") === "bn"; }catch(e){ return false; }
+}
+window.addEventListener("beforeinstallprompt", function(e){
+  try{ e.preventDefault(); }catch(_e){}
+  __stDeferredPrompt = e;
+  __stInstallReady = true;
+  try{
+    if (typeof view !== "undefined" && view === "install" && typeof open === "function") open("install");
+  }catch(_e){}
+});
+window.addEventListener("appinstalled", function(){
+  __stDeferredPrompt = null;
+  __stInstallReady = false;
+  try{
+    if (typeof view !== "undefined" && view === "install" && typeof open === "function") open("install");
+    if (typeof say === "function") say(__stLangBn() ? "অ্যাপ ইনস্টল হয়েছে!" : "App installed!","ok");
+  }catch(_e){}
+});
 /* ---------- settings UI ---------- */
 var G=[
  ["Personal Information","🛡️",[["👤","Display Name","Change your display name","name",0,1],["✉️","Email Address","View or update your email","email",0,1]]],
  ["Password & Security","🔐",[["🔑","Change Password","Set a new password","password",0,1],["🔁","Forgot Password / Recovery","Reset password via email","recovery",0,1],["🔒","App Lock","Lock your app with PIN","applock",1,0],["⏱️","Auto Lock","Lock automatically after inactivity","autolock",0,0]]],
- ["Help & Guide","❓",[["📖","Help Center","How to use the app — guides & FAQ","helpcenter",0,0],["🎬","Replay Introduction","Welcome screen and guided tour again","helpreplay",0,0],["📲","Installation Guide","Install on Android, Windows, iPhone","helpinstall",0,0]]],
+ ["Help & Guide","❓",[["📲","Install App","Direct install on your phone","install",0,0],["📖","Help Center","How to use the app — guides & FAQ","helpcenter",0,0],["🎬","Replay Introduction","Welcome screen and guided tour again","helpreplay",0,0],["📘","Installation Guide","Install on Android, Windows, iPhone","helpinstall",0,0]]],
  ["App Preferences","🎛️",[["🎓","Academic Level","SSC (9–10) or HSC (11–12)","aclevel",0,0],["📚","Manage Syllabus","Add, edit, reorder subjects & chapters","syllabusmgr",0,0],["🎨","Appearance","Themes & look","appearance",0,0],["🌐","Language","English / বাংলা","language",0,0],["✨","Animation intensity","Interface motion only (not progress A–P)","motion",0,0],["🎯","Study Goals","Daily and weekly study targets","goals",0,0],["🔔","Notifications","Reminders & alerts","notifications",0,0],["🗄️","Data Management","Export or import your study data","data",0,0]]],
  ["Account Management","👥",[["🖥️","Active Sessions","Manage devices","sessions",0,1],["🚪","Log Out","Sign out from this device","logout",0,1],["🗑️","Delete Account","Permanently delete your account","delete",0,1]]]];
 function render(){
@@ -15539,6 +15571,33 @@ var V={
  applock:function(){var c=cfg(),o="";if(c.pin){o='<p>✅ App Lock is <b>on</b>. This is a privacy screen on this device; it does not encrypt your data.</p>'+btn("lockNow","🔒 Lock now")+'<label for="fMins">Auto lock after</label><select id="fMins" class="select" data-mins>'+[1,2,5,15,30].map(function(m){return'<option value="'+m+'"'+(m===mins()?" selected":"")+'>'+m+' minute'+(m>1?"s":"")+'</option>'}).join("")+'</select><b style="margin-top:6px">Change PIN</b>'+fld("fPin0","Current PIN","password")+fld("fPin1","New PIN (4–6 digits)","password")+fld("fPin2","Confirm new PIN","password")+btn("setPin","Save new PIN")+btn("rmPin","Turn off App Lock","")+'<p>To turn off, enter your current PIN in the first box.</p>'}
   else o='<p>Protect the app with a 4–6 digit PIN. It asks for the PIN when you open the app and after inactivity.</p>'+fld("fPin1","PIN (4–6 digits)","password")+fld("fPin2","Confirm PIN","password")+btn("setPin","Turn on App Lock");
   return["App Lock",o]},
+ install:function(){
+    var bn=__stLangBn();
+    var title=bn?"অ্যাপ ইনস্টল":"Install App";
+    if(__stIsStandalone()){
+      return[title,
+        '<div class="st-note"><b>'+(bn?"ইতিমধ্যে ইনস্টল করা আছে":"Already installed")+'</b><p>'+(bn?"তুমি অ্যাপটি হোম স্ক্রিন / অ্যাপ মোডে চালাচ্ছ। আলাদা ইনস্টলের দরকার নেই।":"You are already running Syllabus Tracker as an installed app.")+'</p></div>'];
+    }
+    if(__stInstallReady && __stDeferredPrompt){
+      return[title,
+        '<div class="st-note"><b>'+(bn?"সরাসরি ইনস্টল":"Direct install")+'</b><p>'+(bn?"এক ট্যাপে ফোনে অ্যাপ হিসেবে ইনস্টল করো। হোম স্ক্রিন ও অ্যাপ ড্রয়ারে আইকন যোগ হবে।":"Install this app on your device in one tap. An icon will be added to your Home Screen / app drawer.")+'</p></div>'+
+        '<div style="margin-top:12px">'+btn("do-install",(bn?"📲 এখনই ইনস্টল করো":"📲 Install now"),"primary")+'</div>'];
+    }
+    if(__stIsIos()){
+      return[title,
+        '<div class="st-note"><b>'+(bn?"আইফোন / আইপ্যাড":"iPhone / iPad")+'</b><p>'+(bn?"অ্যাপল সরাসরি ইনস্টল বাটন সাপোর্ট করে না। Safari দিয়ে নিচের ধাপগুলো অনুসরণ করো:":"Apple does not allow a one-tap install button. Use Safari and follow these steps:")+'</p></div>'+
+        '<div class="st-note" style="margin-top:10px"><ol style="margin:0;padding-left:18px;line-height:1.6">'+
+        '<li>'+(bn?"<b>Safari</b>-এ এই অ্যাপ খোলো (Chrome নয়)।":"Open this app in <b>Safari</b> (not Chrome).")+'</li>'+
+        '<li>'+(bn?"নিচের <b>Share</b> বাটন (□↑) ট্যাপ করো।":"Tap the <b>Share</b> button (□↑).")+'</li>'+
+        '<li>'+(bn?"<b>Add to Home Screen</b> বেছে নাও।":"Choose <b>Add to Home Screen</b>.")+'</li>'+
+        '<li>'+(bn?"<b>Add</b> চাপো। হোম স্ক্রিনের আইকন থেকে খোলো।":"Tap <b>Add</b>. Open from the Home Screen icon.")+'</li>'+
+        '</ol></div>'+
+        '<p class="st-note" style="margin-top:10px">'+(bn?"বিস্তারিত গাইড: Settings → Installation Guide":"Full guide: Settings → Installation Guide")+'</p>'];
+    }
+    return[title,
+      '<div class="st-note"><b>'+(bn?"ইনস্টল প্রম্পট এখনো প্রস্তুত নয়":"Install prompt not ready yet")+'</b><p>'+(bn?"কিছুক্ষণ অ্যাপ ব্যবহার করো, অথবা ব্রাউজার মেনু (⋮) → <b>Install app</b> / <b>Add to Home screen</b> চেষ্টা করো। HTTPS ও সাপোর্টেড ব্রাউজার (Chrome / Edge) দরকার।":"Use the app a bit longer, or try the browser menu (⋮) → <b>Install app</b> / <b>Add to Home screen</b>. HTTPS and a supported browser (Chrome / Edge) are required.")+'</p></div>'+
+      '<p class="st-note" style="margin-top:10px">'+(bn?"বিস্তারিত: Settings → Installation Guide":"Details: Settings → Installation Guide")+'</p>'];
+  },
  appearance:function(){return["Appearance",themes()]},
  notifications:function(){return["Notifications",notif()]},
  aclevel:function(){
@@ -15635,6 +15694,20 @@ var A={
  notif:function(){try{togglePomodoroAlert()}catch(e){say("Alerts are not available.","error")}setTimeout(function(){if(view==="notifications")open("notifications")},900)},
  rev:function(){try{openRevisionIntervalModal()}catch(e){}},
  "export":function(){try{exportBackup()}catch(e){say("Export failed.","error")}},
+ "do-install":function(){
+   if(__stIsStandalone()){say(__stLangBn()?"অ্যাপ ইতিমধ্যে ইনস্টল করা আছে।":"App is already installed.","ok");return;}
+   if(!__stDeferredPrompt){say(__stLangBn()?"ইনস্টল প্রম্পট পাওয়া যায়নি। ব্রাউজার মেনু থেকে Install চেষ্টা করো।":"Install prompt not available. Try Install from the browser menu.","error");return;}
+   var p=__stDeferredPrompt;
+   __stDeferredPrompt=null;
+   __stInstallReady=false;
+   p.prompt().then(function(){return p.userChoice}).then(function(choice){
+     var ok=choice&&choice.outcome==="accepted";
+     if(ok){try{if(typeof say==="function")say(__stLangBn()?"ইনস্টল শুরু হয়েছে।":"Install started.","ok");}catch(e){}}
+     else{try{if(typeof say==="function")say(__stLangBn()?"ইনস্টল বাতিল হয়েছে।":"Install dismissed.","error");}catch(e){}}
+     try{if(typeof open==="function")open("install");}catch(e){}
+   }).catch(function(){try{if(typeof say==="function")say(__stLangBn()?"ইনস্টল ব্যর্থ হয়েছে।":"Install failed.","error");}catch(e){}});
+ },
+
  "lang-en":function(){try{if(typeof setAppLanguage==="function")setAppLanguage("en");else localStorage.setItem("syllabusLang","en");open("language");say("Language: English","ok")}catch(e){say("Could not change language.","error")}},
  "lang-bn":function(){try{if(typeof setAppLanguage==="function")setAppLanguage("bn");else localStorage.setItem("syllabusLang","bn");open("language");say("ভাষা: বাংলা","ok")}catch(e){say("Could not change language.","error")}},
  "motion-off":function(){try{localStorage.setItem("syllabusMotionV2","off");if(window.V2Motion&&typeof V2Motion.set==="function")V2Motion.set("off");else document.documentElement.setAttribute("data-motion","off");open("motion");say("Motion: Off","ok")}catch(e){}},
