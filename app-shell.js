@@ -87,28 +87,71 @@ function T(k){return(D[lang]&&D[lang][k])||D.en[k]||k}
 var UI_PAIRS = {"Welcome back":"স্বাগতম","Subject progress":"বিষয়ভিত্তিক অগ্রগতি","Today's plan":"আজকের পরিকল্পনা","You're building consistency!":"তুমি নিয়মিত পড়াশোনার অভ্যাস গড়ে তুলছ!","Weekly study activity":"সাপ্তাহিক পড়াশোনার কার্যক্রম","Weekly study time":"সাপ্তাহিক পড়ার সময়","Custom Exam Planner":"নিজস্ব পরীক্ষার পরিকল্পনা","To-Do List":"করণীয় তালিকা","Weekly Calendar":"সাপ্তাহিক ক্যালেন্ডার","Study Time Graph":"পড়ার সময়ের গ্রাফ","Recent History":"সাম্প্রতিক ইতিহাস","Book-wise Study Time":"বইভিত্তিক পড়ার সময়","Today's Focus Queue":"আজকের ফোকাস তালিকা","Milestones & Achievements":"মাইলফলক ও অর্জন","Subject Performance":"বিষয়ভিত্তিক পারফরম্যান্স","Goals":"লক্ষ্যসমূহ","Personal Notes":"ব্যক্তিগত নোট","Revision Manager":"রিভিশন ম্যানেজার","Study Report":"পড়াশোনার প্রতিবেদন","Monthly archive":"মাসিক আর্কাইভ","Syllabus Tracker Community":"সিলেবাস ট্র্যাকার কমিউনিটি","Your Communities":"তোমার কমিউনিটিগুলো","Create Community":"কমিউনিটি তৈরি করো","Join with invite code":"আমন্ত্রণ কোড দিয়ে যোগ দাও","Discover public groups":"পাবলিক গ্রুপ খুঁজে দেখো","Study progress sharing":"পড়াশোনার অগ্রগতি শেয়ার","Select a Community":"একটি কমিউনিটি নির্বাচন করো","Members":"সদস্য","Study progress":"পড়াশোনার অগ্রগতি","Session Settings":"সেশনের সেটিংস","Today's Stats":"আজকের পরিসংখ্যান","Last 7 Days Study History":"গত ৭ দিনের পড়াশোনার ইতিহাস","Clear Study History?":"পড়াশোনার ইতিহাস মুছে ফেলবে?","Reset Daily Study Target?":"দৈনিক পড়ার লক্ষ্য রিসেট করবে?","Pomodoro Alert Enabled":"পোমোডোরো অ্যালার্ট চালু হয়েছে","Delete Exam Plan?":"পরীক্ষার পরিকল্পনা মুছে ফেলবে?","Reset Syllabus Progress?":"সিলেবাসের অগ্রগতি রিসেট করবে?","Create Exam Plan":"পরীক্ষার পরিকল্পনা তৈরি করো","Add Task":"কাজ যোগ করো","Multi-Day Study Plan":"একাধিক দিনের পড়ার পরিকল্পনা","Chapter complete — update related tasks?":"অধ্যায় সম্পন্ন — সংশ্লিষ্ট কাজগুলো আপডেট করবে?","Reschedule Task":"কাজের সময় পরিবর্তন","Revision Interval":"রিভিশনের বিরতি","Exam Chapters":"পরীক্ষার অধ্যায়","New Note":"নতুন নোট","Edit Note":"নোট সম্পাদনা","Delete Note?":"নোট মুছে ফেলবে?","Study Reminders":"পড়ার রিমাইন্ডার","Add Reminder":"রিমাইন্ডার যোগ করো","No reminders yet":"এখনো কোনো রিমাইন্ডার নেই","Mark as done":"সম্পন্ন হিসেবে চিহ্নিত করো","Daily goal":"দৈনিক লক্ষ্য","Weekly goal":"সাপ্তাহিক লক্ষ্য","Focus subjects":"ফোকাস বিষয়","Academic Level":"একাডেমিক লেভেল","Manage Syllabus":"সিলেবাস ব্যবস্থাপনা","Appearance":"অ্যাপিয়ারেন্স","Animation intensity":"অ্যানিমেশন তীব্রতা","Study Goals":"পড়ার লক্ষ্য","Notifications":"নোটিফিকেশন","Data Management":"ডেটা ব্যবস্থাপনা","Export data":"ডেটা এক্সপোর্ট","Import data":"ডেটা ইমপোর্ট","Account":"অ্যাকাউন্ট","Login":"লগইন","Logout":"লগআউট","Create account":"অ্যাকাউন্ট তৈরি","Dark Mode":"ডার্ক মোড","Light Mode":"লাইট মোড","Help / Guide":"সহায়তা / গাইড","Help Center":"সহায়তা কেন্দ্র"};
 var UI_EN_TO_BN=UI_PAIRS, UI_BN_TO_EN={};
 Object.keys(UI_PAIRS).forEach(function(k){UI_BN_TO_EN[UI_PAIRS[k]]=k});
-Object.assign(UI_BN_TO_EN,{"Daily report":"দিনের রিপোর্ট","Monthly summary":"মাসিক সারসংক্ষেপ","Subject-wise time distribution":"বিষয়ভিত্তিক সময় বণ্টন","Daily study history":"দৈনিক পড়ার ইতিহাস","Smart Catch-up":"স্মার্ট ক্যাচ-আপ","Community থেকে বের হবে?":"Leave this Community?","তুমি কি এই Community থেকে বের হতে চাও?":"Do you want to leave this Community?","হ্যাঁ, Leave":"Yes, Leave","একটি study group তৈরি করো।":"Create a study group.","অন্য সদস্যের দেওয়া code ব্যবহার করো।":"Use a code shared by another member.","Public Community-তে invite code ছাড়াই join করা যায়।":"You can join public communities without an invite code.","বাম পাশ থেকে একটি Community নির্বাচন করো।":"Select a Community from the left side.","Community ব্যবহার করতে আগে Login করতে হবে। Login, Create account ও Logout এখন":"Login is required to use Community. Login, Create account and Logout are currently","⚙️ Settings এ গিয়ে Login করো":"⚙️ Go to Settings to log in","একই plan-এর জন্য কয়েকদিনে আলাদা target সেট করো।":"Set separate targets for different days in the same plan.","Subjects & Chapters (একাধিক বই থেকে বেছে নাও)":"Subjects & Chapters (choose from multiple books)","Calendar থেকে একটি তারিখ বেছে নাও":"Choose a date from the calendar","কত দিন পর পর revision মনে করাবে (1–90)":"Remind me to revise every how many days (1–90)","এই note আর ফেরত আনা যাবে না।":"This note cannot be recovered.","অ্যাপ ব্যবহার করতে আগে Login করো। নতুন হলে Create account চাপো।":"Log in before using the app. If you're new, tap Create account.","Community, cloud sync ও account features ব্যবহার করতে Login করো। প্রথমবার হলে Create account চাপো।":"Log in to use Community, cloud sync and account features. If this is your first time, tap Create account.","নতুন Reminder":"New Reminder","Reminder edit":"Edit Reminder","বিষয়ভিত্তিক সময় বণ্টন":"Subject-wise time distribution","দৈনিক পড়ার ইতিহাস":"Daily study history","মাসিক সারসংক্ষেপ —":"Monthly summary —","দিনের রিপোর্ট":"Daily report"});
-var uiOriginal=new WeakMap(), uiObserver=null;
+Object.assign(UI_BN_TO_EN,{"Community থেকে বের হবে?":"Leave this Community?","তুমি কি এই Community থেকে বের হতে চাও?":"Do you want to leave this Community?","হ্যাঁ, Leave":"Yes, Leave","একটি study group তৈরি করো।":"Create a study group.","অন্য সদস্যের দেওয়া code ব্যবহার করো।":"Use a code shared by another member.","Public Community-তে invite code ছাড়াই join করা যায়।":"You can join public communities without an invite code.","বাম পাশ থেকে একটি Community নির্বাচন করো।":"Select a Community from the left side.","Community ব্যবহার করতে আগে Login করতে হবে। Login, Create account ও Logout এখন":"Login is required to use Community. Login, Create account and Logout are currently","⚙️ Settings এ গিয়ে Login করো":"⚙️ Go to Settings to log in","একই plan-এর জন্য কয়েকদিনে আলাদা target সেট করো।":"Set separate targets for different days in the same plan.","Subjects & Chapters (একাধিক বই থেকে বেছে নাও)":"Subjects & Chapters (choose from multiple books)","Calendar থেকে একটি তারিখ বেছে নাও":"Choose a date from the calendar","কত দিন পর পর revision মনে করাবে (1–90)":"Remind me to revise every how many days (1–90)","এই note আর ফেরত আনা যাবে না।":"This note cannot be recovered.","অ্যাপ ব্যবহার করতে আগে Login করো। নতুন হলে Create account চাপো।":"Log in before using the app. If you're new, tap Create account.","Community, cloud sync ও account features ব্যবহার করতে Login করো। প্রথমবার হলে Create account চাপো।":"Log in to use Community, cloud sync and account features. If this is your first time, tap Create account.","নতুন Reminder":"New Reminder","Reminder edit":"Edit Reminder","বিষয়ভিত্তিক সময় বণ্টন":"Subject-wise time distribution","দৈনিক পড়ার ইতিহাস":"Daily study history","মাসিক সারসংক্ষেপ —":"Monthly summary —","দিনের রিপোর্ট":"Daily report"});
+var uiOriginal=new WeakMap(), uiWritten=new WeakMap(), uiHas=Object.prototype.hasOwnProperty;
+/* Exact-match lookup that also understands decoration around a label: "📚 Subject progress", "View all →", "Search…".
+   The decoration (emoji, arrows, punctuation, spaces) is kept; only the words are translated. */
+var UI_DECO=/^((?:[^\p{L}\p{N}\p{M}]|[\uFE0E\uFE0F\u200D])*)([\s\S]*?)((?:[^\p{L}\p{N}\p{M}]|[\uFE0E\uFE0F\u200D])*)$/u;
+function uiLookup(map,raw){
+  if(uiHas.call(map,raw))return map[raw];
+  var m=UI_DECO.exec(raw);
+  if(m&&m[2]&&(m[1]||m[3])&&uiHas.call(map,m[2]))return m[1]+map[m[2]]+m[3];
+  return null;
+}
+/* Additional English -> Bangla UI strings. Existing translations above always win. */
+(function(extra){Object.keys(extra).forEach(function(k){if(!uiHas.call(UI_EN_TO_BN,k))UI_EN_TO_BN[k]=extra[k]})})({"Home":"হোম","Syllabus":"সিলেবাস","Exam Planner":"পরীক্ষা পরিকল্পনা","To-Do":"করণীয়","History":"ইতিহাস","Insights":"ইনসাইট","Notes":"নোট","Revision":"রিভিশন","Reports":"রিপোর্ট","Scheduler":"শিডিউলার","Community":"কমিউনিটি","Settings":"সেটিংস","Pomodoro":"পোমোডোরো","Focus":"ফোকাস","Progress animation":"প্রগ্রেস অ্যানিমেশন","Themes":"থিম","Tap to set your name":"নাম সেট করতে ট্যাপ করো","Search chapters, subjects":"অধ্যায়, বিষয় খোঁজো","Search chapter or subject":"অধ্যায় বা বিষয় খোঁজো","Older":"আগের","Newer":"পরের","Drag left/right · Tap to open":"ডানে-বামে টানো · খুলতে ট্যাপ করো","Fullscreen":"ফুলস্ক্রিন","Reset":"রিসেট","Skip":"এড়িয়ে যাও","Study • Track • Complete":"পড়ো • ট্র্যাক করো • সম্পন্ন করো","Made with ❤️ for Students":"শিক্ষার্থীদের জন্য ❤️ দিয়ে তৈরি","Backup":"ব্যাকআপ","Restore":"রিস্টোর","Download all local data as JSON":"সব লোকাল ডেটা JSON হিসেবে ডাউনলোড করো","Restore from a backup file":"ব্যাকআপ ফাইল থেকে রিস্টোর করো","Previous month":"আগের মাস","Next month":"পরের মাস","Overall Progress":"সামগ্রিক অগ্রগতি","of":"/","chapters completed":"অধ্যায় সম্পন্ন","Study time":"পড়ার সময়","Today":"আজ","Yesterday":"গতকাল","Study streak":"টানা পড়ার দিন","Keep it going":"চালিয়ে যাও","Today's goal":"আজকের লক্ষ্য","Daily target":"দৈনিক টার্গেট","Upcoming exam":"আসন্ন পরীক্ষা","None scheduled":"কিছু নির্ধারিত নেই","Reminders":"রিমাইন্ডার","Set your name":"নাম সেট করো","View all":"সব দেখো","Continue studying":"পড়া চালিয়ে যাও","Next Uncompleted":"পরবর্তী অসম্পন্ন","Start studying":"পড়া শুরু করো","View":"দেখো","No tasks for today — add from To-Do":"আজকের কোনো কাজ নেই — করণীয় থেকে যোগ করো","Keep going! Start your first chapter today.":"এগিয়ে চলো! আজই প্রথম অধ্যায় শুরু করো।","Keep going! Your hard work will pay off.":"এগিয়ে চলো! তোমার পরিশ্রম সার্থক হবে।","Syllabus complete — time for revision":"সিলেবাস শেষ — এবার রিভিশনের সময়","Ready to begin?":"শুরু করতে প্রস্তুত?","Start studying to unlock achievements.":"অর্জন আনলক করতে পড়া শুরু করো।","Start studying to unlock achievements":"অর্জন আনলক করতে পড়া শুরু করো","Solid progress!":"দারুণ অগ্রগতি!","Great start!":"চমৎকার শুরু!","Every chapter counts. Stay consistent.":"প্রতিটি অধ্যায়ই গুরুত্বপূর্ণ। নিয়মিত থাকো।","View Achievements":"অর্জনগুলো দেখো","Sun":"রবি","Mon":"সোম","Tue":"মঙ্গল","Wed":"বুধ","Thu":"বৃহ","Fri":"শুক্র","Sat":"শনি","Status":"অবস্থা","All":"সব","Not Started":"শুরু হয়নি","In Progress":"চলমান","Complete":"সম্পন্ন","complete":"সম্পন্ন","Expand All":"সব খোলো","Collapse All":"সব বন্ধ করো","Reset Syllabus Progress":"সিলেবাসের অগ্রগতি রিসেট করো","Pick chapters included in an upcoming exam.":"আসন্ন পরীক্ষার অধ্যায়গুলো বেছে নাও।","New Exam":"নতুন পরীক্ষা","No exams planned yet. Create your first exam plan.":"এখনো কোনো পরীক্ষা পরিকল্পনা নেই। প্রথমটি তৈরি করো।","Daily tasks, multi-day plans & progress tracking":"দৈনিক কাজ, একাধিক দিনের পরিকল্পনা ও অগ্রগতি ট্র্যাকিং","Multi-Day Plan":"একাধিক দিনের পরিকল্পনা","Total":"মোট","All tasks":"সব কাজ","Completed":"সম্পন্ন","Finished":"শেষ","Pending":"বাকি","Not done":"শেষ হয়নি","Overdue":"বকেয়া","Past due":"সময় পেরিয়েছে","This Week":"এই সপ্তাহ","Upcoming":"আসন্ন","Done":"সম্পন্ন","Focus time grouped by day, week, or month.":"ফোকাস সময় দিন, সপ্তাহ বা মাস অনুযায়ী সাজানো।","Daily":"দৈনিক","Weekly":"সাপ্তাহিক","Monthly":"মাসিক","Daily Target":"দৈনিক টার্গেট","minutes/day":"মিনিট/দিন","Save":"সংরক্ষণ করো","Clear History":"ইতিহাস মুছো","In-progress chapters first, then the next unfinished chapters.":"আগে চলমান অধ্যায়, তারপর পরের অসম্পন্ন অধ্যায়গুলো।","Unlock badges as you complete chapters.":"অধ্যায় শেষ করার সাথে সাথে ব্যাজ আনলক করো।","First Step":"প্রথম পদক্ষেপ","Spark":"স্ফুলিঙ্গ","Getting Started":"শুরুটা হলো","Early Bird":"আর্লি বার্ড","Bookworm":"বইপোকা","Focused":"মনোযোগী","Dedicated Learner":"নিবেদিত শিক্ষার্থী","Momentum":"গতি","Halfway There":"অর্ধেক পথ","Strong Progress":"দৃঢ় অগ্রগতি","High Achiever":"সেরা অর্জনকারী","Almost There":"প্রায় শেষ","Elite":"এলিট","Syllabus Master":"সিলেবাস মাস্টার","Completion % and study-time distribution from your actual progress data.":"তোমার প্রকৃত অগ্রগতির ডেটা থেকে সম্পন্নের হার ও পড়ার সময়ের বণ্টন।","Daily & weekly study targets (minutes).":"দৈনিক ও সাপ্তাহিক পড়ার টার্গেট (মিনিটে)।","Daily (min)":"দৈনিক (মিনিট)","Weekly (min)":"সাপ্তাহিক (মিনিট)","Save Goals":"লক্ষ্য সংরক্ষণ করো","Subject & chapter notes — saved automatically":"বিষয় ও অধ্যায়ের নোট — স্বয়ংক্রিয়ভাবে সংরক্ষিত","Mark chapters for revision and track due dates":"রিভিশনের জন্য অধ্যায় চিহ্নিত করো এবং তারিখ ট্র্যাক করো","Mark for Revision":"রিভিশনের জন্য চিহ্নিত করো","Interval":"ব্যবধান","View Graph":"গ্রাফ দেখো","Download PDF":"PDF ডাউনলোড","focus sessions":"ফোকাস সেশন","per active day":"প্রতি সক্রিয় দিনে","Missed or overdue tasks from your To-Do list (never auto-deletes)":"করণীয় তালিকার বাদ পড়া বা বকেয়া কাজ (নিজে থেকে কখনো মুছে যায় না)","No overdue tasks — great job!":"কোনো বকেয়া কাজ নেই — দারুণ!","Password & Security":"পাসওয়ার্ড ও নিরাপত্তা","App Lock":"অ্যাপ লক","Lock your app with PIN":"PIN দিয়ে অ্যাপ লক করো","Recommended":"প্রস্তাবিত","Auto Lock":"অটো লক","Lock automatically after inactivity":"নিষ্ক্রিয় থাকলে নিজে থেকে লক হবে","Help & Guide":"সহায়তা ও গাইড","How to use the app — guides & FAQ":"অ্যাপ ব্যবহারের নিয়ম — গাইড ও প্রশ্নোত্তর","Replay Introduction":"পরিচিতি আবার দেখো","Welcome screen and guided tour again":"ওয়েলকাম স্ক্রিন ও গাইডেড ট্যুর আবার","Installation Guide":"ইনস্টলেশন গাইড","Install on Android, Windows, iPhone":"Android, Windows, iPhone-এ ইনস্টল করো","App Preferences":"অ্যাপের পছন্দ","SSC (9–10) or HSC (11–12)":"SSC (৯–১০) বা HSC (১১–১২)","Add, edit, reorder subjects & chapters":"বিষয় ও অধ্যায় যোগ, সম্পাদনা ও সাজাও","Themes & look":"থিম ও চেহারা","Language":"ভাষা","Interface motion only (not progress A–P)":"শুধু ইন্টারফেসের মুভমেন্ট (প্রগ্রেস A–P নয়)","Daily and weekly study targets":"দৈনিক ও সাপ্তাহিক পড়ার টার্গেট","Reminders & alerts":"রিমাইন্ডার ও অ্যালার্ট","Export or import your study data":"পড়ার ডেটা এক্সপোর্ট বা ইমপোর্ট করো","Cancel":"বাতিল","Close":"বন্ধ করো","Got it":"বুঝেছি","Are you sure you want to clear all logged study focus sessions? Your syllabus progress and exam plans remain safe.":"সব ফোকাস সেশনের হিসাব মুছে ফেলতে চাও? তোমার সিলেবাসের অগ্রগতি ও পরীক্ষা পরিকল্পনা নিরাপদ থাকবে।","Yes, Clear":"হ্যাঁ, মুছো","Yes, Reset":"হ্যাঁ, রিসেট করো","Yes, Delete":"হ্যাঁ, মুছো","Reset your daily study goal back to the default 120 minutes (2 hours)?":"দৈনিক পড়ার লক্ষ্য ডিফল্ট ১২০ মিনিটে (২ ঘণ্টা) ফিরিয়ে নেবে?","Are you sure you want to delete this exam plan?":"এই পরীক্ষা পরিকল্পনাটি মুছে ফেলতে চাও?","Chapter statuses will return to Not Started. Exam plans and study history stay safe.":"সব অধ্যায় আবার “শুরু হয়নি” অবস্থায় ফিরবে। পরীক্ষা পরিকল্পনা ও পড়ার ইতিহাস নিরাপদ থাকবে।","Select subjects & chapters":"বিষয় ও অধ্যায় বেছে নাও","Save Exam":"পরীক্ষা সংরক্ষণ করো","Exam name":"পরীক্ষার নাম","Task title":"কাজের শিরোনাম","Date":"তারিখ","Priority":"অগ্রাধিকার","Subject (optional)":"বিষয় (ঐচ্ছিক)","Chapter (optional)":"অধ্যায় (ঐচ্ছিক)","Notes (optional)":"নোট (ঐচ্ছিক)","Save Task":"কাজ সংরক্ষণ করো","e.g. Physics Ch-3 revise":"যেমন: পদার্থবিজ্ঞান ৩য় অধ্যায় রিভিশন","Extra notes":"অতিরিক্ত নোট","Plan name":"পরিকল্পনার নাম","Start date":"শুরুর তারিখ","End date":"শেষের তারিখ","Default priority":"ডিফল্ট অগ্রাধিকার","Daily target note (optional)":"দৈনিক টার্গেটের নোট (ঐচ্ছিক)","Create Plan":"পরিকল্পনা তৈরি করো","e.g. Physics 1st Paper week plan":"যেমন: পদার্থবিজ্ঞান ১ম পত্রের সাপ্তাহিক পরিকল্পনা","e.g. 2 chapters / day":"যেমন: দিনে ২টি অধ্যায়","No, keep tasks":"না, কাজগুলো রাখো","Yes, mark tasks complete":"হ্যাঁ, কাজগুলো সম্পন্ন করো","Save Date":"তারিখ সংরক্ষণ করো","Set Your Name":"তোমার নাম সেট করো","Enter your name to personalize your dashboard greeting.":"ড্যাশবোর্ডের শুভেচ্ছা নিজের করে নিতে নাম লেখো।","Your Name":"তোমার নাম","Save Name":"নাম সংরক্ষণ করো","Enter your name":"তোমার নাম লেখো","Monthly Study Graph":"মাসিক পড়ার গ্রাফ","Add Subject":"বিষয় যোগ করো","Defaults":"ডিফল্ট","At least 8 characters":"কমপক্ষে ৮ অক্ষর","Enter new password":"নতুন পাসওয়ার্ড দাও","Confirm new password":"নতুন পাসওয়ার্ড নিশ্চিত করো","Good morning":"শুভ সকাল","Good afternoon":"শুভ অপরাহ্ন","Good evening":"শুভ সন্ধ্যা","Good night":"শুভ রাত্রি","Daily report":"দিনের রিপোর্ট","Monthly summary":"মাসিক সারসংক্ষেপ","Subject-wise time distribution":"বিষয়ভিত্তিক সময় বণ্টন","Daily study history":"দৈনিক পড়ার ইতিহাস","Smart Catch-up":"স্মার্ট ক্যাচ-আপ"});
+/* Labels that embed numbers or a person's name. Captured numbers/names are kept verbatim. */
+var UI_RULES=[
+ [/^(\d+) \/ (\d+) chapters$/,"$1 / $2 অধ্যায়"],
+ [/^(\d+)\/(\d+) chapters · (.+) studied$/,"$1/$2 অধ্যায় · $3 পড়া হয়েছে"],
+ [/^(\d+) complete · (\d+) in progress · (\d+) total$/,"$1 সম্পন্ন · $2 চলমান · $3 মোট"],
+ [/^Complete all (\d+) chapters$/,"সব $1টি অধ্যায় সম্পন্ন করো"],
+ [/^Complete (\d+) chapters?$/,"$1টি অধ্যায় সম্পন্ন করো"],
+ [/^(\d+) days?$/,"$1 দিন"],
+ [/^(\d+) selected$/,"$1টি নির্বাচিত"],
+ [/^(.+) · Chapter (\d+)$/,"$1 · অধ্যায় $2"],
+ [/^(\d+)% active days$/,"$1% সক্রিয় দিন"],
+ [/^of (\d+) days$/,"মোট $1 দিনের মধ্যে"],
+ [/^Today: (.+) \/ (.+) · Week: (.+) \/ (.+)$/,"আজ: $1 / $2 · সপ্তাহ: $3 / $4"],
+ [/^(Good morning|Good afternoon|Good evening|Good night), (.+)$/,function(m){return(UI_EN_TO_BN[m[1]]||m[1])+", "+m[2]}],
+ [/^(\d+) days study streak is amazing!$/,"টানা $1 দিন পড়া — দারুণ!"],
+ [/^(\d+)-day streak is amazing! Keep the momentum\.$/,"টানা $1 দিন — দারুণ! এই গতি ধরে রাখো।"],
+ [/^(\d+) chapters completed — keep pushing\.$/,"$1টি অধ্যায় সম্পন্ন — এগিয়ে চলো।"]
+];
+function uiRule(raw){
+  for(var i=0;i<UI_RULES.length;i++){
+    var m=UI_RULES[i][0].exec(raw);if(!m)continue;
+    var t=UI_RULES[i][1];
+    return typeof t==="function"?t(m):t.replace(/\$(\d)/g,function(_,d){return m[+d]});
+  }
+  return null;
+}
 function uiTranslateTextNode(n){
   if(!n||n.nodeType!==3)return;
   var p=n.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/i.test(p.tagName)||p.isContentEditable)return;
-  if(p.closest('[data-user-content],.community-message,.chat-message,.message-bubble,.user-note,.personal-note,.chapter-name,.book-name,#hcRoot,#obOverlay,#tourTip,#welcomeScreen'))return;
-  var original=uiOriginal.get(n);
-  if(original===undefined){original=n.nodeValue;uiOriginal.set(n,original)}
+  if(p.closest('[data-user-content],.community-message,.chat-message,.message-bubble,.user-note,.personal-note,.chapter-name,.book-name,.todo-title,.dash-todo-title,.exam h3,#hcRoot,#obOverlay,#tourTip,#welcomeScreen'))return;
+  var cur=n.nodeValue,original=uiOriginal.get(n);
+  /* the app rewrote this node itself since we last touched it: that is the new original */
+  if(original===undefined||(cur!==original&&cur!==uiWritten.get(n))){original=cur;uiOriginal.set(n,original)}
   var raw=original.trim();if(!raw)return;
-  var translated=lang==="bn"?(UI_EN_TO_BN[raw]||raw):(UI_BN_TO_EN[raw]||raw);
+  var hit=uiLookup(lang==="bn"?UI_EN_TO_BN:UI_BN_TO_EN,raw);
+  if(hit===null&&lang==="bn")hit=uiRule(raw);
+  var at=original.indexOf(raw);
+  /* no translation: restore the untouched original (never a whitespace-trimmed copy) */
+  var translated=hit===null?original:original.slice(0,at)+hit+original.slice(at+raw.length);
   if(n.nodeValue!==translated)n.nodeValue=translated;
+  uiWritten.set(n,translated);
 }
 function uiTranslateElement(el){
   if(!el||el.nodeType!==1)return;
-  if(el.matches('input,textarea,select,option,[contenteditable="true"]'))return;
+  if(el.matches('option,[contenteditable="true"]'))return; /* only placeholder/title attributes are rewritten below, never values */
   if(el.closest('#hcRoot,#obOverlay,#tourTip,#welcomeScreen,[data-user-content]'))return;
   var po=el.getAttribute('data-i18n-placeholder-original');
   if(po===null){po=el.getAttribute('placeholder');if(po!=null)el.setAttribute('data-i18n-placeholder-original',po)}
-  if(po!=null){var pt=lang==="bn"?(UI_EN_TO_BN[po]||po):(UI_BN_TO_EN[po]||po);if(el.getAttribute('placeholder')!==pt)el.setAttribute('placeholder',pt)}
+  if(po!=null){var pt=uiLookup(lang==="bn"?UI_EN_TO_BN:UI_BN_TO_EN,po.trim());pt=pt===null?po:pt;if(el.getAttribute('placeholder')!==pt)el.setAttribute('placeholder',pt)}
   var to=el.getAttribute('data-i18n-title-original');
   if(to===null){to=el.getAttribute('title');if(to!=null)el.setAttribute('data-i18n-title-original',to)}
-  if(to!=null){var tt=lang==="bn"?(UI_EN_TO_BN[to]||to):(UI_BN_TO_EN[to]||to);if(el.getAttribute('title')!==tt)el.setAttribute('title',tt)}
+  if(to!=null){var tt=uiLookup(lang==="bn"?UI_EN_TO_BN:UI_BN_TO_EN,to.trim());tt=tt===null?to:tt;if(el.getAttribute('title')!==tt)el.setAttribute('title',tt)}
 }
 function translateUI(root){
   root=root||document.body;
@@ -123,12 +166,28 @@ function applyLang(){
   try{buildNav();buildMore()}catch(e){}
   try{if($("hcRoot")&&$("hcRoot").classList.contains("open"))renderHelpCenter()}catch(e){}
 }
+var UI_LIVE_SKIP='#communityPanel,#communityV2Dialog,#hcRoot,#obOverlay,#tourTip,#welcomeScreen';
+function uiWatch(){
+  if(!window.MutationObserver||!document.body)return;
+  new MutationObserver(function(ms){
+    if(lang!=="bn")return;
+    for(var i=0;i<ms.length;i++)for(var j=0;j<ms[i].addedNodes.length;j++){
+      var n=ms[i].addedNodes[j];
+      if(!n.isConnected)continue;
+      if(n.nodeType===3){uiTranslateTextNode(n);continue}
+      if(n.nodeType!==1||n.closest(UI_LIVE_SKIP))continue;
+      translateUI(n);uiTranslateElement(n);
+    }
+  }).observe(document.body,{childList:true,subtree:true});
+}
 function setLang(l){lang=l==="bn"?"bn":"en";try{LS.setItem("syllabusLang",lang)}catch(e){}applyLang()}
 window.setAppLanguage=setLang;
 
 /* ---------- navigation shell ---------- */
 var SECOND=["scheduler","exams","todo","history","insights","notes","revision","reports","settings"];
-var ICO={scheduler:"🗓️",exams:"🎯",todo:"✅",history:"📊",insights:"💡",notes:"📝",revision:"🔄",reports:"📈",settings:"⚙️"};
+var NAVSVG={"help":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7\"/><path d=\"M12 17.2v.1\"/>","home":"<path d=\"m3 10.5 9-7.5 9 7.5\"/><path d=\"M5.5 9.2V21h13V9.2\"/><path d=\"M10 21v-6h4v6\"/>","syllabus":"<path d=\"M2.5 4.5H8a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2.5z\"/><path d=\"M21.5 4.5H16a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h6.5z\"/>","focus":"<circle cx=\"12\" cy=\"13.5\" r=\"7.5\"/><path d=\"M12 9.5v4l2.5 1.5\"/><path d=\"M9.5 2.5h5\"/>","community":"<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20.5a6.5 6.5 0 0 1 13 0\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8\"/><path d=\"M18 14.3a6.5 6.5 0 0 1 3.5 6.2\"/>","more":"<path d=\"M4 6.5h16M4 12h16M4 17.5h16\"/>","scheduler":"<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16.5\" rx=\"3\"/><path d=\"M3 9.5h18M8 2.5v4M16 2.5v4\"/>","exams":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\"/>","todo":"<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"4.5\"/><path d=\"m8.5 12.3 2.5 2.5 4.5-5\"/>","history":"<path d=\"M5 21V11M12 21V4M19 21v-8\"/>","insights":"<path d=\"M9 18h6M10 21.5h4\"/><path d=\"M12 2.5a6.5 6.5 0 0 0-3.7 11.8c.7.5 1.2 1.3 1.2 2.2h5c0-.9.5-1.7 1.2-2.2A6.5 6.5 0 0 0 12 2.5z\"/>","notes":"<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h4\"/>","revision":"<path d=\"M20 11a8 8 0 0 0-14.5-4.2L3.5 9\"/><path d=\"M3.5 4v5h5\"/><path d=\"M4 13a8 8 0 0 0 14.5 4.2l2-2.2\"/><path d=\"M20.5 20v-5h-5\"/>","reports":"<path d=\"m3 17 6-6 4 4 8-8\"/><path d=\"M15 7h6v6\"/>","settings":"<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2.3\"/><circle cx=\"9\" cy=\"17\" r=\"2.3\"/>"};
+function navSvg(k){return'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(NAVSVG[k]||"")+'</svg>'}
+var ICO={};SECOND.forEach(function(k){ICO[k]=navSvg(k)});
 var cur="home",fromPop=false,origSwitch=null;
 function paint(t){
   document.body.classList.toggle("is-home",t==="home");
@@ -150,7 +209,7 @@ function buildNav(){
       if(n==="focus"){closeMore();if(typeof window.openPomodoro==="function")window.openPomodoro();return}
       if(n==="more"){toggleMore();return}
       go(n)})}
-  var items=[["home","🏠"],["syllabus","📚"],["focus","🍅"],["community","👥"],["more","☰"]];
+  var items=[["home",navSvg("home")],["syllabus",navSvg("syllabus")],["focus",navSvg("focus")],["community",navSvg("community")],["more",navSvg("more")]];
   el.innerHTML=items.map(function(i){return'<button type="button" data-n="'+i[0]+'"><span class="bi" aria-hidden="true">'+i[1]+'</span><span>'+esc(T(i[0]))+'</span></button>'}).join("");
   paint(cur);
 }
@@ -160,13 +219,13 @@ function buildMore(){
     document.body.appendChild(sc);document.body.appendChild(s);
     s.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.go)go(b.dataset.go);else if(b.dataset.lang)setLang(b.dataset.lang);else if(b.dataset.act==="help"){closeMore();openHelpCenter()}})}
   s.innerHTML='<h4>'+esc(T("more"))+'</h4><div class="mgrid">'+SECOND.map(function(k){return'<button type="button" data-go="'+k+'"><span style="font-size:22px">'+ICO[k]+'</span>'+esc(T(k))+'</button>'}).join("")+
-    '<button type="button" data-act="help"><span style="font-size:22px">❓</span>'+esc(T("help"))+'</button></div><h4 style="margin-top:16px">'+esc(T("language"))+'</h4><div class="mlang"><button type="button" data-lang="en" class="'+(lang==="en"?"on":"")+'">English</button><button type="button" data-lang="bn" class="'+(lang==="bn"?"on":"")+'">বাংলা</button></div>';
+    '<button type="button" data-act="help"><span style="font-size:22px">'+navSvg("help")+'</span>'+esc(T("help"))+'</button></div><h4 style="margin-top:16px">'+esc(T("language"))+'</h4><div class="mlang"><button type="button" data-lang="en" class="'+(lang==="en"?"on":"")+'">English</button><button type="button" data-lang="bn" class="'+(lang==="bn"?"on":"")+'">বাংলা</button></div>';
 }
 function toggleMore(){var s=$("moreSheet");s.classList.contains("open")?closeMore():(s.classList.add("open"),$("moreScrim").classList.add("open"))}
 function closeMore(){var s=$("moreSheet");if(s){s.classList.remove("open");$("moreScrim").classList.remove("open")}}
 function addDesktopHome(){
   var nav=document.querySelector(".tabs.top-nav");if(!nav||nav.querySelector('[data-tab="home"]'))return;
-  var b=document.createElement("button");b.className="tab";b.dataset.tab="home";b.setAttribute("role","tab");b.innerHTML='<span class="tab-ico" aria-hidden="true">🏠</span><span class="tab-lbl">Home</span>';
+  var b=document.createElement("button");b.className="tab";b.dataset.tab="home";b.setAttribute("role","tab");b.innerHTML='<span class="tab-ico" aria-hidden="true">'+navSvg("home")+'</span><span class="tab-lbl">Home</span>';
   b.onclick=function(){go("home")};nav.insertBefore(b,nav.firstChild);
 }
 
@@ -529,6 +588,7 @@ function init(){
   cur="";go(start);
   applyLang();
   translateUI(document.body);
+  uiWatch();
   if(q.get("tab")==="focus"&&typeof window.openPomodoro==="function")window.openPomodoro();
   new MutationObserver(maybeOnboard).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
   maybeOnboard();
