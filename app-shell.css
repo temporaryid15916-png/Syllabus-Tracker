@@ -10,6 +10,7 @@ body.is-offline #offlineBar{display:block}
   #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9000;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--glass,rgba(15,23,42,.92));border-top:1px solid var(--border,#334155);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   #bnav button{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--muted,#94a3b8);font:inherit;font-size:11px;font-weight:700;border-radius:12px;cursor:pointer;transition:color .15s,background .15s}
   #bnav button .bi{font-size:20px;line-height:1;transition:transform .15s}
+  #bnav button .bi .ico{width:22px;height:22px}
   #bnav button.on{color:var(--primary,#6366f1);background:color-mix(in srgb,var(--primary,#6366f1) 14%,transparent)}
   #bnav button.on .bi{transform:translateY(-1px) scale(1.08)}
   #moreScrim.open{display:block;position:fixed;inset:0;z-index:9001;background:rgba(0,0,0,.45)}
@@ -592,3 +593,7 @@ html[data-theme="sunset"] #hcRoot .hc-panel,
 html[data-theme="sakura"] #hcRoot .hc-panel{
   background:var(--card);color:var(--text);
 }
+
+/* Navigation line icons (bottom bar, More sheet, desktop tabs) share one style and follow the text colour */
+.ico{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#moreSheet .mgrid .ico{width:22px;height:22px;margin:0 auto 2px}
