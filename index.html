@@ -7383,7 +7383,13 @@ function startPomodoroForContinueTarget(){
     if(continueTarget)openPomodoroFor(continueTarget.book,continueTarget.chapter);
 }
 
-function slug(s){return s.replace(/[^a-zA-Z0-9]/g,"_");}
+
+function slug(s){
+    return Array.from(String(s))
+        .map(ch => ch.codePointAt(0).toString(16))
+        .join("_");
+}
+
 
 function renderSyllabus(){
     const box=document.getElementById("subjects");
