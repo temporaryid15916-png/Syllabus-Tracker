@@ -5257,238 +5257,319 @@ html[data-theme="sakura"] :is(.btn.primary,.btn.danger,.tab.active,.filter.activ
 /* 5) Accent-coloured chapter-picker book titles (e.g. Mint green on its soft-green row) need slightly more contrast; same hue, just deeper. */
 :is(html[data-theme="light"],html[data-theme="sky"],html[data-theme="mint"],html[data-theme="rose"],html[data-theme="sunset"],html[data-theme="sakura"]) .chapter-picker-book-title{color:color-mix(in srgb,var(--primary) 78%,#000)}
 </style>
+
 <style id="loginPremiumStyle">
-/* =========================================
-  
-   SYLLABUS TRACKER — PREMIUM LOGIN REDESIGN
-   Scoped only to the authentication screen
-========================================= */
+/* ==========================================
+   SYLLABUS TRACKER - PREMIUM AUTH DESIGN
+   CSS ONLY - AUTH PAGE
+========================================== */
 
 html.auth-gate #authGate {
+    position: fixed;
+    inset: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 30px 18px;
     background:
-        radial-gradient(ellipse at 12% 18%, rgba(77, 40, 255, .24), transparent 38%),
-        radial-gradient(ellipse at 88% 20%, rgba(0, 125, 255, .19), transparent 38%),
-        radial-gradient(ellipse at 50% 100%, rgba(120, 0, 255, .22), transparent 48%),
-        #050617 !important;
+        radial-gradient(ellipse at 12% 18%, rgba(102, 45, 255, .34), transparent 38%),
+        radial-gradient(ellipse at 88% 22%, rgba(0, 132, 255, .27), transparent 38%),
+        radial-gradient(ellipse at 50% 95%, rgba(135, 40, 255, .22), transparent 45%),
+        linear-gradient(135deg, #08091b 0%, #090d25 48%, #050b1b 100%) !important;
     isolation: isolate;
-    padding: 24px 16px;
 }
+
+/* Background decorative lighting */
 
 #authGate::before,
 #authGate::after {
     content: "";
     position: fixed;
-    width: 300px;
-    height: 300px;
-    border-radius: 50%;
-    filter: blur(100px);
-    opacity: .35;
     pointer-events: none;
+    border-radius: 50%;
+    filter: blur(95px);
     z-index: -1;
 }
 
 #authGate::before {
-    background: #5425ff;
+    width: 320px;
+    height: 320px;
+    background: rgba(111, 46, 255, .35);
     top: -130px;
-    left: -120px;
+    left: -100px;
 }
 
 #authGate::after {
-    background: #006dff;
+    width: 340px;
+    height: 340px;
+    background: rgba(0, 120, 255, .28);
     right: -130px;
-    bottom: -130px;
+    bottom: -150px;
 }
+
+/* Subtle background pattern */
+
+#authGate {
+    background-image:
+        radial-gradient(rgba(164, 153, 255, .12) 1px, transparent 1px),
+        radial-gradient(ellipse at 12% 18%, rgba(102, 45, 255, .34), transparent 38%),
+        radial-gradient(ellipse at 88% 22%, rgba(0, 132, 255, .27), transparent 38%),
+        radial-gradient(ellipse at 50% 95%, rgba(135, 40, 255, .22), transparent 45%),
+        linear-gradient(135deg, #08091b 0%, #090d25 48%, #050b1b 100%) !important;
+    background-size: 34px 34px, auto, auto, auto, auto !important;
+}
+
+/* Main login container */
 
 #authGate .ag-box {
     position: relative;
-    z-index: 1;
-    max-width: 460px;
-    gap: 16px;
-    color: #f1f5ff;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    box-sizing: border-box;
+    margin: auto;
     padding: 12px 0;
+    display: grid;
+    gap: 19px;
+    color: #f4f5ff;
 }
 
+/* Brand section */
+
 #authGate .ag-brand {
-    gap: 8px;
-    margin-bottom: 2px;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 9px;
+    margin: 0;
 }
 
 #authGate .ag-brand img {
-    width: 66px;
-    height: 66px;
+    display: block;
+    width: 76px;
+    height: 76px;
     object-fit: cover;
-    border-radius: 18px;
-    border: 1px solid rgba(139, 92, 246, .55);
+    border-radius: 21px;
+    border: 1px solid rgba(181, 150, 255, .6);
     box-shadow:
-        0 0 20px rgba(124, 58, 237, .5),
-        0 0 42px rgba(37, 99, 235, .2);
+        0 0 20px rgba(132, 75, 255, .55),
+        0 0 45px rgba(55, 100, 255, .25);
 }
 
 #authGate .ag-brand h2 {
-    font-size: 27px;
-    font-weight: 800;
-    letter-spacing: -.8px;
-    background: linear-gradient(100deg, #ffffff, #b9a4ff, #60a5fa);
+    margin: 0;
+    font-size: 29px;
+    font-weight: 850;
+    letter-spacing: -.9px;
+    color: #fff;
+    background: linear-gradient(100deg, #fff, #c4b5fd 50%, #67d9ff);
     -webkit-background-clip: text;
     background-clip: text;
-    color: transparent;
+    -webkit-text-fill-color: transparent;
 }
 
 #authGate .ag-brand p {
-    color: #aeb9d6;
+    max-width: 340px;
+    margin: 0;
+    color: #aebcda;
     font-size: 12px;
-    line-height: 1.6;
+    line-height: 1.7;
 }
+
+/* Status message */
 
 #authGate #gStatus {
-    border-radius: 12px;
-    backdrop-filter: blur(12px);
+    border-radius: 13px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
 }
 
+/* Glass login card */
+
 #authGate #stGuest {
-    background: linear-gradient(
-        145deg,
-        rgba(18, 23, 53, .94),
-        rgba(8, 12, 31, .96)
-    ) !important;
-    border: 1px solid rgba(129, 110, 255, .55) !important;
-    border-radius: 21px !important;
-    box-shadow:
-        0 0 0 1px rgba(59, 130, 246, .12),
-        0 12px 45px rgba(0, 0, 0, .38),
-        0 0 32px rgba(91, 33, 182, .16);
-    color: #f1f5ff !important;
-    overflow: hidden;
     position: relative;
+    width: 100%;
+    overflow: hidden;
+    box-sizing: border-box;
+    color: #f4f5ff !important;
+    background:
+        linear-gradient(145deg,
+            rgba(24, 28, 66, .88),
+            rgba(10, 15, 39, .94)) !important;
+    border: 1px solid rgba(151, 128, 255, .48) !important;
+    border-radius: 23px !important;
+    box-shadow:
+        0 20px 65px rgba(0, 0, 0, .38),
+        0 0 35px rgba(110, 60, 255, .15),
+        inset 0 1px 0 rgba(255, 255, 255, .09);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
 }
 
 #authGate #stGuest::before {
     content: "";
     position: absolute;
     top: 0;
-    left: 8%;
-    width: 84%;
+    left: 10%;
+    width: 80%;
     height: 2px;
-    background: linear-gradient(90deg, #9333ea, #38bdf8, #9333ea);
+    background: linear-gradient(90deg,
+        transparent, #a855f7, #38bdf8, transparent);
 }
 
 #authGate #stGuest .st-pad {
-    padding: 22px;
+    padding: 25px 24px 23px;
 }
 
 #authGate #stGuest .st-pad > b {
     display: block;
-    color: #ffffff;
-    font-size: 17px !important;
-    margin-bottom: 8px;
+    margin-bottom: 9px;
+    color: #fff;
+    font-size: 18px !important;
+    font-weight: 800;
 }
 
 #authGate #stGuest .st-pad > p {
-    color: #aab6d2;
+    margin: 0 0 19px;
+    color: #aebbd8;
     font-size: 12px;
-    line-height: 1.65;
-    margin-bottom: 14px;
+    line-height: 1.75;
 }
+
+/* Labels */
 
 #authGate #stGuest label {
-    color: #d6def5;
-    font-size: 11.5px;
+    display: block;
+    margin: 13px 0 7px;
+    color: #dce3ff;
+    font-size: 12px;
     font-weight: 700;
-    margin: 12px 0 6px;
 }
 
+/* Input fields */
+
 #authGate #stGuest .input {
-    min-height: 47px;
-    border: 1px solid rgba(129, 140, 248, .25);
-    border-radius: 11px;
-    background: rgba(5, 10, 30, .72);
-    color: #ffffff;
-    padding: 11px 13px;
-    font-size: 14px;
+    display: block;
+    width: 100%;
+    min-height: 49px;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(142, 153, 220, .28);
     outline: none;
-    transition: border-color .2s, box-shadow .2s, background .2s;
+    background: rgba(4, 9, 29, .76);
+    color: #fff;
+    font-size: 14px;
+    transition: all .22s ease;
 }
 
 #authGate #stGuest .input::placeholder {
-    color: #7f8aa8;
+    color: #7785a8;
 }
 
 #authGate #stGuest .input:focus {
-    border-color: #818cf8;
+    border-color: #8b72ff;
     background: rgba(12, 19, 48, .95);
     box-shadow:
-        0 0 0 3px rgba(99, 102, 241, .14),
-        0 0 18px rgba(99, 102, 241, .12);
+        0 0 0 3px rgba(124, 92, 255, .14),
+        0 0 22px rgba(124, 92, 255, .16);
 }
+
+/* Buttons */
 
 #authGate #stGuest .st-pad > div:last-child {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px !important;
-    margin-top: 16px;
+    gap: 9px !important;
+    margin-top: 20px;
 }
 
 #authGate #stGuest .btn {
-    min-height: 42px;
-    border-radius: 11px;
-    padding: 9px 14px;
-    font-size: 11.5px;
+    min-height: 43px;
+    padding: 10px 15px;
+    border-radius: 12px;
+    border: 1px solid rgba(157, 166, 214, .28);
+    background: rgba(255, 255, 255, .055);
+    color: #edf0ff;
+    font-size: 12px;
     font-weight: 700;
-    background: rgba(255, 255, 255, .045);
-    color: #e9edff;
-    border: 1px solid rgba(148, 163, 184, .28);
-    transition: transform .2s, box-shadow .2s, border-color .2s;
+    transition: all .22s ease;
 }
 
 #authGate #stGuest .btn:hover {
     transform: translateY(-2px);
-    border-color: #818cf8;
-    box-shadow: 0 5px 18px rgba(99, 102, 241, .2);
+    border-color: rgba(155, 130, 255, .85);
+    background: rgba(111, 79, 220, .17);
+    box-shadow: 0 6px 20px rgba(100, 70, 230, .2);
 }
 
 #authGate #stGuest .btn.primary {
-    background: linear-gradient(110deg, #06b6d4, #2563eb, #7c3aed);
-    border: none;
-    color: #ffffff;
-    box-shadow: 0 4px 18px rgba(37, 99, 235, .32);
+    border: 1px solid transparent;
+    background: linear-gradient(110deg, #06b6d4, #3971ed, #873cf0);
+    color: #fff;
+    box-shadow: 0 5px 20px rgba(67, 93, 239, .3);
 }
 
 #authGate #stGuest .btn.primary:hover {
-    box-shadow: 0 6px 24px rgba(99, 102, 241, .48);
+    box-shadow: 0 7px 25px rgba(100, 90, 255, .48);
 }
+
+/* Creator footer */
 
 #authGate .ag-footer {
     text-align: center;
-    color: #8995b5;
+    padding: 4px 0 2px;
+    color: #8592b4;
     font-size: 11px;
-    letter-spacing: .3px;
-    padding: 8px 0 2px;
+    letter-spacing: .45px;
 }
 
 #authGate .ag-footer span {
-    background: linear-gradient(90deg, #c4b5fd, #67e8f9);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    font-weight: 700;
+    color: #c5b5ff;
+    font-weight: 750;
 }
+
+/* Desktop layout */
+
+@media (min-width: 768px) {
+    #authGate .ag-box {
+        max-width: 440px;
+        gap: 20px;
+    }
+
+    #authGate #stGuest .st-pad {
+        padding: 27px 27px 25px;
+    }
+}
+
+/* Mobile layout */
 
 @media (max-width: 480px) {
     html.auth-gate #authGate {
-        padding: 16px 13px;
+        padding: 22px 14px;
     }
 
     #authGate .ag-box {
         max-width: 100%;
-        gap: 13px;
+        gap: 15px;
     }
 
-    #authGate #stGuest .st-pad {
-        padding: 18px 15px;
+    #authGate .ag-brand img {
+        width: 66px;
+        height: 66px;
     }
 
     #authGate .ag-brand h2 {
-        font-size: 24px;
+        font-size: 25px;
+    }
+
+    #authGate #stGuest .st-pad {
+        padding: 20px 17px;
     }
 
     #authGate #stGuest .btn {
@@ -5496,15 +5577,37 @@ html.auth-gate #authGate {
     }
 }
 
+/* Short screen protection */
+
+@media (max-height: 650px) {
+    html.auth-gate #authGate {
+        align-items: flex-start;
+    }
+
+    #authGate .ag-box {
+        margin-top: 8px;
+        margin-bottom: 8px;
+        gap: 12px;
+    }
+
+    #authGate .ag-brand img {
+        width: 54px;
+        height: 54px;
+    }
+}
+
+/* Reduced motion accessibility */
+
 @media (prefers-reduced-motion: reduce) {
     #authGate *,
     #authGate *::before,
     #authGate *::after {
-        animation: none !important;
         transition: none !important;
+        animation: none !important;
     }
 }
 </style>
+
 </head>
 
 
