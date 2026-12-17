@@ -5526,7 +5526,7 @@ html.auth-gate #authGate{padding:14px 16px}
       <h1>Syllabus Tracker</h1>
     </div>
     <div class="header-search">
-      <input id="globalSearchInput" class="input header-search-input" placeholder="Search chapters, subjects… ( / )" oninput="handleGlobalSearch(this.value)" autocomplete="off">
+            <input id="globalSearchInput" class="input header-search-input" type="search" placeholder="Search chapters, subjects… ( / )" oninput="handleGlobalSearch(this.value)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" name="st_global_q" role="searchbox" data-1p-ignore="true" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onblur="this.setAttribute('readonly','readonly')">
     </div>
     <div class="header-actions">
       <button id="pomoHeaderBtn" class="btn danger" onclick="openPomodoro()" title="Pomodoro"><span class="hdr-ico" aria-hidden="true">🍅</span><span class="hdr-lbl">Focus</span></button>
