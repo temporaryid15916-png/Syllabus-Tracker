@@ -14863,6 +14863,10 @@ try{
   var orig=window.toggleChapterStatus;
   if(typeof orig!=="function") return;
   var RM=false;try{RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+  function chSlug(s){
+    if(typeof slug==="function") return slug(s);
+    return Array.from(String(s)).map(function(ch){return ch.codePointAt(0).toString(16)}).join("_");
+  }
   function burst(el,n){
     if(RM||!el) return;
     var big=n>14,host=el.closest(".chapter")||el,r=host.getBoundingClientRect(),y=r.top+r.height/2;
@@ -14884,7 +14888,7 @@ try{
     var res=orig.apply(this,arguments);
     try{
       if(Math.abs((window.pageYOffset||0)-y)>1) window.scrollTo(0,y);
-      var el=document.getElementById("ch_"+String(b).replace(/[^a-zA-Z0-9]/g,"_")+"_"+c);
+      var el=document.getElementById("ch_"+chSlug(b)+"_"+c);
       if(el&&!RM){
         var cls=el.classList.contains("complete")?"fx-done":el.classList.contains("in-progress")?"fx-prog":"";
         if(cls){
@@ -14894,6 +14898,7 @@ try{
             var all=false;
             try{all=BOOKS[b].every(function(_,i){return progress[chKey(b,i+1)]==="complete"})}catch(e){}
             burst(el.querySelector(".num")||el,all?26:12);
+            try{ if(window.V2Motion&&typeof window.V2Motion.celebrate==="function") window.V2Motion.celebrate("chapter"); }catch(e){}
           }
         }
       }
