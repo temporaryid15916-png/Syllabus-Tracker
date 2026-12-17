@@ -5669,7 +5669,7 @@ html.auth-gate #authGate{padding:14px 16px}
 <!-- Syllabus Tab -->
 <section id="syllabusPanel" class="panel active">
   <div class="card toolbar">
-    <div class="toolbar-top"><input id="searchInput" class="input" placeholder="🔎 Search chapter or subject..." oninput="handleSearch(this.value)"><select id="bookSelectFilter" class="select" onchange="handleBookFilter(this.value)"></select></div>
+    <div class="toolbar-top"><input id="searchInput" class="input" placeholder="🔎 Search chapter or subject..." oninput="handleSearch(this.value)" autocomplete="off" name="syllabus-chapter-search" data-1p-ignore data-lpignore="true" data-form-type="other"><select id="bookSelectFilter" class="select" onchange="handleBookFilter(this.value)"></select></div>
     <div class="filters"><span class="label">Status:</span><button class="filter active" data-status="all" onclick="handleStatusFilter('all')">All</button><button class="filter" data-status="not-started" onclick="handleStatusFilter('not-started')">⚪ Not Started</button><button class="filter" data-status="in-progress" onclick="handleStatusFilter('in-progress')">🟡 In Progress</button><button class="filter" data-status="complete" onclick="handleStatusFilter('complete')">🟢 Complete</button><span class="spacer"></span><button class="filter" onclick="setAllCollapse(false)">Expand All</button><button class="filter" onclick="setAllCollapse(true)">Collapse All</button></div>
   </div>
   <div id="subjects" class="subjects"></div>
