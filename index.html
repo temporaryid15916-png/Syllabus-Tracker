@@ -5451,6 +5451,55 @@ html.auth-gate #authGate{
 @media (prefers-reduced-motion:reduce){
     #authGate *,#authGate *::before,#authGate *::after{transition:none !important;animation:none !important}
 }
+  
+/* ===== COMPACT LOGIN BOX (no scrolling needed) ===== */
+html.auth-gate #authGate{padding:14px 16px}
+#authGate .ag-box{max-width:400px;gap:10px;padding:4px 0}
+
+/* brand: smaller */
+#authGate .ag-brand{gap:5px}
+#authGate .ag-brand img{width:56px;height:56px;border-radius:16px}
+#authGate .ag-brand h2{font-size:24px}
+#authGate .ag-brand p{font-size:11.5px;line-height:1.5;max-width:320px}
+#authGate .ag-brand p::after{margin-top:6px}
+
+/* card: tighter padding, hide the long description line */
+#authGate #stGuest{border-radius:20px !important}
+#authGate #stGuest .st-pad{padding:16px 20px 16px}
+#authGate #stGuest .ag-title{font-size:16px;margin:0 0 3px}
+#authGate #stGuest .ag-title-line{margin:0 0 4px}
+#authGate #stGuest .st-pad > p{display:none}
+
+/* labels + inputs: smaller */
+#authGate #stGuest label{margin:9px 0 5px;font-size:11.5px}
+#authGate #stGuest .input{min-height:41px;padding:9px 12px;font-size:13.5px;border-radius:10px}
+
+/* buttons: smaller, 3 in one row */
+#authGate #stGuest .ag-actions{margin-top:13px;gap:7px;flex-wrap:nowrap}
+#authGate #stGuest .ag-actions .btn{flex:1 1 0;min-width:0;min-height:38px;padding:8px 8px;font-size:11.5px;white-space:nowrap}
+#authGate #stGuest .btn svg{width:14px;height:14px}
+#authGate #stGuest .ag-or{margin:9px 0 8px}
+#authGate #stGuest .ag-resend .btn{min-height:36px;padding:7px 16px;font-size:11.5px}
+
+/* footer: smaller */
+#authGate .ag-footer{padding:2px 0 0;font-size:11.5px}
+
+/* very narrow phones: let the 3 buttons wrap again instead of squeezing */
+@media (max-width:370px){
+    #authGate #stGuest .ag-actions{flex-wrap:wrap}
+    #authGate #stGuest .ag-actions .btn{flex:1 1 auto}
+}
+
+/* short screens (laptops / small phones): squeeze a little more */
+@media (max-height:760px){
+    #authGate .ag-brand img{width:46px;height:46px;border-radius:13px}
+    #authGate .ag-brand h2{font-size:21px}
+    #authGate .ag-brand p{display:none}
+    #authGate #stGuest .st-pad{padding:13px 18px 13px}
+    #authGate #stGuest label{margin:7px 0 4px}
+    #authGate #stGuest .input{min-height:38px;padding:7px 11px}
+    #authGate #stGuest .ag-actions{margin-top:10px}
+}
 </style>
 
 </head>
