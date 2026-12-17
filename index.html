@@ -10509,11 +10509,12 @@ function checkAchievements(){
   saveAchievements();
 }
 
-/* ---- Floating Pomodoro: free drag (mouse + touch), clamped to the screen, position remembered ----
-   Root cause of the old "cannot move" bug: on phones a CSS rule `bottom: ... !important` beat the inline
-   `bottom` the script wrote, and a MutationObserver re-applied the saved position while dragging.
-   Fix: inline styles are written with !important priority, and nothing re-positions during a drag.
-   Storage key "syllabusPomoFloatPos" is unchanged (old {side,bottom} values are still read). */
+/* ---- Floating Pomodoro: move only along the LEFT or RIGHT edge (up/down free), snaps to nearest side ----
+   - Drag up/down: free movement.
+   - Drag left/right: button snaps to the nearest side (left or right) when released.
+   - Tap (no drag): opens Pomodoro as before.
+   Storage key "syllabusPomoFloatPos" is reused: { side:"left"|"right", fy:0..1 }.
+   Old saved formats (fx/fy or side/bottom) are still understood. */
 (function initPomoFloatingDrag(){
   const EDGE = 8, THRESH = 6, KEY_POS = "syllabusPomoFloatPos";
   let drag = null;
@@ -10527,44 +10528,79 @@ function checkAchievements(){
     try{
       const p = JSON.parse(localStorage.getItem(KEY_POS) || "null");
       if(!p) return null;
-      if(Number.isFinite(Number(p.fx)) && Number.isFinite(Number(p.fy))) return { fx:Math.min(1,Math.max(0,Number(p.fx))), fy:Math.min(1,Math.max(0,Number(p.fy))), side:p.side, bottom:p.bottom };
-      // legacy format {side, bottom}
-      if((p.side==="left"||p.side==="right") && Number.isFinite(Number(p.bottom))) return { legacy:true, side:p.side, bottom:Number(p.bottom) };
+      let side = (p.side === "left" || p.side === "right") ? p.side : null;
+      let fy = Number(p.fy);
+      if(!Number.isFinite(fy)){
+        // legacy {side, bottom}: convert later using real size
+        if(Number.isFinite(Number(p.bottom))) return { side: side || "right", legacyBottom: Number(p.bottom) };
+        fy = 1;
+      }
+      if(!side){
+        const fx = Number(p.fx);
+        side = (Number.isFinite(fx) && fx < 0.5) ? "left" : "right";
+      }
+      return { side, fy: Math.min(1, Math.max(0, fy)) };
     }catch(_e){}
     return null;
   }
-  function savePos(fx, fy, side, bottom){
-    try{ localStorage.setItem(KEY_POS, JSON.stringify({ fx, fy, side, bottom })); }catch(_e){}
+  function savePos(side, fy){
+    try{ localStorage.setItem(KEY_POS, JSON.stringify({ side, fy })); }catch(_e){}
   }
-  function range(f){
-    return { w: Math.max(0, vw() - f.offsetWidth - EDGE*2), h: Math.max(0, vh() - f.offsetHeight - EDGE*2) };
+  function rangeH(f){
+    return Math.max(0, vh() - f.offsetHeight - EDGE*2);
   }
-  function place(f, left, top){
-    const r = range(f);
-    left = Math.min(EDGE + r.w, Math.max(EDGE, left));
-    top  = Math.min(EDGE + r.h, Math.max(EDGE, top));
+  /* Place the button: side = "left"|"right" (snapped), top = pixel top (clamped). */
+  function placeSide(f, side, top){
+    const rh = rangeH(f);
+    top = Math.min(EDGE + rh, Math.max(EDGE, top));
+    setStyle(f, "top", top + "px");
+    setStyle(f, "bottom", "auto");
+    if(side === "left"){
+      setStyle(f, "left", EDGE + "px");
+      setStyle(f, "right", "auto");
+    } else {
+      setStyle(f, "right", EDGE + "px");
+      setStyle(f, "left", "auto");
+    }
+    return top;
+  }
+  /* During drag: follow the finger left/right too (free), but clamped inside the screen. */
+  function placeFree(f, left, top){
+    const rw = Math.max(0, vw() - f.offsetWidth - EDGE*2);
+    const rh = rangeH(f);
+    left = Math.min(EDGE + rw, Math.max(EDGE, left));
+    top  = Math.min(EDGE + rh, Math.max(EDGE, top));
     setStyle(f, "left", left + "px");
     setStyle(f, "top", top + "px");
     setStyle(f, "right", "auto");
     setStyle(f, "bottom", "auto");
-    return { left, top, r };
   }
   function applySaved(){
     const f = el(); if(!f || drag || !f.classList.contains("show")) return;
-    const p = loadPos(); if(!p) return;
-    const r = range(f);
-    if(p.legacy){
-      place(f, p.side === "left" ? EDGE : EDGE + r.w, vh() - f.offsetHeight - p.bottom);
+    const p = loadPos();
+    if(!p){
+      // Default position: right side, near the bottom (same as the original CSS look).
+      placeSide(f, "right", vh() - f.offsetHeight - 16);
+      return;
+    }
+    const rh = rangeH(f);
+    if(p.legacyBottom != null){
+      placeSide(f, p.side, vh() - f.offsetHeight - p.legacyBottom);
     } else {
-      place(f, EDGE + p.fx * r.w, EDGE + p.fy * r.h);
+      placeSide(f, p.side, EDGE + p.fy * rh);
     }
   }
   function commit(f){
     const rect = f.getBoundingClientRect();
-    const r = range(f);
-    const fx = r.w ? (rect.left - EDGE) / r.w : 1;
-    const fy = r.h ? (rect.top - EDGE) / r.h : 1;
-    savePos(Math.min(1,Math.max(0,fx)), Math.min(1,Math.max(0,fy)), (rect.left + rect.width/2) < vw()/2 ? "left" : "right", Math.max(0, vh() - rect.bottom));
+    const side = (rect.left + rect.width/2) < vw()/2 ? "left" : "right";
+    const rh = rangeH(f);
+    const fy = rh ? (rect.top - EDGE) / rh : 1;
+    const clampedFy = Math.min(1, Math.max(0, fy));
+    // Snap to the nearest side with a short smooth slide.
+    f.style.setProperty("transition", "left .18s ease, right .18s ease", "important");
+    placeSide(f, side, rect.top);
+    setTimeout(()=>{ try{ f.style.removeProperty("transition"); }catch(_e){} }, 230);
+    savePos(side, clampedFy);
   }
 
   document.addEventListener("pointerdown", (e)=>{
@@ -10586,7 +10622,7 @@ function checkAchievements(){
       drag.moved = true;
       f.classList.add("dragging");
     }
-    place(f, drag.ol + dx, drag.ot + dy);
+    placeFree(f, drag.ol + dx, drag.ot + dy);
     e.preventDefault();
   }, { passive:false });
 
@@ -10598,7 +10634,7 @@ function checkAchievements(){
     if(f){
       try{ f.releasePointerCapture(d.id); }catch(_e){}
       f.classList.remove("dragging");
-      if(d.moved) commit(f);
+      if(d.moved) commit(f);   // snap to left/right edge + save
     }
     // A plain tap/click (no movement) keeps its original behaviour: open the Pomodoro.
     if(!d.moved && !cancelled) openPomodoro();
@@ -10613,7 +10649,7 @@ function checkAchievements(){
     if(f && e.target === f && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); openPomodoro(); }
   });
 
-  // Keep it on screen after resize / rotation, without touching the saved position.
+  // Keep it on its side after resize / rotation.
   let rz = 0;
   function reclamp(){ cancelAnimationFrame(rz); rz = requestAnimationFrame(applySaved); }
   window.addEventListener("resize", reclamp);
@@ -10622,13 +10658,12 @@ function checkAchievements(){
   function boot(){
     const f = el(); if(!f) return;
     f.setAttribute("tabindex","0");
-    // Class changes (show / running / paused) can change its size: re-clamp, but never while dragging.
+    // Class changes (show / running / paused) can change its size: re-place, but never while dragging.
     new MutationObserver(()=>{ if(!drag) reclamp(); }).observe(f, { attributes:true, attributeFilter:["class"] });
     applySaved();
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
-
 /* Delegated clicks for notes / revision / reports */
 document.addEventListener("click", (ev)=>{
   const t = ev.target.closest("[data-note-edit],[data-note-delete],[data-rev-done],[data-rev-reschedule],[data-rev-remove],[data-heat],[data-todo-reschedule],[data-todo-done]");
