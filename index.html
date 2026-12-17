@@ -16159,5 +16159,50 @@ render();arm();
 <script src="./scheduler-ui.js?v=2026-12-16-polish1"></script>
 <script src="./banner-manager.js?v=2026-12-16-polish1"></script>
 <script src="./single-session.js?v=2026-12-16-polish1"></script>  
+ <script id="antiAutofillSearch">
+(function(){
+  "use strict";
+  function badList(){
+    var a=[];
+    try{var u=(localStorage.getItem("syllabusUserName")||"").trim();if(u)a.push(u.toLowerCase())}catch(e){}
+    try{
+      var cu=window.communityUser;
+      if(cu){
+        var d=String((cu.user_metadata&&cu.user_metadata.display_name)||"").trim();
+        var em=String(cu.email||"").trim();
+        if(d)a.push(d.toLowerCase());
+        if(em){a.push(em.toLowerCase());a.push(em.split("@")[0].toLowerCase())}
+      }
+    }catch(e){}
+    return a;
+  }
+  function scrub(el){
+    if(!el)return;
+    var v=String(el.value||"").trim();
+    if(!v)return;
+    var low=v.toLowerCase(), bad=badList();
+    if(bad.indexOf(low)<0 && low.indexOf("@")<0)return;
+    el.value="";
+    try{
+      if(typeof search!=="undefined")search="";
+      if(typeof renderSyllabus==="function")renderSyllabus();
+    }catch(e){}
+  }
+  function run(){
+    var a=document.getElementById("searchInput");
+    var b=document.getElementById("globalSearchInput");
+    scrub(a);scrub(b);
+  }
+  run();
+  setTimeout(run,50);
+  setTimeout(run,300);
+  setTimeout(run,1000);
+  document.addEventListener("click",function(){setTimeout(run,20)},true);
+  document.addEventListener("focusin",function(e){
+    if(e.target&&(e.target.id==="searchInput"||e.target.id==="globalSearchInput"))
+      setTimeout(function(){scrub(e.target)},0);
+  },true);
+})();
+</script> 
 </body>
 </html>
