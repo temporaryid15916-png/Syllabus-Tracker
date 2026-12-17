@@ -5500,6 +5500,19 @@ html.auth-gate #authGate{padding:14px 16px}
     #authGate #stGuest .input{min-height:38px;padding:7px 11px}
     #authGate #stGuest .ag-actions{margin-top:10px}
 }
+  
+/* ===== FIX: button text must stay inside the box ===== */
+#authGate #stGuest .ag-actions{flex-wrap:wrap;gap:6px}
+#authGate #stGuest .ag-actions .btn{
+    flex:1 1 auto;
+    min-width:0;
+    padding:8px 9px;
+    gap:5px;
+    font-size:11px;
+    white-space:nowrap;
+}
+#authGate #stGuest .ag-actions .btn svg{width:13px;height:13px}
+#authGate #stGuest .ag-actions .btn.primary{flex:0 0 auto;padding-left:14px;padding-right:14px}
 </style>
 
 </head>
