@@ -5260,351 +5260,196 @@ html[data-theme="sakura"] :is(.btn.primary,.btn.danger,.tab.active,.filter.activ
 
 <style id="loginPremiumStyle">
 /* ==========================================
-   SYLLABUS TRACKER - PREMIUM AUTH DESIGN
-   CSS ONLY - AUTH PAGE
+   SYLLABUS TRACKER - LOGIN PAGE (mockup design)
 ========================================== */
-
-html.auth-gate #authGate {
-    position: fixed;
-    inset: 0;
-    min-height: 100vh;
-    min-height: 100dvh;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow-x: hidden;
-    overflow-y: auto;
-    padding: 30px 18px;
+html.auth-gate #authGate{
+    position:fixed;inset:0;min-height:100vh;min-height:100dvh;box-sizing:border-box;
+    display:flex;align-items:center;justify-content:center;
+    overflow-x:hidden;overflow-y:auto;padding:30px 18px;isolation:isolate;
     background:
-        radial-gradient(ellipse at 12% 18%, rgba(102, 45, 255, .34), transparent 38%),
-        radial-gradient(ellipse at 88% 22%, rgba(0, 132, 255, .27), transparent 38%),
-        radial-gradient(ellipse at 50% 95%, rgba(135, 40, 255, .22), transparent 45%),
-        linear-gradient(135deg, #08091b 0%, #090d25 48%, #050b1b 100%) !important;
-    isolation: isolate;
+        radial-gradient(ellipse at 10% 20%,rgba(102,45,255,.38),transparent 40%),
+        radial-gradient(ellipse at 92% 18%,rgba(0,132,255,.30),transparent 40%),
+        radial-gradient(ellipse at 50% 100%,rgba(135,40,255,.28),transparent 48%),
+        linear-gradient(135deg,#060717 0%,#080c22 50%,#040918 100%) !important;
 }
-
-/* Background decorative lighting */
-
-#authGate::before,
-#authGate::after {
-    content: "";
-    position: fixed;
-    pointer-events: none;
-    border-radius: 50%;
-    filter: blur(95px);
-    z-index: -1;
-}
-
-#authGate::before {
-    width: 320px;
-    height: 320px;
-    background: rgba(111, 46, 255, .35);
-    top: -130px;
-    left: -100px;
-}
-
-#authGate::after {
-    width: 340px;
-    height: 340px;
-    background: rgba(0, 120, 255, .28);
-    right: -130px;
-    bottom: -150px;
-}
-
-/* Subtle background pattern */
-
-#authGate {
+/* stars */
+#authGate::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
     background-image:
-        radial-gradient(rgba(164, 153, 255, .12) 1px, transparent 1px),
-        radial-gradient(ellipse at 12% 18%, rgba(102, 45, 255, .34), transparent 38%),
-        radial-gradient(ellipse at 88% 22%, rgba(0, 132, 255, .27), transparent 38%),
-        radial-gradient(ellipse at 50% 95%, rgba(135, 40, 255, .22), transparent 45%),
-        linear-gradient(135deg, #08091b 0%, #090d25 48%, #050b1b 100%) !important;
-    background-size: 34px 34px, auto, auto, auto, auto !important;
+        radial-gradient(1.6px 1.6px at 8% 12%,#fff,transparent 60%),
+        radial-gradient(1.4px 1.4px at 22% 30%,#c4b5fd,transparent 60%),
+        radial-gradient(1.8px 1.8px at 35% 8%,#fff,transparent 60%),
+        radial-gradient(1.4px 1.4px at 62% 16%,#93c5fd,transparent 60%),
+        radial-gradient(1.6px 1.6px at 78% 34%,#fff,transparent 60%),
+        radial-gradient(1.4px 1.4px at 90% 10%,#e9d5ff,transparent 60%),
+        radial-gradient(1.4px 1.4px at 14% 62%,#93c5fd,transparent 60%),
+        radial-gradient(1.6px 1.6px at 86% 66%,#fff,transparent 60%),
+        radial-gradient(1.4px 1.4px at 48% 90%,#c4b5fd,transparent 60%),
+        radial-gradient(1.4px 1.4px at 70% 84%,#fff,transparent 60%);
+    animation:agTwinkle 5s ease-in-out infinite alternate;
 }
-
-/* Main login container */
-
-#authGate .ag-box {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: 440px;
-    box-sizing: border-box;
-    margin: auto;
-    padding: 12px 0;
-    display: grid;
-    gap: 19px;
-    color: #f4f5ff;
-}
-
-/* Brand section */
-
-#authGate .ag-brand {
-    display: grid;
-    justify-items: center;
-    text-align: center;
-    gap: 9px;
-    margin: 0;
-}
-
-#authGate .ag-brand img {
-    display: block;
-    width: 76px;
-    height: 76px;
-    object-fit: cover;
-    border-radius: 21px;
-    border: 1px solid rgba(181, 150, 255, .6);
-    box-shadow:
-        0 0 20px rgba(132, 75, 255, .55),
-        0 0 45px rgba(55, 100, 255, .25);
-}
-
-#authGate .ag-brand h2 {
-    margin: 0;
-    font-size: 29px;
-    font-weight: 850;
-    letter-spacing: -.9px;
-    color: #fff;
-    background: linear-gradient(100deg, #fff, #c4b5fd 50%, #67d9ff);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-#authGate .ag-brand p {
-    max-width: 340px;
-    margin: 0;
-    color: #aebcda;
-    font-size: 12px;
-    line-height: 1.7;
-}
-
-/* Status message */
-
-#authGate #gStatus {
-    border-radius: 13px;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-}
-
-/* Glass login card */
-
-#authGate #stGuest {
-    position: relative;
-    width: 100%;
-    overflow: hidden;
-    box-sizing: border-box;
-    color: #f4f5ff !important;
+/* bottom glowing wave */
+#authGate::after{
+    content:"";position:fixed;left:-10%;right:-10%;bottom:-18vh;height:46vh;pointer-events:none;z-index:-1;
     background:
-        linear-gradient(145deg,
-            rgba(24, 28, 66, .88),
-            rgba(10, 15, 39, .94)) !important;
-    border: 1px solid rgba(151, 128, 255, .48) !important;
-    border-radius: 23px !important;
-    box-shadow:
-        0 20px 65px rgba(0, 0, 0, .38),
-        0 0 35px rgba(110, 60, 255, .15),
-        inset 0 1px 0 rgba(255, 255, 255, .09);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
+        radial-gradient(ellipse at 20% 100%,rgba(56,189,248,.28),transparent 55%),
+        radial-gradient(ellipse at 80% 100%,rgba(168,85,247,.32),transparent 55%);
+    filter:blur(30px);
+}
+@keyframes agTwinkle{from{opacity:.45}to{opacity:1}}
+
+/* decorative art (left + right) */
+#authGate .ag-deco{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+#authGate .ag-deco svg{position:absolute;fill:none;stroke-linecap:round;stroke-linejoin:round;
+    filter:drop-shadow(0 0 10px rgba(110,140,255,.65)) drop-shadow(0 0 26px rgba(130,80,255,.4))}
+#authGate .ag-d-atom{width:190px;height:190px;left:7%;top:9%;stroke:#8f7bff;stroke-width:2.2;opacity:.9}
+#authGate .ag-d-flask{width:92px;height:120px;left:27%;top:6%;stroke:#b79bff;stroke-width:2.4;opacity:.85}
+#authGate .ag-d-book{width:290px;height:200px;left:3%;bottom:7%;stroke:#7f8cff;stroke-width:2.2;opacity:.9}
+#authGate .ag-d-cap{width:260px;height:170px;right:5%;top:8%;stroke:#6d8bff;stroke-width:2.4;opacity:.9}
+#authGate .ag-d-stack{width:230px;height:190px;right:5%;bottom:7%;stroke:#8d6bff;stroke-width:2.4;opacity:.9}
+@media (max-width:1100px){#authGate .ag-deco{display:none}}
+
+/* main container */
+#authGate .ag-box{
+    position:relative;z-index:2;width:100%;max-width:440px;box-sizing:border-box;
+    margin:auto;padding:12px 0;display:grid;gap:17px;color:#f4f5ff;
 }
 
-#authGate #stGuest::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 10%;
-    width: 80%;
-    height: 2px;
-    background: linear-gradient(90deg,
-        transparent, #a855f7, #38bdf8, transparent);
+/* brand */
+#authGate .ag-brand{display:grid;justify-items:center;text-align:center;gap:8px;margin:0}
+#authGate .ag-brand img{
+    display:block;width:76px;height:76px;object-fit:cover;border-radius:21px;
+    border:1px solid rgba(181,150,255,.6);
+    box-shadow:0 0 20px rgba(132,75,255,.55),0 0 45px rgba(55,100,255,.25);
+}
+#authGate .ag-brand h2{margin:0;font-size:30px;font-weight:850;letter-spacing:-.9px;color:#fff}
+#authGate .ag-brand h2 span{
+    background:linear-gradient(100deg,#38bdf8,#3b82f6 55%,#6d5df6);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+#authGate .ag-brand p{max-width:340px;margin:0;color:#aebcda;font-size:12px;line-height:1.7}
+#authGate .ag-brand p::after{
+    content:"";display:block;width:62px;height:2px;margin:9px auto 0;border-radius:2px;
+    background:linear-gradient(90deg,transparent,#38bdf8,transparent);
 }
 
-#authGate #stGuest .st-pad {
-    padding: 25px 24px 23px;
+/* status / error box (pink style) */
+#authGate #gStatus{
+    position:relative;border-radius:13px;padding:11px 14px 11px 42px;font-size:12.5px;line-height:1.5;
+    color:#ff6fa8;background:linear-gradient(135deg,rgba(120,18,70,.42),rgba(40,10,40,.6));
+    border:1px solid rgba(255,70,140,.55);box-shadow:0 0 22px rgba(255,60,140,.14);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+#authGate #gStatus::before{
+    content:"!";position:absolute;left:13px;top:50%;transform:translateY(-50%);
+    width:20px;height:20px;border-radius:50%;background:#ff3d8b;color:#fff;
+    font-size:13px;font-weight:900;line-height:20px;text-align:center;
+}
+#authGate #gStatus.ok{
+    color:#5eead4;background:linear-gradient(135deg,rgba(6,90,80,.4),rgba(8,30,40,.6));
+    border-color:rgba(52,211,153,.55);box-shadow:0 0 22px rgba(52,211,153,.14);
+}
+#authGate #gStatus.ok::before{content:"✓";background:#10b981}
+
+/* glass login card */
+#authGate #stGuest{
+    position:relative;width:100%;overflow:hidden;box-sizing:border-box;color:#f4f5ff !important;
+    background:linear-gradient(145deg,rgba(24,28,66,.86),rgba(8,13,36,.94)) !important;
+    border:1px solid rgba(110,140,255,.55) !important;border-radius:23px !important;
+    box-shadow:0 20px 65px rgba(0,0,0,.4),0 0 38px rgba(80,110,255,.22),inset 0 1px 0 rgba(255,255,255,.09);
+    backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+}
+#authGate #stGuest .st-pad{padding:24px 24px 22px;gap:0}
+#authGate #stGuest .ag-title{
+    display:flex;align-items:center;gap:9px;margin:0 0 4px;color:#fff;font-size:18px;font-weight:800;
+}
+#authGate #stGuest .ag-title svg{width:20px;height:20px;flex:none;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#authGate #stGuest .ag-title-line{
+    width:90px;height:2px;margin:0 0 12px;border-radius:2px;
+    background:linear-gradient(90deg,#38bdf8,transparent);
+}
+#authGate #stGuest .st-pad > p{margin:0 0 6px;color:#aebbd8;font-size:12px;line-height:1.75}
+
+/* labels with icons */
+#authGate #stGuest label{
+    display:flex;align-items:center;gap:7px;margin:14px 0 7px;color:#e1e7ff;font-size:12px;font-weight:700;
+}
+#authGate #stGuest label svg{width:15px;height:15px;flex:none;stroke:#aab6e8;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* inputs */
+#authGate #stGuest .input{
+    display:block;width:100%;min-height:49px;box-sizing:border-box;padding:12px 14px;border-radius:12px;
+    border:1px solid rgba(142,153,220,.26);outline:none;background:rgba(4,9,29,.7);color:#fff;font-size:14px;
+    transition:all .22s ease;
+}
+#authGate #stGuest .input::placeholder{color:#76839f}
+#authGate #stGuest .input:focus{
+    border-color:#6f8cff;background:rgba(12,19,48,.95);
+    box-shadow:0 0 0 3px rgba(90,120,255,.16),0 0 22px rgba(90,120,255,.18);
 }
 
-#authGate #stGuest .st-pad > b {
-    display: block;
-    margin-bottom: 9px;
-    color: #fff;
-    font-size: 18px !important;
-    font-weight: 800;
+/* buttons */
+#authGate #stGuest .ag-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+#authGate #stGuest .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-height:43px;padding:10px 15px;border-radius:12px;
+    border:1px solid rgba(190,198,240,.42);background:rgba(255,255,255,.04);color:#edf0ff;
+    font-size:12px;font-weight:700;transition:all .22s ease;
 }
-
-#authGate #stGuest .st-pad > p {
-    margin: 0 0 19px;
-    color: #aebbd8;
-    font-size: 12px;
-    line-height: 1.75;
+#authGate #stGuest .btn svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#authGate #stGuest .btn:hover{
+    transform:translateY(-2px);border-color:rgba(155,170,255,.9);
+    background:rgba(90,110,230,.18);box-shadow:0 6px 20px rgba(80,100,230,.22);
 }
-
-/* Labels */
-
-#authGate #stGuest label {
-    display: block;
-    margin: 13px 0 7px;
-    color: #dce3ff;
-    font-size: 12px;
-    font-weight: 700;
+#authGate #stGuest .btn.primary{
+    border:1px solid transparent;background:linear-gradient(110deg,#06b6d4,#3b82f6 55%,#6d5df6);
+    color:#fff;box-shadow:0 5px 20px rgba(59,110,245,.4);
 }
+#authGate #stGuest .btn.primary:hover{box-shadow:0 7px 26px rgba(80,120,255,.58)}
 
-/* Input fields */
-
-#authGate #stGuest .input {
-    display: block;
-    width: 100%;
-    min-height: 49px;
-    box-sizing: border-box;
-    padding: 12px 14px;
-    border-radius: 12px;
-    border: 1px solid rgba(142, 153, 220, .28);
-    outline: none;
-    background: rgba(4, 9, 29, .76);
-    color: #fff;
-    font-size: 14px;
-    transition: all .22s ease;
+/* OR divider + resend */
+#authGate #stGuest .ag-or{
+    display:flex;align-items:center;gap:12px;margin:14px 0 12px;
+    color:#8f9bc0;font-size:11px;font-weight:700;letter-spacing:.12em;
 }
-
-#authGate #stGuest .input::placeholder {
-    color: #7785a8;
+#authGate #stGuest .ag-or::before,#authGate #stGuest .ag-or::after{
+    content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(160,175,240,.4),transparent);
 }
+#authGate #stGuest .ag-resend{display:flex;justify-content:center}
 
-#authGate #stGuest .input:focus {
-    border-color: #8b72ff;
-    background: rgba(12, 19, 48, .95);
-    box-shadow:
-        0 0 0 3px rgba(124, 92, 255, .14),
-        0 0 22px rgba(124, 92, 255, .16);
+/* footer: heart + side lines */
+#authGate .ag-footer{
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    padding:6px 0 2px;color:#a9b4d6;font-size:12px;font-style:italic;letter-spacing:.3px;
 }
-
-/* Buttons */
-
-#authGate #stGuest .st-pad > div:last-child {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 9px !important;
-    margin-top: 20px;
+#authGate .ag-footer::before,#authGate .ag-footer::after{
+    content:"";flex:1;max-width:110px;height:1px;
 }
+#authGate .ag-footer::before{background:linear-gradient(90deg,transparent,rgba(139,92,246,.85))}
+#authGate .ag-footer::after{background:linear-gradient(90deg,rgba(139,92,246,.85),transparent)}
+#authGate .ag-footer svg{width:16px;height:16px;flex:none;fill:#a855f7;filter:drop-shadow(0 0 6px rgba(168,85,247,.8))}
+#authGate .ag-footer span{color:#fff;font-weight:700;font-style:italic}
 
-#authGate #stGuest .btn {
-    min-height: 43px;
-    padding: 10px 15px;
-    border-radius: 12px;
-    border: 1px solid rgba(157, 166, 214, .28);
-    background: rgba(255, 255, 255, .055);
-    color: #edf0ff;
-    font-size: 12px;
-    font-weight: 700;
-    transition: all .22s ease;
+/* desktop */
+@media (min-width:768px){#authGate #stGuest .st-pad{padding:27px 27px 25px}}
+
+/* mobile */
+@media (max-width:480px){
+    html.auth-gate #authGate{padding:22px 14px}
+    #authGate .ag-box{max-width:100%;gap:14px}
+    #authGate .ag-brand img{width:66px;height:66px}
+    #authGate .ag-brand h2{font-size:25px}
+    #authGate #stGuest .st-pad{padding:20px 17px}
+    #authGate #stGuest .ag-actions .btn{flex:1 1 auto}
+    #authGate .ag-footer::before,#authGate .ag-footer::after{max-width:46px}
 }
-
-#authGate #stGuest .btn:hover {
-    transform: translateY(-2px);
-    border-color: rgba(155, 130, 255, .85);
-    background: rgba(111, 79, 220, .17);
-    box-shadow: 0 6px 20px rgba(100, 70, 230, .2);
+@media (max-height:650px){
+    html.auth-gate #authGate{align-items:flex-start}
+    #authGate .ag-box{margin-top:8px;margin-bottom:8px;gap:12px}
+    #authGate .ag-brand img{width:54px;height:54px}
 }
-
-#authGate #stGuest .btn.primary {
-    border: 1px solid transparent;
-    background: linear-gradient(110deg, #06b6d4, #3971ed, #873cf0);
-    color: #fff;
-    box-shadow: 0 5px 20px rgba(67, 93, 239, .3);
-}
-
-#authGate #stGuest .btn.primary:hover {
-    box-shadow: 0 7px 25px rgba(100, 90, 255, .48);
-}
-
-/* Creator footer */
-
-#authGate .ag-footer {
-    text-align: center;
-    padding: 4px 0 2px;
-    color: #8592b4;
-    font-size: 11px;
-    letter-spacing: .45px;
-}
-
-#authGate .ag-footer span {
-    color: #c5b5ff;
-    font-weight: 750;
-}
-
-/* Desktop layout */
-
-@media (min-width: 768px) {
-    #authGate .ag-box {
-        max-width: 440px;
-        gap: 20px;
-    }
-
-    #authGate #stGuest .st-pad {
-        padding: 27px 27px 25px;
-    }
-}
-
-/* Mobile layout */
-
-@media (max-width: 480px) {
-    html.auth-gate #authGate {
-        padding: 22px 14px;
-    }
-
-    #authGate .ag-box {
-        max-width: 100%;
-        gap: 15px;
-    }
-
-    #authGate .ag-brand img {
-        width: 66px;
-        height: 66px;
-    }
-
-    #authGate .ag-brand h2 {
-        font-size: 25px;
-    }
-
-    #authGate #stGuest .st-pad {
-        padding: 20px 17px;
-    }
-
-    #authGate #stGuest .btn {
-        flex: 1 1 auto;
-    }
-}
-
-/* Short screen protection */
-
-@media (max-height: 650px) {
-    html.auth-gate #authGate {
-        align-items: flex-start;
-    }
-
-    #authGate .ag-box {
-        margin-top: 8px;
-        margin-bottom: 8px;
-        gap: 12px;
-    }
-
-    #authGate .ag-brand img {
-        width: 54px;
-        height: 54px;
-    }
-}
-
-/* Reduced motion accessibility */
-
-@media (prefers-reduced-motion: reduce) {
-    #authGate *,
-    #authGate *::before,
-    #authGate *::after {
-        transition: none !important;
-        animation: none !important;
-    }
+@media (prefers-reduced-motion:reduce){
+    #authGate *,#authGate *::before,#authGate *::after{transition:none !important;animation:none !important}
 }
 </style>
 
@@ -15767,23 +15612,57 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 <!-- ===================== END STUDY REMINDERS MODULE ===================== -->
-<div id="authGate" role="dialog" aria-modal="true" aria-label="Login required"><div class="ag-box">
-  <div class="ag-brand"><img src="./icon-192.png?v=2" alt="" width="56" height="56"><h2>Syllabus Tracker</h2><p>অ্যাপ ব্যবহার করতে আগে Login করো। নতুন হলে Create account চাপো।</p></div>
-  <div id="gStatus" class="community-status" style="display:none"></div>
-      <div id="stGuest" class="st-card" style="width:100%"><div class="st-pad">
-        <b style="font-size:16px">👤 Login / Create account</b>
-        <p>Community, cloud sync ও account features ব্যবহার করতে Login করো। প্রথমবার হলে Create account চাপো।</p>
-        <label for="communityEmail">Email address</label><input id="communityEmail" class="input" type="email" autocomplete="email" placeholder="you@example.com">
-        <label for="communityPassword">Password</label><input id="communityPassword" class="input" type="password" autocomplete="current-password" placeholder="At least 8 characters">
-        <label for="communityDisplayName">Display name (registration only)</label><input id="communityDisplayName" class="input" maxlength="40" placeholder="তোমার নাম">
-        <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn primary" onclick="communitySignIn()">Login</button><button class="btn" onclick="communitySignUp()">Create account</button><button class="btn" onclick="communityResetPassword()">Forgot password?</button><button class="btn" onclick="communityResendConfirmation()">Resend confirmation</button></div>
-            </div></div>
+<div id="authGate" role="dialog" aria-modal="true" aria-label="Login required">
+  <div class="ag-deco" aria-hidden="true">
+    <!-- atom -->
+    <svg class="ag-d-atom" viewBox="0 0 200 200"><ellipse cx="100" cy="100" rx="88" ry="32"/><ellipse cx="100" cy="100" rx="88" ry="32" transform="rotate(60 100 100)"/><ellipse cx="100" cy="100" rx="88" ry="32" transform="rotate(120 100 100)"/><circle cx="100" cy="100" r="13" fill="rgba(140,120,255,.35)"/></svg>
+    <!-- flask -->
+    <svg class="ag-d-flask" viewBox="0 0 90 120"><path d="M34 8h22M38 8v34L12 96a10 10 0 0 0 9 16h48a10 10 0 0 0 9-16L52 42V8"/><path d="M22 84h46" /><circle cx="40" cy="96" r="3"/><circle cx="54" cy="90" r="2"/></svg>
+    <!-- open book -->
+    <svg class="ag-d-book" viewBox="0 0 290 200"><path d="M145 52C120 32 70 28 24 40v110c46-12 96-8 121 12z"/><path d="M145 52c25-20 75-24 121-12v110c-46-12-96-8-121 12z"/><path d="M145 52v110"/><path d="M44 66c28-6 56-4 80 8M44 88c28-6 56-4 80 8M44 110c28-6 56-4 80 8M166 74c24-12 52-14 80-8M166 96c24-12 52-14 80-8M166 118c24-12 52-14 80-8"/></svg>
+    <!-- graduation cap -->
+    <svg class="ag-d-cap" viewBox="0 0 260 170"><path d="M130 14 14 66l116 52 116-52z"/><path d="M62 92v40c0 14 30 28 68 28s68-14 68-28V92"/><path d="M232 74v58"/><path d="M232 132l-7 22h14z" fill="rgba(140,120,255,.35)"/></svg>
+    <!-- book stack -->
+    <svg class="ag-d-stack" viewBox="0 0 230 190"><path d="M30 60l85-34 85 34-85 34z"/><path d="M30 60v22l85 34 85-34V60"/><path d="M115 94v22"/><path d="M24 118l91-36 91 36v24l-91 36-91-36z"/><path d="M24 118l91 36 91-36"/><path d="M115 154v24"/></svg>
+  </div>
 
-      <div class="ag-footer">
-        Made by <span>Turabi Alam</span>
+  <div class="ag-box">
+    <div class="ag-brand"><img src="./icon-192.png?v=2" alt="" width="56" height="56"><h2>Syllabus <span>Tracker</span></h2><p>অ্যাপ ব্যবহার করতে আগে Login করো। নতুন হলে Create account চাপো।</p></div>
+
+    <div id="gStatus" class="community-status" style="display:none"></div>
+
+    <div id="stGuest" class="st-card" style="width:100%"><div class="st-pad">
+      <div class="ag-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Login / Create account</span></div>
+      <div class="ag-title-line"></div>
+      <p>Community, cloud sync ও account features ব্যবহার করতে Login করো। প্রথমবার হলে Create account চাপো।</p>
+
+      <label for="communityEmail"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email address</label>
+      <input id="communityEmail" class="input" type="email" autocomplete="email" placeholder="you@example.com">
+
+      <label for="communityPassword"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Password</label>
+      <input id="communityPassword" class="input" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+
+      <label for="communityDisplayName"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>Display name (registration only)</label>
+      <input id="communityDisplayName" class="input" maxlength="40" placeholder="তোমার নাম">
+
+      <div class="ag-actions">
+        <button class="btn primary" onclick="communitySignIn()"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="m10 17 5-5-5-5M15 12H3"/></svg>Login</button>
+        <button class="btn" onclick="communitySignUp()"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M2 21c0-4 3.6-6.5 8-6.5M19 8v6M16 11h6"/></svg>Create account</button>
+        <button class="btn" onclick="communityResetPassword()"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Forgot password?</button>
       </div>
 
-</div></div>
+      <div class="ag-or">OR</div>
+      <div class="ag-resend">
+        <button class="btn" onclick="communityResendConfirmation()"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.2L3.5 9"/><path d="M3.5 4v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.2l2-2.2"/><path d="M20.5 20v-5h-5"/></svg>Resend confirmation</button>
+      </div>
+    </div></div>
+
+    <div class="ag-footer">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>
+      <div>Made by <span>Turabi Alam</span></div>
+    </div>
+  </div>
+</div>
 <div id="communityRecoveryView"
      style="display:none;position:fixed;inset:0;z-index:999999;
      background:var(--bg, #0f172a);align-items:center;
